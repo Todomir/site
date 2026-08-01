@@ -1,0 +1,16 @@
+---
+import "../styles/global.css";
+
+const { class: className } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astro</title>
+  </head>
+  <body class:list={["min-h-dvh", className]}>
+    <slot />
+  </body>
+</html>

@@ -1,17 +1,68 @@
 ---
+import BaseLayout from "../layout/base.astro";
 
+const tabs = [
+  { label: "about", rounding: "rounded-l-sm rounded-r-xs" },
+  { label: "projects", rounding: "rounded-xs" },
+  { label: "blog", rounding: "rounded-l-xs rounded-r-sm" },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout class="flex p-12 gap-12 bg-stone-50">
+  <main
+    class="flex flex-col mx-auto items-center overflow-clip pt-6 pb-22 selection:bg-teal-100 selection:text-teal-800 w-[20ch]"
+  >
+    <div
+      class="flex flex-col items-center justify-center overflow-clip rounded-4xl w-full"
+    >
+      <nav class="flex w-full items-start gap-2 py-6" aria-label="Primary">
+        <a
+          href="/"
+          aria-current="page"
+          class="rounded-sm bg-stone-900 px-1.5 py-1 text-sm font-medium tracking-tight text-stone-50"
+        >
+          home
+        </a>
+        <div class="flex items-start">
+          {
+            tabs.map((tab) => (
+              <a
+                href={`/${tab.label}`}
+                class={`bg-stone-200/60 px-1.5 py-1 text-sm tracking-tight text-stone-900 ${tab.rounding}`}
+              >
+                {tab.label}
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+
+      <section
+        class="flex w-full items-center justify-center gap-10 bg-stone-50 pt-6 pb-14"
+      >
+        <div
+          class="flex h-46 w-full shrink-0 flex-col justify-center gap-6 pt-2"
+        >
+          <h1
+            class="max-w-110 text-3xl/[1.1] font-bold tracking-tight text-stone-900"
+          >
+            I build interfaces people actually feel.
+          </h1>
+          <p class="text-balance tracking-tight text-stone-500">
+            Five years turning design files into fast, tactile front-ends. For
+            ad platforms, storefronts and small studios.
+          </p>
+          <button
+            class:list={[
+              "w-fit rounded-lg bg-linear-to-b from-stone-100 to-stone-200 px-2.5 py-2 text-sm font-medium tracking-tight text-stone-700",
+              "raised",
+              "inset-ring inset-ring-stone-900/30 active:inset-ring-stone-900/50",
+            ]}
+          >
+            Get in touch
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>

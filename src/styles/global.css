@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Boring Sans A Trial", sans-serif;
+}
+
+/* Tactile button: inner top highlight + a solid bottom ledge that compresses on
+   hover and bottoms out on press.
+   Only --tw-shadow is written, which paints beneath every ring layer, so the
+   border stays crisp on top of the highlight. */
+@utility raised {
+  --raised-depth: 4px;
+  --raised-ledge: var(--color-stone-300);
+  /* Hover/press shades and the highlight are derived from the ledge color so a
+     single color drives the whole effect. Override any of them directly. */
+  --raised-ledge-hover: oklch(from var(--raised-ledge) calc(l - 0.07) c h);
+  --raised-ledge-active: oklch(from var(--raised-ledge) calc(l - 0.32) c h);
+  --raised-highlight: oklch(
+    from var(--raised-ledge) 0.985 calc(c* 0.25) h / 80%
+  );
+
+  /* The top face travels down while the front face loses the same height,
+     keeping the composite button anchored along its bottom edge. */
+  --raised-travel: 0px;
+  --raised-travel-hover: calc(var(--raised-depth) / 2);
+
+  --tw-shadow:
+    inset 0 1px 0 1px var(--raised-highlight),
+    0 calc(var(--raised-depth) - var(--raised-travel)) 0
+      var(--raised-color, var(--raised-ledge));
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow);
+
+  translate: 0 var(--raised-travel);
+  transition-property: box-shadow, translate;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: 300ms;
+
+  &:hover {
+    --raised-travel: var(--raised-travel-hover);
+    --raised-color: var(--raised-ledge-hover);
+    transition-duration: 200ms;
+  }
+
+  &:active {
+    --raised-travel: var(--raised-depth);
+    --raised-color: var(--raised-ledge-active);
+    transition-duration: 100ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+}
+
+/* Ledge color, like `shadow-<color>`: `raised raised-blue-400`, `raised raised-[#ccc]`. */
+@utility raised-* {
+  --raised-ledge: --value(--color-*, [color]);
+}
+
+/* raised-depth-<n> sets the ledge thickness in px, e.g. `raised-depth-6`. */
+@utility raised-depth-* {
+  --raised-depth: --value([length]);
+  --raised-depth: calc(--value(integer) * 1px);
+}
+
+*,
+*::before,
+*::after {
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  text-box-trim: trim-both;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-amber-600);
+  }
+}
