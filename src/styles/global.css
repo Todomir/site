@@ -82,6 +82,8 @@
   text-box-trim: trim-both;
 
   &:focus-visible {
-    outline: 3px solid var(--color-amber-600);
+    outline: 5px solid oklch(from var(--color-teal-200) l c h / 0.4);
+    box-shadow: 0 0 0 2px var(--color-teal-400);
+    z-index: 10;
   }
 }
