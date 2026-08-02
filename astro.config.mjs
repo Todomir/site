@@ -3,8 +3,25 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
+import mdx from '@astrojs/mdx';
+
 // https://astro.build/config
 export default defineConfig({
+  image: {
+    // Markdown images have no call site to hang `widths`/`sizes` off, so the
+    // default layout is what gives them a srcset instead of one full-size file.
+    layout: 'constrained',
+  },
+
+  markdown: {
+    shikiConfig: {
+      // The page background is light, so a dark default would fight it. The
+      // `prose` styles override Shiki's own background to keep it on-palette.
+      theme: 'github-light',
+      wrap: false,
+    },
+  },
+
   fonts: [
     {
       provider: fontProviders.local(),
@@ -64,5 +81,7 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()]
-  }
+  },
+
+  integrations: [mdx()]
 });
