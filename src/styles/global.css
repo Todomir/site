@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Boring Sans A Trial", sans-serif;
+  --font-sans: "Bakemono Text", sans-serif;
 }
 
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
@@ -79,10 +79,19 @@
   --raised-depth: calc(--value(integer) * 1px);
 }
 
+/* Set on the root so it inherits and `font-*` utilities can still override it.
+   Declaring it on `*` would beat those utilities, since this file is unlayered
+   and Tailwind's utilities are not. */
+html {
+  font-family: var(--font-sans);
+  font-feature-settings:
+    "ss02" 1,
+    "ss03" 1;
+}
+
 *,
 *::before,
 *::after {
-  font-family: var(--font-sans);
   font-optical-sizing: auto;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
