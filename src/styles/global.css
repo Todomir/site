@@ -8,6 +8,12 @@
   --font-mono: var(--font-bakemono-mono);
 }
 
+@theme {
+  /* The reading column, as `max-w-measure`. The nav is capped at the same value
+     so the bar stays aligned with the text. */
+  --container-measure: 55ch;
+}
+
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
    hover and bottoms out on press.
    Only --tw-shadow is written, which paints beneath every ring layer, so the

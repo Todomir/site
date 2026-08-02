@@ -10,7 +10,14 @@ const active = Astro.url.pathname.replace(/(.)\/$/, "$1");
     as the widest state and the visible row can never reflow its surroundings. */
 }
 <div
-  class="grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-stone-50/20 rounded-full p-1.5 backdrop-blur-lg ring ring-stone-50/10"
+  class:list={[
+    "grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-stone-50/20 rounded-full p-1.5 backdrop-blur-lg ring ring-stone-50/10",
+    /* Where the bar sits beside the content column, pull it out by its own
+       padding -- 1.5 here, 1 on the row, 1.5 on the item -- so the first icon
+       lands on the text edge rather than the pill's. Centred layouts get no
+       offset, or the bar would sit off-centre. */
+    "sm:-ms-4",
+  ]}
 >
   {navItems.map((item) => <NavRow items={navItems} active={item.href} ghost />)}
   <NavRow items={navItems} active={active} />
