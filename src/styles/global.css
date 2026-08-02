@@ -22,7 +22,7 @@
   /* The top face travels down while the front face loses the same height,
      keeping the composite button anchored along its bottom edge. */
   --raised-travel: 0px;
-  --raised-travel-hover: calc(var(--raised-depth) / 2);
+  --raised-travel-hover: calc(var(--raised-depth) / 3);
 
   --tw-shadow:
     inset 0 1px 0 1px var(--raised-highlight),
