@@ -4,14 +4,24 @@ import { ClientRouter } from "astro:transitions";
 
 import "../styles/global.css";
 
-const { class: className } = Astro.props;
+type Props = {
+  title?: string;
+  description?: string;
+  class?: string;
+};
+
+const SITE_NAME = "abn";
+
+const { title, description, class: className } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Astro</title>
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
 
     <Font
       cssVariable="--font-bakemono-text"
