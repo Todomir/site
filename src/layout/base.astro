@@ -32,6 +32,103 @@ const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
     />
     <Font cssVariable="--font-bakemono-mono" />
 
+    {
+      /* Inline and in the head so the stored choice is on the root before the
+        first paint, rather than as a flash of the other scheme afterwards. */
+    }
+    <script is:inline>
+      (() => {
+        const KEY = "scheme";
+        const root = document.documentElement;
+
+        const chosen = () => {
+          try {
+            const value = localStorage.getItem(KEY);
+            return value === "light" || value === "dark" ? value : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const active = () =>
+          chosen() ??
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+
+        /* `color-scheme` is the whole mechanism: every `light-dark()` token
+           reads from it. `data-scheme` carries the same answer for the few
+           rules that are numbers rather than colours. With nothing stored,
+           both are cleared and the page follows the system again. */
+        let settled = null;
+
+        const apply = () => {
+          const choice = chosen();
+          if (choice) {
+            root.dataset.scheme = choice;
+            root.style.colorScheme = choice;
+          } else {
+            delete root.dataset.scheme;
+            root.style.removeProperty("color-scheme");
+          }
+
+          const scheme = active();
+          for (const button of document.querySelectorAll(
+            "[data-scheme-toggle]",
+          )) {
+            button.setAttribute("aria-checked", String(scheme === "dark"));
+          }
+
+          /* Only a real change is worth announcing. Re-running this after a
+             navigation, or syncing a freshly rendered button, lands on the
+             scheme already in force and stays quiet -- so the toggle animates
+             when the page turns over, not when it merely re-reads itself. */
+          if (settled !== null && settled !== scheme) {
+            document.dispatchEvent(
+              new CustomEvent("scheme:change", { detail: { scheme } }),
+            );
+          }
+          settled = scheme;
+        };
+
+        apply();
+
+        if (!window.__schemeBound) {
+          window.__schemeBound = true;
+
+          /* Delegated, so the one listener outlives every view transition and
+             nothing has to be rebound to the new document's button. */
+          document.addEventListener("click", (event) => {
+            const target = event.target;
+            if (
+              !(target instanceof Element) ||
+              !target.closest("[data-scheme-toggle]")
+            ) {
+              return;
+            }
+            try {
+              localStorage.setItem(KEY, active() === "dark" ? "light" : "dark");
+            } catch {}
+            apply();
+          });
+
+          /* A swap replaces the root element's attributes, taking the inline
+             `color-scheme` with it, and renders a fresh button whose checked
+             state is still the server's guess. */
+          document.addEventListener("astro:after-swap", apply);
+          document.addEventListener("astro:page-load", apply);
+          document.addEventListener("DOMContentLoaded", apply);
+
+          /* Only reaches the button's label: with nothing stored the colours
+             have already followed the system on their own. */
+          matchMedia("(prefers-color-scheme: dark)").addEventListener(
+            "change",
+            apply,
+          );
+        }
+      })();
+    </script>
+
     <ClientRouter />
   </head>
   <body

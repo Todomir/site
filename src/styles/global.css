@@ -2,9 +2,48 @@
 @import "@evilmartians/harmony/tailwind.css";
 
 /* Opting into both schemes is what makes every `light-dark()` token below
-   resolve, and it hands the UA its own dark form controls and scrollbars. */
+   resolve, and it hands the UA its own dark form controls and scrollbars.
+   Declaring both means "follow the system"; the toggle overrides this with a
+   single scheme in an inline style, and every colour on the page follows. */
 :root {
-  color-scheme: light dark;
+  /* The scheme as a number, for the things `light-dark()` cannot carry because
+     they are not colours: 0 is light, 1 is dark. Interpolate between a light
+     and a dark value with it, and the result switches with everything else --
+     including the toggle's icons, which ride it into and out of view. */
+  --scheme-turn: 0;
+
+  /* How far the raised ledge travels on hover and press, and how bright its top
+     lip sits. Light is the default; dark starts from a ledge with far less room
+     beneath it, so it gets a fraction of the drop -- enough to feel the press,
+     not enough to punch a hole in the page -- and a dimmed lip, because an edge
+     that reads as catching the light in day reads as a seam of daylight at
+     night. */
+  --raised-hover-drop: 0.07;
+  --raised-active-drop: 0.32;
+  --raised-highlight-lightness: 0.985;
+  --raised-highlight-alpha: 80%;
+}
+
+/* Written twice because the two ways of being dark cannot be spelled in one
+   selector: a system preference nobody has overridden, and an explicit choice.
+   `data-scheme` is set by the toggle alongside `color-scheme`, and is only
+   there to give these a selector to hang off. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) {
+    --scheme-turn: 1;
+    --raised-hover-drop: 0.025;
+    --raised-active-drop: 0.06;
+    --raised-highlight-lightness: 0.72;
+    --raised-highlight-alpha: 25%;
+  }
+}
+
+:root[data-scheme="dark"] {
+  --scheme-turn: 1;
+  --raised-hover-drop: 0.025;
+  --raised-active-drop: 0.06;
+  --raised-highlight-lightness: 0.72;
+  --raised-highlight-alpha: 40%;
 }
 
 /* `inline` so the family names resolve where they are used: Astro defines these
@@ -189,27 +228,9 @@
 @utility raised {
   --raised-depth: 4px;
   /* Hover/press shades and the highlight are derived from the ledge color so a
-     single color drives the whole effect. Override any of them directly.
-
-     How far to travel down the scale is a number, not a colour, so these cannot
-     ride in a `light-dark()` pair the way the tokens do -- they take the media
-     query instead, which tracks the same signal. Dark sits close to the floor
-     already, so the drops are a fraction of the light ones -- enough to feel
-     the press, not enough to punch a hole in the page -- and its top lip is
-     dimmed: a near-white edge that reads as catching the light in day reads as
-     a seam of daylight at night. */
-  --raised-hover-drop: 0.07;
-  --raised-active-drop: 0.32;
-  --raised-highlight-lightness: 0.985;
-  --raised-highlight-alpha: 80%;
-
-  @media (prefers-color-scheme: dark) {
-    --raised-hover-drop: 0.025;
-    --raised-active-drop: 0.06;
-    --raised-highlight-lightness: 0.72;
-    --raised-highlight-alpha: 14%;
-  }
-
+     single color drives the whole effect. Override any of them directly; the
+     per-scheme depths they read live on the root, since a number cannot ride in
+     a `light-dark()` pair the way the colours do. */
   --raised-ledge-hover: oklch(
     from var(--raised-ledge) calc(l - var(--raised-hover-drop)) c h
   );
@@ -415,17 +436,14 @@
     }
   }
 
-  /* Shiki highlights each token twice and parks the dark pass in custom
-     properties. Nothing else can reach those, so the swap is a media query
-     rather than a token -- it tracks the same signal `light-dark()` does. */
-  @media (prefers-color-scheme: dark) {
-    .astro-code,
-    .astro-code span {
-      color: var(--shiki-dark) !important;
-      font-style: var(--shiki-dark-font-style) !important;
-      font-weight: var(--shiki-dark-font-weight) !important;
-      text-decoration: var(--shiki-dark-text-decoration) !important;
-    }
+  /* Shiki highlights each token twice and hands both passes over as custom
+     properties rather than picking one, so the choice is made here and follows
+     `color-scheme` like every other colour on the page. These themes vary only
+     in colour -- no italics or weights differ between them -- so this is the
+     whole swap. */
+  .astro-code,
+  .astro-code span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
   }
 
   img {

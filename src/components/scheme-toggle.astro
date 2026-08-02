@@ -1,0 +1,168 @@
+---
+/* Both icons are always in the DOM, stacked in one grid cell and clipped by the
+   round button. Which one is showing is a matter of position rather than
+   visibility: they travel as a pair, so the one leaving exits through the top
+   as the one arriving rises into its place, and the button reads as a wheel
+   with two faces turning past a window.
+
+   Their position comes from `--scheme-turn` rather than from a class the script
+   keeps in sync, which is what lets them be right on the very first paint --
+   under an explicit choice or the bare system preference alike -- with nothing
+   to re-render and no flash. */
+---
+
+<button
+  type="button"
+  data-scheme-toggle
+  role="switch"
+  aria-checked="false"
+  aria-label="Dark theme"
+  class:list={[
+    "group grid size-9 shrink-0 cursor-pointer place-items-center rounded-full",
+    "bg-surface text-meta transition-colors hover:text-heading",
+    /* The window the faces turn past: whichever is parked is outside it. */
+    "overflow-hidden",
+    "*:[grid-area:1/1]",
+  ]}
+>
+  {/* Sun: the light scheme's face, showing while the page is in daylight. */}
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    data-face="light"
+    class="face sun size-4"
+  >
+    <path
+      d="M12.7482 1.76758C12.7482 1.35336 12.4124 1.01758 11.9982 1.01758C11.584 1.01758 11.2482 1.35336 11.2482 1.76758V3.29083C11.2482 3.70505 11.584 4.04083 11.9982 4.04083C12.4124 4.04083 12.7482 3.70505 12.7482 3.29083V1.76758Z"
+      fill="currentColor"></path>
+    <path
+      d="M4.23242 18.7054C3.93952 18.9983 3.93952 19.4732 4.23242 19.7661C4.52531 20.059 5.00018 20.059 5.29308 19.7661L6.37018 18.689C6.66307 18.3961 6.66307 17.9212 6.37018 17.6283C6.07729 17.3354 5.60241 17.3354 5.30952 17.6283L4.23242 18.7054Z"
+      fill="currentColor"></path>
+    <path
+      d="M11.9982 19.9594C12.4124 19.9594 12.7482 20.2952 12.7482 20.7094V22.2327C12.7482 22.6469 12.4124 22.9827 11.9982 22.9827C11.584 22.9827 11.2482 22.6469 11.2482 22.2327V20.7094C11.2482 20.2952 11.584 19.9594 11.9982 19.9594Z"
+      fill="currentColor"></path>
+    <path
+      d="M17.6259 5.31146C17.333 5.60435 17.333 6.07922 17.6259 6.37212C17.9188 6.66501 18.3937 6.66501 18.6866 6.37212L19.7637 5.29501C20.0566 5.00212 20.0566 4.52724 19.7637 4.23435C19.4708 3.94146 18.9959 3.94146 18.703 4.23435L17.6259 5.31146Z"
+      fill="currentColor"></path>
+    <path
+      d="M19.957 12.0001C19.957 11.5859 20.2928 11.2501 20.707 11.2501H22.2303C22.6445 11.2501 22.9803 11.5859 22.9803 12.0001C22.9803 12.4144 22.6445 12.7501 22.2303 12.7501H20.707C20.2928 12.7501 19.957 12.4144 19.957 12.0001Z"
+      fill="currentColor"></path>
+    <path
+      d="M18.6866 17.6282C18.3937 17.3353 17.9188 17.3353 17.6259 17.6282C17.333 17.9211 17.333 18.396 17.6259 18.6889L18.703 19.766C18.9959 20.0589 19.4708 20.0589 19.7637 19.766C20.0566 19.4731 20.0566 18.9982 19.7637 18.7053L18.6866 17.6282Z"
+      fill="currentColor"></path>
+    <path
+      d="M1.01562 12.0001C1.01562 11.5859 1.35141 11.2501 1.76562 11.2501H3.28888C3.70309 11.2501 4.03888 11.5859 4.03888 12.0001C4.03888 12.4143 3.70309 12.7501 3.28888 12.7501H1.76562C1.35141 12.7501 1.01562 12.4143 1.01562 12.0001Z"
+      fill="currentColor"></path>
+    <path
+      d="M5.293 4.23429C5.0001 3.9414 4.52523 3.9414 4.23234 4.23429C3.93944 4.52718 3.93944 5.00206 4.23234 5.29495L5.30944 6.37206C5.60234 6.66495 6.07721 6.66495 6.3701 6.37206C6.663 6.07916 6.663 5.60429 6.3701 5.3114L5.293 4.23429Z"
+      fill="currentColor"></path>
+    <path
+      d="M7.7554 7.75736C10.0985 5.41421 13.8975 5.41421 16.2407 7.75736C18.5838 10.1005 18.5838 13.8995 16.2407 16.2426C13.8975 18.5858 10.0985 18.5858 7.7554 16.2426C5.41226 13.8995 5.41226 10.1005 7.7554 7.75736Z"
+      fill="currentColor"></path>
+  </svg>
+
+  {/* Moon: the dark scheme's face. */}
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    data-face="dark"
+    class="face moon size-4"
+  >
+    <path
+      d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 11.9319 21.9993 11.8639 21.998 11.7962C21.9924 11.5186 21.834 11.2669 21.5862 11.1417C21.3384 11.0166 21.0418 11.0385 20.8151 11.1988C19.8784 11.861 18.7358 12.25 17.5 12.25C14.3244 12.25 11.75 9.67564 11.75 6.5C11.75 5.26425 12.139 4.12157 12.8012 3.18485C12.9615 2.95819 12.9834 2.66155 12.8583 2.41377C12.7331 2.16599 12.4814 2.0076 12.2038 2.00204C12.136 2.00068 12.0681 2 12 2Z"
+      fill="currentColor"></path>
+    <path
+      d="M18.5655 4.86018L17.9756 3.32667C17.8999 3.12986 17.7109 3 17.5 3C17.2891 3 17.1001 3.12986 17.0244 3.32667L16.4345 4.86018C16.333 5.12427 16.1243 5.33297 15.8602 5.43455L14.3267 6.02436C14.1299 6.10005 14 6.28914 14 6.5C14 6.71086 14.1299 6.89995 14.3267 6.97564L15.8602 7.56545C16.1243 7.66703 16.333 7.87573 16.4345 8.13982L17.0244 9.67333C17.1001 9.87014 17.2891 10 17.5 10C17.7109 10 17.8999 9.87014 17.9756 9.67333L18.5655 8.13982C18.667 7.87573 18.8757 7.66703 19.1398 7.56545L20.6733 6.97564C20.8701 6.89995 21 6.71086 21 6.5C21 6.28914 20.8701 6.10005 20.6733 6.02436L19.1398 5.43455C18.8757 5.33297 18.667 5.12427 18.5655 4.86018Z"
+      fill="currentColor"></path>
+  </svg>
+</button>
+
+<style>
+  .face {
+    /* Far enough to sit clear of the window rather than peek at its rim: the
+       icon is 16px in a 36px button, so it has 26px to cover, and the overshoot
+       at the end of the curve carries it further still. */
+    --travel: 180%;
+    --turn-duration: 420ms;
+    /* Overshoots and settles back, so the arriving face lands with some weight
+       behind it instead of gliding to a stop. */
+    --turn-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* The wheel only ever turns one way, so a face is either in the window or
+     waiting below it, never above. Leaving through the top is the animation's
+     business alone: when it finishes, the face it carried off is already parked
+     back down here, out of sight and pointing the right way for its next turn.
+
+     This is also the position a face is in before any of that -- on first paint,
+     under a system preference, with the script yet to run -- which is why it is
+     the resting rule rather than something applied afterwards. */
+  .sun {
+    transform: translateY(calc(var(--scheme-turn) * var(--travel)));
+  }
+
+  .moon {
+    transform: translateY(calc((1 - var(--scheme-turn)) * var(--travel)));
+  }
+
+  /* Deliberately without a fill: the face is meant to snap back to the rule
+     above at the end, and the whole point of exiting upwards is that it is out
+     of the window when it does. */
+  .face.leaving {
+    animation: turn-out var(--turn-duration) var(--turn-ease);
+  }
+
+  .face.arriving {
+    animation: turn-in var(--turn-duration) var(--turn-ease);
+  }
+
+  @keyframes turn-out {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(var(--travel) * -1));
+    }
+  }
+
+  @keyframes turn-in {
+    from {
+      transform: translateY(var(--travel));
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .face.leaving,
+    .face.arriving {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  /* The scheme itself is settled by the time this runs -- the faces are already
+     resting where they belong. All this adds is the travel between the old
+     arrangement and the new one, which is why it listens for the change rather
+     than working out the scheme for itself and risking a different answer. */
+  document.addEventListener("scheme:change", (event) => {
+    const { scheme } = (event as CustomEvent<{ scheme: string }>).detail;
+
+    for (const face of document.querySelectorAll<SVGElement>("[data-face]")) {
+      face.classList.remove("leaving", "arriving");
+
+      /* Reading layout in between settles the removal, so a turn that lands
+         mid-way through the last one starts over rather than being taken for
+         the animation already running and ignored. */
+      face.getBoundingClientRect();
+
+      face.classList.add(face.dataset.face === scheme ? "arriving" : "leaving");
+    }
+  });
+</script>

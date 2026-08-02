@@ -15,14 +15,16 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      // Both passes are baked into the markup -- light inline, dark in
-      // `--shiki-dark-*` -- so the block follows the scheme without a
-      // client-side rehighlight. `prose` picks the dark pass up and overrides
-      // Shiki's own background either way, to keep it on-palette.
+      // Both passes are baked into the markup as custom properties, so the
+      // block follows the scheme without a client-side rehighlight. Neither is
+      // the "default": `defaultColor: false` keeps Shiki from writing an inline
+      // `color`, which is what lets `prose` pick between the two with
+      // `light-dark()` instead of overriding one with the other.
       themes: {
         light: 'github-light',
         dark: 'github-dark',
       },
+      defaultColor: false,
       wrap: false,
     },
   },

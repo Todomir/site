@@ -1,5 +1,6 @@
 ---
 import NavRow from "./nav-row.astro";
+import SchemeToggle from "./scheme-toggle.astro";
 import { navItems } from "./nav-items";
 
 const pathname = Astro.url.pathname.replace(/(.)\/$/, "$1");
@@ -13,15 +14,11 @@ const active =
     .sort((a, b) => b.length - a.length)[0] ?? pathname;
 ---
 
-{
-  /* Every state is rendered once as an invisible ghost, so the stack is as wide
-    as the widest state and the visible row can never reflow its surroundings. */
-}
 <div
   class:list={[
     /* The bar is the page colour thinned down, so the blur behind it reads as
        tinted glass rather than as a pane with an edge of its own. */
-    "grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-canvas/20 rounded-full p-1.5 backdrop-blur-lg ring ring-canvas/10",
+    "flex w-fit items-center gap-1.5 rounded-full bg-canvas/20 p-1.5 backdrop-blur-lg ring ring-canvas/10",
     /* Where the bar sits beside the content column, pull it out by its own
        padding -- 1.5 here, 1 on the row, 1.5 on the item -- so the first icon
        lands on the text edge rather than the pill's. Centred layouts get no
@@ -29,8 +26,21 @@ const active =
     "sm:-ms-4",
   ]}
 >
-  {navItems.map((item) => <NavRow items={navItems} active={item.href} ghost />)}
-  <NavRow items={navItems} active={active} />
+  {
+    /* Every state is rendered once as an invisible ghost, so the stack is as
+      wide as the widest state and the visible row can never reflow its
+      surroundings -- or, now, shift the toggle sitting beside it. */
+  }
+  <div class="grid grid-cols-1 grid-rows-1 *:[grid-area:1/1]">
+    {
+      navItems.map((item) => (
+        <NavRow items={navItems} active={item.href} ghost />
+      ))
+    }
+    <NavRow items={navItems} active={active} />
+  </div>
+
+  <SchemeToggle />
 </div>
 
 <style is:global>
