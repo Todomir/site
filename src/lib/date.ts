@@ -3,6 +3,12 @@ const formatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
 });
 
+const dayFormatter = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
 /** Parse `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` as a local calendar date. */
 export function parseContentDate(value: string | Date): Date {
   if (value instanceof Date) return value;
@@ -13,6 +19,18 @@ export function parseContentDate(value: string | Date): Date {
 
 export function formatDate(value: string | Date): string {
   return formatter.format(parseContentDate(value));
+}
+
+export function formatFullDate(value: string | Date): string {
+  return dayFormatter.format(parseContentDate(value));
+}
+
+/** For the `datetime` attribute of `<time>`. */
+export function toISODate(value: string | Date): string {
+  const date = parseContentDate(value);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 export function formatDateRange(

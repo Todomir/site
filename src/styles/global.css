@@ -89,6 +89,175 @@
   --raised-depth: calc(--value(integer) * 1px);
 }
 
+/* Long-form Markdown. Vertical rhythm is owned by top margins alone so adjacent
+   blocks never double up, and the first child never pushes the flow open. */
+@utility prose {
+  color: var(--color-stone-700);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: pretty;
+
+  > * + * {
+    margin-top: --spacing(6);
+  }
+
+  > * + :is(h2, h3) {
+    margin-top: --spacing(14);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-stone-900);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-stone-900);
+    text-wrap: balance;
+  }
+
+  :is(h2, h3) + * {
+    margin-top: --spacing(4);
+  }
+
+  strong {
+    font-weight: 700;
+    color: var(--color-stone-900);
+  }
+
+  a {
+    color: var(--color-teal-700);
+    text-decoration: underline;
+    text-decoration-color: oklch(from var(--color-teal-700) l c h / 0.35);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-radius: var(--radius-xs);
+    transition: text-decoration-color 200ms
+      var(--default-transition-timing-function);
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  :is(ul, ol) {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2);
+    padding-inline-start: --spacing(5);
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li::marker {
+    color: var(--color-stone-400);
+  }
+
+  li > :is(ul, ol) {
+    margin-top: --spacing(2);
+  }
+
+  /* Direct children only, so the quote component's own `blockquote` -- nested in
+     a `figure` -- keeps the styling it sets on itself. */
+  > blockquote {
+    padding-inline-start: --spacing(5);
+    border-inline-start: 2px solid var(--color-stone-300);
+    color: var(--color-stone-500);
+    font-style: italic;
+
+    > * + * {
+      margin-top: --spacing(4);
+    }
+  }
+
+  :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-stone-800);
+    background-color: var(--color-stone-200);
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+
+  pre {
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    padding: --spacing(4);
+    border-radius: var(--radius-xl);
+    overflow-x: auto;
+    tab-size: 2;
+    background-color: var(--color-stone-100) !important;
+    box-shadow: inset 0 0 0 1px --alpha(var(--color-stone-900) / 10%);
+
+    /* The code column can outgrow the measure; bleed it into the page gutters
+       so lines have room before they start scrolling. */
+    @media (width >= 40rem) {
+      margin-inline: --spacing(-6);
+      padding-inline: --spacing(6);
+    }
+
+    code {
+      font-family: var(--font-mono);
+    }
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-stone-100);
+    box-shadow:
+      0 0 0 1px --alpha(var(--color-black) / 10%),
+      var(--shadow-xl) --alpha(var(--color-black) / 3%);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-stone-200);
+  }
+
+  /* Remark renders footnotes as a trailing section with its own heading. */
+  .footnotes {
+    margin-top: --spacing(14);
+    padding-top: --spacing(8);
+    border-top: 1px solid var(--color-stone-200);
+    font-size: var(--text-sm);
+    color: var(--color-stone-500);
+
+    /* Remark marks the heading `sr-only`; the section is visually distinct
+       enough here that a plain label reads better than a hidden one. */
+    h2 {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-bottom: --spacing(4);
+      padding: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-stone-500);
+    }
+
+    li {
+      scroll-margin-top: --spacing(24);
+    }
+  }
+}
+
 /* Callout bodies are slotted Markdown, so their links cannot be reached by the
    component's own scoped styles. `:any-link` is a step more specific than
    `.prose a`, so the accent holds wherever the two rulesets land in the sheet. */

@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { formatFullDate, toISODate } from "../lib/date";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+};
+
+const { post } = Astro.props;
+const { title, description, date, thumbnail } = post.data;
+const href = `/blog/${post.id}`;
+---
+
+<article class="group relative flex w-full flex-col gap-5">
+  <div
+    class:list={[
+      "overflow-hidden rounded-xl bg-stone-100",
+      "ring-1 ring-black/10 shadow-xl shadow-black/3",
+    ]}
+  >
+    <Image
+      src={thumbnail.src}
+      alt=""
+      widths={[400, 640, 960]}
+      sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
+      class="aspect-video w-full object-cover ring-1 ring-black/10 shadow-xl shadow-black/3"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <time
+      datetime={toISODate(date)}
+      class="text-sm tracking-tight text-stone-500"
+    >
+      {formatFullDate(date)}
+    </time>
+
+    <h3 class="text-xl/[1.2] font-bold tracking-tight text-stone-900">
+      <a
+        href={href}
+        class:list={[
+          "rounded-sm transition-colors group-hover:text-teal-700",
+          /* Stretch the link over the whole card so the image is clickable too,
+             while the accessible name stays just the title. */
+          "after:absolute after:inset-0 after:content-['']",
+        ]}
+      >
+        <span class="relative text-balance">{title}</span>
+      </a>
+    </h3>
+
+    <p class="text-pretty tracking-tight text-stone-600">
+      {description}
+    </p>
+  </div>
+</article>

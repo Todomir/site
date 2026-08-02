@@ -2,7 +2,15 @@
 import NavRow from "./nav-row.astro";
 import { navItems } from "./nav-items";
 
-const active = Astro.url.pathname.replace(/(.)\/$/, "$1");
+const pathname = Astro.url.pathname.replace(/(.)\/$/, "$1");
+
+/* Nested routes such as /blog/a-post keep their section lit. Longest match
+   wins, so "/" only claims paths no other item owns. */
+const active =
+  navItems
+    .map((item) => item.href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0] ?? pathname;
 ---
 
 {

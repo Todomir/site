@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import PageLayout from "../../layout/page.astro";
+import StackList from "../../components/stack-list.astro";
+import { formatFullDate, toISODate } from "../../lib/date";
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { title, description, date, tags, thumbnail } = post.data;
+const { Content } = await render(post);
+---
+
+<PageLayout title={title} description={description}>
+  <article class="flex w-full flex-col pt-6 pb-14">
+    <header class="flex flex-col gap-6">
+      <div class="flex flex-col gap-4">
+        <time
+          datetime={toISODate(date)}
+          class="text-sm tracking-tight text-stone-500"
+        >
+          {formatFullDate(date)}
+        </time>
+
+        <h1
+          class="text-balance text-3xl/[1.1] font-bold tracking-tight text-stone-900"
+        >
+          {title}
+        </h1>
+
+        <p class="text-pretty text-lg/[1.4] tracking-tight text-stone-600">
+          {description}
+        </p>
+
+        <StackList stack={tags} />
+      </div>
+
+      <div
+        class:list={[
+          "overflow-hidden rounded-xl bg-stone-100",
+          "ring-1 ring-black/10 shadow-xl shadow-black/3",
+        ]}
+      >
+        <Image
+          src={thumbnail.src}
+          alt={thumbnail.alt}
+          widths={[400, 640, 960]}
+          sizes="(min-width: 640px) 38rem, calc(100vw - 6rem)"
+          class="aspect-video w-full object-cover ring-1 ring-black/10 shadow-xl shadow-black/3"
+          loading="eager"
+        />
+      </div>
+    </header>
+
+    <hr class="groove my-14" />
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</PageLayout>
