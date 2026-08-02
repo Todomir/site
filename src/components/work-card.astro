@@ -58,20 +58,17 @@ const range = formatDateRange(start, end);
           )
         }
       </h3>
-
-      {
-        current && (
-          <span class="text-xs font-medium tracking-tight inset-ring inset-ring-emerald-700/15 bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg">
-            Current
-          </span>
-        )
-      }
     </div>
 
     <p class="text-sm tracking-tight text-stone-500">
       {role}
       <span aria-hidden="true" class="text-stone-300"> - </span>
-      <span class="text-xs tracking-normal">{range}</span>
+      <span
+        class:list={[
+          "text-xs tracking-normal",
+          current && "text-green-600 bg-green-100 px-1.5 py-0.5 rounded-lg",
+        ]}>{range}</span
+      >
     </p>
   </div>
 

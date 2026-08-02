@@ -12,6 +12,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@evilmartians/harmony": "^1.4.0",
     "@tailwindcss/vite": "^4.3.1",
     "astro": "^6.4.7",
     "sharp": "^0.35.3",

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@evilmartians/harmony/tailwind.css";
 
 /* `inline` so the family names resolve where they are used: Astro defines these
    variables at runtime, together with its generated metric fallbacks. */
@@ -96,7 +97,7 @@ html {
 *::before,
 *::after {
   --focus-outer-color: oklch(from var(--color-teal-200) l c h / 0.4);
-  --focus-inner-color: var(--color-teal-400);
+  --focus-inner-color: var(--color-teal-500);
 
   font-optical-sizing: auto;
   font-synthesis: none;
@@ -108,11 +109,12 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   text-box-trim: trim-both;
-  outline-color: var(--focus-outer-color);
+
+  outline-color: var(--focus-inner-color);
+  outline-offset: 2px;
 
   &:focus-visible {
-    outline: 5px solid var(--focus-outer-color);
-    box-shadow: 0 0 0 2px var(--focus-inner-color);
-    z-index: 10;
+    outline: 3px solid var(--focus-inner-color);
+    box-shadow: 0 0 0 10px var(--focus-outer-color);
   }
 }
