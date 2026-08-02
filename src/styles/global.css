@@ -89,6 +89,20 @@
   --raised-depth: calc(--value(integer) * 1px);
 }
 
+/* Callout bodies are slotted Markdown, so their links cannot be reached by the
+   component's own scoped styles. `:any-link` is a step more specific than
+   `.prose a`, so the accent holds wherever the two rulesets land in the sheet. */
+@utility callout {
+  a:any-link {
+    color: var(--callout-accent);
+    text-decoration-color: --alpha(var(--callout-accent) / 40%);
+
+    &:hover {
+      text-decoration-color: var(--callout-accent);
+    }
+  }
+}
+
 /* Set on the root so it inherits and `font-*` utilities can still override it.
    Declaring it on `*` would beat those utilities, since this file is unlayered
    and Tailwind's utilities are not. */
