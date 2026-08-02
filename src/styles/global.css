@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: "Bakemono Text", sans-serif;
+  --font-mono: "Bakemono Mono", monospace;
 }
 
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
