@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from "astro:transitions";
+
 import "../styles/global.css";
 
 const { class: className } = Astro.props;
@@ -9,8 +11,14 @@ const { class: className } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Astro</title>
+    <ClientRouter />
   </head>
-  <body class:list={["min-h-dvh", className]}>
+  <body
+    class:list={[
+      "min-h-dvh selection:bg-teal-100 selection:text-teal-800",
+      className,
+    ]}
+  >
     <slot />
   </body>
 </html>

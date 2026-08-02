@@ -1,0 +1,16 @@
+---
+import BaseLayout from "./base.astro";
+import Nav from "../components/nav.astro";
+---
+
+<BaseLayout class="flex gap-12 bg-stone-50 p-12">
+  <main class="w-full pt-6 pb-22 selection:bg-teal-100 selection:text-teal-800">
+    <div class="max-w-[20ch] py-6 mx-auto">
+      <Nav />
+    </div>
+
+    <div class="*:mx-auto">
+      <slot />
+    </div>
+  </main>
+</BaseLayout>
