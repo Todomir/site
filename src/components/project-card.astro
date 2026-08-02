@@ -13,14 +13,14 @@ const { title, description, stack, image, url } = project.data;
 
 <article class="flex w-full flex-col gap-6">
   <div class="flex flex-col gap-3">
-    <h3 class="text-xl/[1.2] font-bold tracking-tight text-stone-900">
+    <h3 class="text-xl/[1.2] font-bold tracking-tight text-heading">
       {
         url ? (
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            class="group rounded-sm inline-flex items-center gap-1.5 transition-colors hover:text-teal-700"
+            class="group rounded-sm inline-flex items-center gap-1.5 transition-colors hover:text-primary-text"
           >
             {title}
             <svg
@@ -57,7 +57,7 @@ const { title, description, stack, image, url } = project.data;
       }
     </h3>
 
-    <p class="text-pretty tracking-tight text-stone-600">
+    <p class="text-pretty tracking-tight text-body">
       {description}
     </p>
 
@@ -66,8 +66,8 @@ const { title, description, stack, image, url } = project.data;
 
   <div
     class:list={[
-      "overflow-hidden rounded-xl bg-stone-100",
-      "ring-1 ring-black/10 shadow-xl shadow-black/3",
+      "overflow-hidden rounded-xl bg-surface",
+      "ring-1 ring-edge shadow-xl shadow-shade",
     ]}
   >
     <Image

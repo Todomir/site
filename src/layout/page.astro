@@ -13,9 +13,9 @@ const { title, description } = Astro.props;
 <BaseLayout
   title={title}
   description={description}
-  class="bg-stone-50 p-6 pt-12 sm:p-12"
+  class="bg-canvas p-6 pt-12 sm:p-12"
 >
-  <main class="size-full pb-22 selection:bg-teal-100 selection:text-teal-800">
+  <main class="size-full pb-22 selection:bg-selection selection:text-on-selection">
     {
       /* On wide screens the bar carries the page background so content scrolls
         out of sight beneath it; its own padding covers the strip left by the

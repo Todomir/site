@@ -22,18 +22,18 @@ const { Content } = await render(post);
       <div class="flex flex-col gap-4">
         <time
           datetime={toISODate(date)}
-          class="text-sm tracking-tight text-stone-500"
+          class="text-sm tracking-tight text-meta"
         >
           {formatFullDate(date)}
         </time>
 
         <h1
-          class="text-balance text-3xl/[1.1] font-bold tracking-tight text-stone-900"
+          class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading"
         >
           {title}
         </h1>
 
-        <p class="text-pretty text-lg/[1.4] tracking-tight text-stone-600">
+        <p class="text-pretty text-lg/[1.4] tracking-tight text-body">
           {description}
         </p>
 
@@ -42,8 +42,8 @@ const { Content } = await render(post);
 
       <div
         class:list={[
-          "overflow-hidden rounded-xl bg-stone-100",
-          "ring-1 ring-black/10 shadow-xl shadow-black/3",
+          "overflow-hidden rounded-xl bg-surface",
+          "ring-1 ring-edge shadow-xl shadow-shade",
         ]}
       >
         <Image
@@ -51,7 +51,7 @@ const { Content } = await render(post);
           alt={thumbnail.alt}
           widths={[400, 640, 960]}
           sizes="(min-width: 640px) 38rem, calc(100vw - 6rem)"
-          class="aspect-video w-full object-cover ring-1 ring-black/10 shadow-xl shadow-black/3"
+          class="aspect-video w-full object-cover ring-1 ring-edge shadow-xl shadow-shade"
           loading="eager"
         />
       </div>

@@ -7,7 +7,7 @@ const { stack } = Astro.props;
 ---
 
 <ul
-  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tracking-tight text-stone-500"
+  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tracking-tight text-meta"
 >
   {
     stack.map((tech) => (
@@ -16,7 +16,7 @@ const { stack } = Astro.props;
           "flex items-center gap-x-2",
           /* The divider is glued to the end of the item it follows, so it can
              never wrap onto a line alone or lead a wrapped row. */
-          "after:h-[0.8em] after:w-px after:shrink-0 after:bg-stone-300 after:content-['']",
+          "after:h-[0.8em] after:w-px after:shrink-0 after:bg-line after:content-['']",
           "last:after:hidden",
         ]}
       >

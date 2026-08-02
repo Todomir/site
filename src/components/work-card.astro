@@ -15,14 +15,14 @@ const range = formatDateRange(start, end);
 <article class="flex flex-col gap-3">
   <div class="flex flex-col gap-2">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 class="text-base font-medium tracking-tight text-stone-900">
+      <h3 class="text-base font-medium tracking-tight text-heading">
         {
           url ? (
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              class="group rounded-sm inline-flex items-center gap-1 transition-colors hover:text-teal-700"
+              class="group rounded-sm inline-flex items-center gap-1 transition-colors hover:text-primary-text"
             >
               {company}
               <svg
@@ -60,19 +60,19 @@ const range = formatDateRange(start, end);
       </h3>
     </div>
 
-    <p class="text-sm tracking-tight text-stone-500">
+    <p class="text-sm tracking-tight text-meta">
       {role}
-      <span aria-hidden="true" class="text-stone-300"> - </span>
+      <span aria-hidden="true" class="text-line"> - </span>
       <span
         class:list={[
           "text-xs tracking-normal",
-          current && "text-green-600 bg-green-100 px-1.5 py-0.5 rounded-lg",
+          current && "text-live bg-live-surface px-1.5 py-0.5 rounded-lg",
         ]}>{range}</span
       >
     </p>
   </div>
 
-  <p class="text-pretty text-sm tracking-tight text-stone-600">
+  <p class="text-pretty text-sm tracking-tight text-body">
     {description}
   </p>
 </article>

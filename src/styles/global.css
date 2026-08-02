@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "@evilmartians/harmony/tailwind.css";
 
+/* Opting into both schemes is what makes every `light-dark()` token below
+   resolve, and it hands the UA its own dark form controls and scrollbars. */
+:root {
+  color-scheme: light dark;
+}
+
 /* `inline` so the family names resolve where they are used: Astro defines these
    variables at runtime, together with its generated metric fallbacks. */
 @theme inline {
@@ -8,25 +14,211 @@
   --font-mono: var(--font-bakemono-mono);
 }
 
+/* Every colour the site paints with is named for the job it does, and each name
+   carries both schemes in a single `light-dark()` pair. Components never reach
+   for a palette step directly, so a scheme is retuned here rather than across
+   the markup, and no `dark:` variant has to be kept in sync with its light twin.
+   The palette steps themselves come from Harmony, imported above. */
 @theme {
   /* The reading column, as `max-w-measure`. The nav is capped at the same value
      so the bar stays aligned with the text. */
   --container-measure: 55ch;
+
+  /* -- Surfaces, from the page backdrop upward ----------------------------- */
+
+  --color-canvas: light-dark(var(--color-stone-50), var(--color-stone-950));
+
+  /* Harmony's ramp steps 0.19 -> 0.30 between stone-950 and stone-900, far
+     wider than the 0.99 -> 0.96 it mirrors at the light end. The dark surfaces
+     are lifted off the canvas by hand instead, so a card separates by about as
+     little there as it does in light. */
+  --color-surface: light-dark(
+    var(--color-stone-100),
+    oklch(from var(--color-stone-950) calc(l + 0.03) c h)
+  );
+  --color-surface-hover: light-dark(
+    var(--color-stone-200),
+    oklch(from var(--color-stone-950) calc(l + 0.07) c h)
+  );
+
+  /* The nav pill, and anything else that flips the contrast to mark itself. */
+  --color-inverse: light-dark(var(--color-stone-900), var(--color-stone-100));
+  --color-on-inverse: light-dark(var(--color-stone-50), var(--color-stone-950));
+
+  /* -- Text, strongest to faintest ----------------------------------------- */
+
+  --color-title: light-dark(var(--color-stone-950), var(--color-stone-50));
+  --color-heading: light-dark(var(--color-stone-900), var(--color-stone-100));
+  /* Copy pitched above the body: pull quotes, the closing line, inline code. */
+  --color-lead: light-dark(var(--color-stone-800), var(--color-stone-200));
+  /* Long-form reading text, callout bodies, button labels. */
+  --color-copy: light-dark(var(--color-stone-700), var(--color-stone-300));
+  /* Standfirsts and card descriptions, a step back from the prose. */
+  --color-body: light-dark(var(--color-stone-600), var(--color-stone-400));
+  /* Metadata: dates, section labels, captions. */
+  --color-meta: light-dark(var(--color-stone-500), var(--color-stone-500));
+  /* Marks that support text without being read as text. */
+  --color-faint: light-dark(var(--color-stone-400), var(--color-stone-600));
+
+  /* -- Lines, edges and shadow --------------------------------------------- */
+
+  /* Dividers you are meant to notice; then the ones you are not. */
+  --color-line: light-dark(var(--color-stone-300), var(--color-stone-700));
+  --color-hairline: light-dark(var(--color-stone-200), var(--color-stone-800));
+
+  /* The hairline ring that keeps a pale image from bleeding into the page, and
+     the tint its drop shadow is painted in. Both are alpha over whatever sits
+     behind them, so they hold on any surface. */
+  --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
+  --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
+
+  /* -- Accents -------------------------------------------------------------- */
+
+  /* Decorative glyphs and rules. Mid-tones, so they carry on either scheme. */
+  --color-glyph-warm: light-dark(
+    var(--color-amber-400),
+    var(--color-amber-300)
+  );
+  --color-glyph-cool: light-dark(var(--color-teal-400), var(--color-teal-300));
+
+  --color-selection: light-dark(var(--color-amber-100), var(--color-amber-900));
+  --color-on-selection: light-dark(
+    var(--color-amber-800),
+    var(--color-amber-100)
+  );
+
+  /* Present-tense marker on the work timeline. Same reasoning as the call to
+     action: the badge is only a badge if its pill separates from the page. */
+  --color-live: light-dark(var(--color-green-600), var(--color-green-300));
+  --color-live-surface: light-dark(
+    var(--color-green-100),
+    var(--color-green-900)
+  );
+
+  /* -- Interactive: primary and muted ---------------------------------------- */
+
+  /* Two skins for the same tactile shape, each a full set: a surface, the shade
+     it hovers to, its label, its edge, and the ledge it stands on. `raised` has
+     no ledge of its own, so the `-ledge` member is what a button hands it. */
+
+  /* The warm one, which carries its own surface rather than the page's. The
+     dark end skips the 950s: they land within 0.01 lightness of the canvas, so
+     the button would read as a word floating on the page. */
+  --color-primary: light-dark(var(--color-amber-100), var(--color-amber-900));
+  --color-primary-hover: light-dark(
+    var(--color-amber-200),
+    var(--color-amber-800)
+  );
+  --color-primary-label: light-dark(
+    var(--color-amber-800),
+    var(--color-amber-100)
+  );
+  --color-primary-line: light-dark(
+    var(--color-amber-500),
+    var(--color-amber-400)
+  );
+  --color-primary-ledge: light-dark(
+    var(--color-amber-200),
+    oklch(from var(--color-amber-700) calc(l - 0.05) c h)
+  );
+  /* Primary as type rather than as a surface: prose links, and the hover state
+     of any title that behaves like one. Deep enough to hold its own against the
+     body copy it sits inside, which the surface shades are not. */
+  --color-primary-text: light-dark(
+    var(--color-amber-700),
+    var(--color-amber-300)
+  );
+
+  /* The quiet one, which borrows the page's own neutrals and only goes its own
+     way at the edge and the ledge. */
+  --color-muted: var(--color-surface);
+  --color-muted-hover: var(--color-surface-hover);
+  --color-muted-label: var(--color-copy);
+  /* Drawn from the text end of the scale, so the edge reads as part of the
+     label rather than as a rule around it. Used at a low alpha. */
+  --color-muted-line: light-dark(var(--color-stone-900), var(--color-stone-50));
+  --color-muted-ledge: light-dark(
+    var(--color-stone-300),
+    oklch(from var(--color-stone-800) calc(l - 0.025) c h)
+  );
+
+  /* -- Callouts ------------------------------------------------------------- */
+
+  /* One set per variant, so the component maps a variant to token names and
+     never to a palette step. Surfaces and rings are used with an alpha modifier
+     at the call site, which is why the alpha is not baked in here. */
+  --color-note: light-dark(var(--color-teal-100), var(--color-teal-950));
+  --color-note-line: light-dark(var(--color-teal-400), var(--color-teal-400));
+  --color-note-accent: light-dark(var(--color-teal-800), var(--color-teal-200));
+  --color-note-icon: light-dark(var(--color-teal-500), var(--color-teal-400));
+  --color-note-selection: light-dark(
+    var(--color-teal-200),
+    var(--color-teal-800)
+  );
+  --color-note-on-selection: light-dark(
+    var(--color-teal-800),
+    var(--color-teal-100)
+  );
+
+  --color-warn: light-dark(var(--color-amber-100), var(--color-amber-950));
+  --color-warn-line: light-dark(var(--color-amber-400), var(--color-amber-400));
+  --color-warn-accent: light-dark(
+    var(--color-amber-800),
+    var(--color-amber-200)
+  );
+  --color-warn-icon: light-dark(var(--color-amber-500), var(--color-amber-400));
+  --color-warn-selection: light-dark(
+    var(--color-amber-200),
+    var(--color-amber-800)
+  );
+  --color-warn-on-selection: light-dark(
+    var(--color-amber-800),
+    var(--color-amber-100)
+  );
 }
 
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
    hover and bottoms out on press.
    Only --tw-shadow is written, which paints beneath every ring layer, so the
-   border stays crisp on top of the highlight. */
+   border stays crisp on top of the highlight.
+
+   The ledge colour belongs to the button, not to the effect, so it has no
+   default here: pair this with `raised-<color>` -- `raised raised-muted-ledge`.
+   Without one there is nothing to derive the shades from and no ledge is
+   painted, which is the intended failure. */
 @utility raised {
   --raised-depth: 4px;
-  --raised-ledge: var(--color-stone-300);
   /* Hover/press shades and the highlight are derived from the ledge color so a
-     single color drives the whole effect. Override any of them directly. */
-  --raised-ledge-hover: oklch(from var(--raised-ledge) calc(l - 0.07) c h);
-  --raised-ledge-active: oklch(from var(--raised-ledge) calc(l - 0.32) c h);
+     single color drives the whole effect. Override any of them directly.
+
+     How far to travel down the scale is a number, not a colour, so these cannot
+     ride in a `light-dark()` pair the way the tokens do -- they take the media
+     query instead, which tracks the same signal. Dark sits close to the floor
+     already, so the drops are a fraction of the light ones -- enough to feel
+     the press, not enough to punch a hole in the page -- and its top lip is
+     dimmed: a near-white edge that reads as catching the light in day reads as
+     a seam of daylight at night. */
+  --raised-hover-drop: 0.07;
+  --raised-active-drop: 0.32;
+  --raised-highlight-lightness: 0.985;
+  --raised-highlight-alpha: 80%;
+
+  @media (prefers-color-scheme: dark) {
+    --raised-hover-drop: 0.025;
+    --raised-active-drop: 0.06;
+    --raised-highlight-lightness: 0.72;
+    --raised-highlight-alpha: 14%;
+  }
+
+  --raised-ledge-hover: oklch(
+    from var(--raised-ledge) calc(l - var(--raised-hover-drop)) c h
+  );
+  --raised-ledge-active: oklch(
+    from var(--raised-ledge) calc(l - var(--raised-active-drop)) c h
+  );
   --raised-highlight: oklch(
-    from var(--raised-ledge) 0.985 calc(c* 0.25) h / 80%
+    from var(--raised-ledge) var(--raised-highlight-lightness) calc(c* 0.25) h /
+      var(--raised-highlight-alpha)
   );
 
   /* The top face travels down while the front face loses the same height,
@@ -73,8 +265,11 @@
 /* Recessed relief rule: a soft dark cut with a light edge beneath, so the
    surface reads as carved rather than drawn. */
 @utility groove {
-  --groove-shadow: oklch(from var(--color-stone-900) l c h / 0.1);
-  --groove-highlight: oklch(from var(--color-stone-50) 1 0 0 / 0.9);
+  /* Light carves the rule by shadowing above and catching light below. Dark
+     keeps the order but swaps the weights: the cut has to go deeper than the
+     surface, and the lit edge is only a suggestion. */
+  --groove-shadow: light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.5));
+  --groove-highlight: light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.06));
 
   display: block;
   height: 0;
@@ -92,7 +287,7 @@
 /* Long-form Markdown. Vertical rhythm is owned by top margins alone so adjacent
    blocks never double up, and the first child never pushes the flow open. */
 @utility prose {
-  color: var(--color-stone-700);
+  color: var(--color-copy);
   letter-spacing: var(--tracking-tight);
   text-wrap: pretty;
 
@@ -109,7 +304,7 @@
     line-height: 1.15;
     font-weight: 700;
     letter-spacing: var(--tracking-tight);
-    color: var(--color-stone-900);
+    color: var(--color-heading);
     text-wrap: balance;
   }
 
@@ -118,7 +313,7 @@
     line-height: 1.25;
     font-weight: 700;
     letter-spacing: var(--tracking-tight);
-    color: var(--color-stone-900);
+    color: var(--color-heading);
     text-wrap: balance;
   }
 
@@ -128,13 +323,20 @@
 
   strong {
     font-weight: 700;
-    color: var(--color-stone-900);
+    color: var(--color-heading);
+  }
+
+  abbr[title] {
+    text-decoration: underline dotted;
+    text-decoration-color: var(--color-faint);
+    text-underline-offset: 3px;
+    cursor: help;
   }
 
   a {
-    color: var(--color-teal-700);
+    color: var(--color-primary-text);
     text-decoration: underline;
-    text-decoration-color: oklch(from var(--color-teal-700) l c h / 0.35);
+    text-decoration-color: --alpha(var(--color-primary-text) / 35%);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     border-radius: var(--radius-xs);
@@ -162,7 +364,7 @@
   }
 
   li::marker {
-    color: var(--color-stone-400);
+    color: var(--color-faint);
   }
 
   li > :is(ul, ol) {
@@ -173,8 +375,8 @@
      a `figure` -- keeps the styling it sets on itself. */
   > blockquote {
     padding-inline-start: --spacing(5);
-    border-inline-start: 2px solid var(--color-stone-300);
-    color: var(--color-stone-500);
+    border-inline-start: 2px solid var(--color-line);
+    color: var(--color-meta);
     font-style: italic;
 
     > * + * {
@@ -185,8 +387,8 @@
   :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.875em;
-    color: var(--color-stone-800);
-    background-color: var(--color-stone-200);
+    color: var(--color-lead);
+    background-color: var(--color-hairline);
     padding: 0.15em 0.35em;
     border-radius: var(--radius-sm);
   }
@@ -198,8 +400,8 @@
     border-radius: var(--radius-xl);
     overflow-x: auto;
     tab-size: 2;
-    background-color: var(--color-stone-100) !important;
-    box-shadow: inset 0 0 0 1px --alpha(var(--color-stone-900) / 10%);
+    background-color: var(--color-surface) !important;
+    box-shadow: inset 0 0 0 1px var(--color-edge);
 
     /* The code column can outgrow the measure; bleed it into the page gutters
        so lines have room before they start scrolling. */
@@ -213,28 +415,41 @@
     }
   }
 
+  /* Shiki highlights each token twice and parks the dark pass in custom
+     properties. Nothing else can reach those, so the swap is a media query
+     rather than a token -- it tracks the same signal `light-dark()` does. */
+  @media (prefers-color-scheme: dark) {
+    .astro-code,
+    .astro-code span {
+      color: var(--shiki-dark) !important;
+      font-style: var(--shiki-dark-font-style) !important;
+      font-weight: var(--shiki-dark-font-weight) !important;
+      text-decoration: var(--shiki-dark-text-decoration) !important;
+    }
+  }
+
   img {
     width: 100%;
     height: auto;
     border-radius: var(--radius-xl);
-    background-color: var(--color-stone-100);
+    background-color: var(--color-surface);
     box-shadow:
-      0 0 0 1px --alpha(var(--color-black) / 10%),
-      var(--shadow-xl) --alpha(var(--color-black) / 3%);
+      0 0 0 1px var(--color-edge),
+      var(--shadow-xl) var(--color-shade);
   }
 
   hr {
     border: 0;
-    border-top: 1px solid var(--color-stone-200);
+    border-top: 1px solid var(--color-hairline);
   }
 
   /* Remark renders footnotes as a trailing section with its own heading. */
   .footnotes {
     margin-top: --spacing(14);
     padding-top: --spacing(8);
-    border-top: 1px solid var(--color-stone-200);
+    border-top: 1px solid var(--color-hairline);
     font-size: var(--text-sm);
-    color: var(--color-stone-500);
+    color: var(--color-meta);
 
     /* Remark marks the heading `sr-only`; the section is visually distinct
        enough here that a plain label reads better than a hidden one. */
@@ -249,7 +464,7 @@
       white-space: normal;
       font-size: var(--text-sm);
       font-weight: 500;
-      color: var(--color-stone-500);
+      color: var(--color-meta);
     }
 
     li {
@@ -276,6 +491,9 @@
    Declaring it on `*` would beat those utilities, since this file is unlayered
    and Tailwind's utilities are not. */
 html {
+  /* The body carries the same fill, but the root has to hold it too, or
+     overscroll past either end of the page exposes the UA's own canvas. */
+  background-color: var(--color-canvas);
   font-family: var(--font-sans);
   font-feature-settings:
     "ss02" 1,
@@ -285,8 +503,16 @@ html {
 *,
 *::before,
 *::after {
-  --focus-outer-color: oklch(from var(--color-teal-200) l c h / 0.4);
-  --focus-inner-color: var(--color-teal-500);
+  /* The halo is a wash of the ring's own hue. Dark needs it darker and denser,
+     since a pale bloom there would out-glow the thing it is pointing at. */
+  --focus-outer-color: light-dark(
+    --alpha(var(--color-amber-200) / 40%),
+    --alpha(var(--color-amber-700) / 45%)
+  );
+  --focus-inner-color: light-dark(
+    var(--color-amber-500),
+    var(--color-amber-400)
+  );
 
   font-optical-sizing: auto;
   font-synthesis: none;

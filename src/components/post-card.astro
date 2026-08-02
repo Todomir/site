@@ -15,8 +15,8 @@ const href = `/blog/${post.id}`;
 <article class="group relative flex w-full flex-col gap-5">
   <div
     class:list={[
-      "overflow-hidden rounded-xl bg-stone-100",
-      "ring-1 ring-black/10 shadow-xl shadow-black/3",
+      "overflow-hidden rounded-xl bg-surface",
+      "ring-1 ring-edge shadow-xl shadow-shade",
     ]}
   >
     <Image
@@ -24,7 +24,7 @@ const href = `/blog/${post.id}`;
       alt=""
       widths={[400, 640, 960]}
       sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
-      class="aspect-video w-full object-cover ring-1 ring-black/10 shadow-xl shadow-black/3"
+      class="aspect-video w-full object-cover ring-1 ring-edge shadow-xl shadow-shade"
       loading="lazy"
     />
   </div>
@@ -32,16 +32,16 @@ const href = `/blog/${post.id}`;
   <div class="flex flex-col gap-2">
     <time
       datetime={toISODate(date)}
-      class="text-sm tracking-tight text-stone-500"
+      class="text-sm tracking-tight text-meta"
     >
       {formatFullDate(date)}
     </time>
 
-    <h3 class="text-xl/[1.2] font-bold tracking-tight text-stone-900">
+    <h3 class="text-xl/[1.2] font-bold tracking-tight text-heading">
       <a
         href={href}
         class:list={[
-          "rounded-sm transition-colors group-hover:text-teal-700",
+          "rounded-sm transition-colors group-hover:text-primary-text",
           /* Stretch the link over the whole card so the image is clickable too,
              while the accessible name stays just the title. */
           "after:absolute after:inset-0 after:content-['']",
@@ -51,7 +51,7 @@ const href = `/blog/${post.id}`;
       </a>
     </h3>
 
-    <p class="text-pretty tracking-tight text-stone-600">
+    <p class="text-pretty tracking-tight text-body">
       {description}
     </p>
   </div>

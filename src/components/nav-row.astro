@@ -18,7 +18,7 @@ const Item = ghost ? "span" : "a";
   aria-label={ghost ? undefined : "Primary"}
   aria-hidden={ghost ? "true" : undefined}
   class:list={[
-    "flex w-full items-center justify-between gap-1 rounded-full bg-stone-100 p-1",
+    "flex w-full items-center justify-between gap-1 rounded-full bg-surface p-1",
     ghost && "pointer-events-none invisible",
   ]}
 >
@@ -33,13 +33,13 @@ const Item = ghost ? "span" : "a";
           class:list={[
             "relative flex items-center rounded-full py-1.5 text-sm tracking-tight",
             isActive
-              ? "pr-2 pl-1.5 font-medium text-stone-50"
-              : "px-1.5 text-stone-500 hover:text-stone-900",
+              ? "pr-2 pl-1.5 font-medium text-on-inverse"
+              : "px-1.5 text-meta hover:text-heading",
           ]}
         >
           {isActive && (
             <span
-              class="absolute inset-0 rounded-full bg-stone-900"
+              class="absolute inset-0 rounded-full bg-inverse"
               style={ghost ? undefined : "view-transition-name: nav-pill"}
             />
           )}

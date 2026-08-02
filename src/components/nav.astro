@@ -19,7 +19,9 @@ const active =
 }
 <div
   class:list={[
-    "grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-stone-50/20 rounded-full p-1.5 backdrop-blur-lg ring ring-stone-50/10",
+    /* The bar is the page colour thinned down, so the blur behind it reads as
+       tinted glass rather than as a pane with an edge of its own. */
+    "grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-canvas/20 rounded-full p-1.5 backdrop-blur-lg ring ring-canvas/10",
     /* Where the bar sits beside the content column, pull it out by its own
        padding -- 1.5 here, 1 on the row, 1.5 on the item -- so the first icon
        lands on the text edge rather than the pill's. Centred layouts get no
@@ -85,7 +87,7 @@ const active =
      round; a snapshot would be stretched into ellipses as the width animates. */
   ::view-transition-group(nav-pill) {
     z-index: 1;
-    background: var(--color-stone-900);
+    background: var(--color-inverse);
     border-radius: calc(infinity * 1px);
   }
 
