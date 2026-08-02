@@ -1,0 +1,27 @@
+---
+type Props = {
+  stack: string[];
+};
+
+const { stack } = Astro.props;
+---
+
+<ul
+  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tracking-tight text-stone-500"
+>
+  {
+    stack.map((tech) => (
+      <li
+        class:list={[
+          "flex items-center gap-x-2",
+          /* The divider is glued to the end of the item it follows, so it can
+             never wrap onto a line alone or lead a wrapped row. */
+          "after:h-[0.8em] after:w-px after:shrink-0 after:bg-stone-300 after:content-['']",
+          "last:after:hidden",
+        ]}
+      >
+        {tech}
+      </li>
+    ))
+  }
+</ul>

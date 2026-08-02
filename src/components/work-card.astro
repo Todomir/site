@@ -1,0 +1,69 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDateRange } from "../lib/date";
+
+type Props = {
+  entry: CollectionEntry<"work">;
+};
+
+const { entry } = Astro.props;
+const { company, role, description, url, start, end } = entry.data;
+const current = end == null;
+const range = formatDateRange(start, end);
+---
+
+<article class="flex flex-col gap-3">
+  <div class="flex flex-col gap-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h3 class="text-base font-medium tracking-tight text-stone-900">
+        {
+          url ? (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 transition-colors hover:text-teal-700"
+            >
+              {company}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 33"
+                fill="none"
+                aria-hidden="true"
+                class="size-[0.75em] shrink-0"
+              >
+                <path
+                  fill="currentColor"
+                  fill-rule="evenodd"
+                  d="M23.07 8.294H7.056V5.627h17.61a2.667 2.667 0 0 1 2.666 2.667v16.94h-2.666V10.467L7.343 27.792l-1.886-1.885z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          ) : (
+            company
+          )
+        }
+      </h3>
+
+      {
+        current && (
+          <span class="text-xs font-medium tracking-tight inset-ring inset-ring-emerald-700/15 bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg">
+            Current
+          </span>
+        )
+      }
+    </div>
+
+    <p class="text-sm tracking-tight text-stone-500">
+      {role}
+      <span aria-hidden="true" class="text-stone-300"> - </span>
+      <span class="text-xs tracking-normal">{range}</span>
+    </p>
+  </div>
+
+  <p class="text-pretty text-sm tracking-tight text-stone-600">
+    {description}
+  </p>
+</article>

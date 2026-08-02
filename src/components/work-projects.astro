@@ -1,0 +1,64 @@
+---
+import { getCollection } from "astro:content";
+import { compareContentDates } from "../lib/date";
+import WorkCard from "./work-card.astro";
+import ProjectCard from "./project-card.astro";
+
+type Props = {
+  /** Extra classes for the outer wrapper. */
+  class?: string;
+};
+
+const { class: className } = Astro.props;
+
+const work = (await getCollection("work")).sort((a, b) =>
+  compareContentDates(a.data.start, b.data.start),
+);
+const projects = (await getCollection("projects")).sort((a, b) =>
+  compareContentDates(a.data.date, b.data.date),
+);
+---
+
+<div class:list={["flex w-full max-w-[20ch] flex-col", className]}>
+  <hr class="groove my-14" />
+
+  <section class="flex flex-col gap-5" aria-labelledby="work-heading">
+    <h2
+      id="work-heading"
+      class="text-sm font-medium tracking-tight text-stone-500"
+    >
+      Work
+    </h2>
+
+    <ul class="flex flex-col gap-8">
+      {
+        work.map((entry) => (
+          <li>
+            <WorkCard entry={entry} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <hr class="groove my-14" />
+
+  <section class="flex flex-col gap-10" aria-labelledby="projects-heading">
+    <h2
+      id="projects-heading"
+      class="text-sm font-medium tracking-tight text-stone-500"
+    >
+      Projects
+    </h2>
+
+    <ul class="flex flex-col gap-20">
+      {
+        projects.map((project) => (
+          <li>
+            <ProjectCard project={project} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</div>

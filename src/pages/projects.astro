@@ -1,15 +1,18 @@
 ---
 import PageLayout from "../layout/page.astro";
+import WorkProjects from "../components/work-projects.astro";
 ---
 
 <PageLayout>
-  <section class="flex w-full flex-col gap-6 pt-6 pb-14 max-w-[20ch]">
-    <h1 class="text-3xl/[1.1] font-bold tracking-tight text-stone-900">
-      Projects
+  <section class="flex w-full max-w-[20ch] flex-col gap-6 pt-6">
+    <h1 class="text-balance text-3xl/[1.1] font-bold tracking-tight text-stone-900">
+      Work & projects
     </h1>
-    <p class="text-balance tracking-tight text-stone-500">
-      Ad platforms, storefronts and small studios. A few of them are even
-      public.
+    <p class="text-pretty tracking-tight text-stone-500">
+      Full-time product work, plus freelance builds for storefronts and small
+      studios.
     </p>
   </section>
+
+  <WorkProjects class="pb-14" />
 </PageLayout>

@@ -1,0 +1,70 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import StackList from "./stack-list.astro";
+
+type Props = {
+  project: CollectionEntry<"projects">;
+};
+
+const { project } = Astro.props;
+const { title, description, stack, image, url } = project.data;
+---
+
+<article class="flex w-full flex-col gap-6">
+  <div class="flex flex-col gap-3">
+    <h3 class="text-xl/[1.2] font-bold tracking-tight text-stone-900">
+      {
+        url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-teal-700"
+          >
+            {title}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 33"
+              fill="none"
+              aria-hidden="true"
+              class="size-[0.85em] shrink-0"
+            >
+              <path
+                fill="currentColor"
+                fill-rule="evenodd"
+                d="M23.07 8.294H7.056V5.627h17.61a2.667 2.667 0 0 1 2.666 2.667v16.94h-2.666V10.467L7.343 27.792l-1.886-1.885z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : (
+          title
+        )
+      }
+    </h3>
+
+    <p class="text-pretty tracking-tight text-stone-600">
+      {description}
+    </p>
+
+    <StackList stack={stack} />
+  </div>
+
+  <div
+    class:list={[
+      "overflow-hidden rounded-xl bg-stone-100",
+      "ring-1 ring-black/10 shadow-xl shadow-black/3",
+    ]}
+  >
+    <Image
+      src={image}
+      alt=""
+      widths={[400, 640, 960]}
+      sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
+      class="aspect-[1.54] w-full object-cover object-top"
+      loading="lazy"
+    />
+  </div>
+</article>
