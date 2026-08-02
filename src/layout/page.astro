@@ -3,7 +3,7 @@ import BaseLayout from "./base.astro";
 import Nav from "../components/nav.astro";
 ---
 
-<BaseLayout class="bg-stone-50 p-12">
+<BaseLayout class="bg-stone-50 p-6 pt-12 sm:p-12">
   <main class="size-full pb-22 selection:bg-teal-100 selection:text-teal-800">
     {
       /* On wide screens the bar carries the page background so content scrolls
@@ -14,7 +14,7 @@ import Nav from "../components/nav.astro";
     <div
       class:list={[
         "fixed inset-x-0 bottom-0 z-20 flex justify-center pb-[calc(1rem+env(safe-area-inset-bottom))]",
-        "sm:sticky sm:inset-x-auto sm:top-0 sm:bottom-auto sm:mx-auto sm:block sm:max-w-[45ch] sm:pt-12 sm:pb-12",
+        "sm:sticky sm:inset-x-auto sm:top-0 sm:bottom-auto sm:mx-auto sm:block sm:max-w-[47ch] sm:pt-12 sm:pb-12",
       ]}
     >
       <Nav />
