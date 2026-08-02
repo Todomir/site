@@ -60,6 +60,19 @@
   --raised-ledge: --value(--color-*, [color]);
 }
 
+/* Recessed relief rule: a soft dark cut with a light edge beneath, so the
+   surface reads as carved rather than drawn. */
+@utility groove {
+  --groove-shadow: oklch(from var(--color-stone-900) l c h / 0.1);
+  --groove-highlight: oklch(from var(--color-stone-50) 1 0 0 / 0.9);
+
+  display: block;
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--groove-shadow);
+  border-bottom: 1px solid var(--groove-highlight);
+}
+
 /* raised-depth-<n> sets the ledge thickness in px, e.g. `raised-depth-6`. */
 @utility raised-depth-* {
   --raised-depth: --value([length]);
