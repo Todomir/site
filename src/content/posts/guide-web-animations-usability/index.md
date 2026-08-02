@@ -85,7 +85,7 @@ If you want to go deeper here, especially on the interactive side, [Rauno Freibe
 
 ![A pixel art depiction of a web animations guru, meditating in mid-air, effortlessly manipulating code and graphics around them, in a peaceful ancient monk temple. Stone statues, intricate carvings, and a gentle waterfall in the background. Warm sunset hues, intricate shadows](./web-monk.png)
 
-None of this is an argument against animation. I like animation. It's an argument for spending it where it does something, and for checking on a real phone that it still feels good when you're not the person who made it.
+None of this is an argument against animation. I _like_ animation. It's an argument for spending it where it does something, and for actually checking on a real phone that it still feels good when you're not the person who made it.
 
 The test I keep coming back to: would I still enjoy this on the fifth visit? When the answer is no, it goes.
 
