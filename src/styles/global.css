@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Bakemono Text", sans-serif;
-  --font-mono: "Bakemono Mono", monospace;
+/* `inline` so the family names resolve where they are used: Astro defines these
+   variables at runtime, together with its generated metric fallbacks. */
+@theme inline {
+  --font-sans: var(--font-bakemono-text);
+  --font-mono: var(--font-bakemono-mono);
 }
 
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
