@@ -7,49 +7,51 @@ import WorkProjects from "../components/work-projects.astro";
   <section
     class="flex size-full max-w-[45ch] items-center justify-center gap-10 pt-6"
   >
-    <div class="flex w-full flex-col justify-center gap-6">
-      <h1
-        class="max-w-110 text-3xl/[1.1] font-bold tracking-tight text-stone-900"
-      >
-        I build interfaces people actually feel.
-      </h1>
+    <div class="flex w-full flex-col justify-center gap-9">
+      <div class="flex flex-col gap-5">
+        <h1
+          class="text-balance text-4xl/[1.1] font-bold tracking-tight text-stone-900"
+        >
+          I build interfaces people actually feel.
+        </h1>
 
-      <p class="text-balance tracking-tight text-stone-500">
-        Over five years turning design files into
-        <span class="whitespace-nowrap italic">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="2.23 3.15 21.503 17.701"
-            fill="none"
-            aria-hidden="true"
-            class="inline-block h-[1cap] w-auto align-baseline text-amber-500"
+        <p class="text-balance text-lg/[1.4] tracking-tight text-stone-600">
+          Over five years turning design files into
+          <span class="whitespace-nowrap italic">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="2.23 3.15 21.503 17.701"
+              fill="none"
+              aria-hidden="true"
+              class="inline-block h-[1cap] w-auto align-baseline text-amber-500"
+            >
+              <path
+                d="M6.88832 5.34412L12.2424 9.92938V6.6733C12.2424 5.17854 13.9954 4.37182 15.1307 5.34412L21.351 10.6711C22.1665 11.3696 22.1665 12.631 21.351 13.3295L15.1307 18.6565C13.9954 19.6288 12.2424 18.8221 12.2424 17.3273V14.0712L6.88832 18.6565C5.75299 19.6288 4 18.8221 4 17.3273V6.6733C4 5.17854 5.75299 4.37182 6.88832 5.34412Z"
+                fill="currentColor"></path>
+            </svg>
+            fast,</span
           >
-            <path
-              d="M6.88832 5.34412L12.2424 9.92938V6.6733C12.2424 5.17854 13.9954 4.37182 15.1307 5.34412L21.351 10.6711C22.1665 11.3696 22.1665 12.631 21.351 13.3295L15.1307 18.6565C13.9954 19.6288 12.2424 18.8221 12.2424 17.3273V14.0712L6.88832 18.6565C5.75299 19.6288 4 18.8221 4 17.3273V6.6733C4 5.17854 5.75299 4.37182 6.88832 5.34412Z"
-              fill="currentColor"></path>
-          </svg>
-          fast,</span
-        >
-        <span class="whitespace-nowrap">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="2.75 2 17.5 20"
-            fill="none"
-            aria-hidden="true"
-            class="inline-block h-[1cap] w-auto align-baseline text-teal-500"
+          <span class="whitespace-nowrap">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="2.75 2 17.5 20"
+              fill="none"
+              aria-hidden="true"
+              class="inline-block h-[1cap] w-auto align-baseline text-teal-500"
+            >
+              <path
+                d="M11.1875 9.12333H15.9853C18.3406 9.12333 20.25 11.0859 20.25 13.5069V14.1416C20.25 18.4817 16.8271 22 12.6047 22C9.76611 22 7.16121 20.3835 5.83916 17.8016L2.80581 11.8777C2.71598 11.7022 2.73582 11.4891 2.85641 11.3341L3.45831 10.5608C4.19399 9.61558 5.53587 9.46232 6.45548 10.2185L7.45583 11.0411V3.91781C7.45583 2.85863 8.29119 2 9.32165 2C10.3521 2 11.1875 2.85863 11.1875 3.91781V9.12333Z"
+                fill="currentColor"></path>
+            </svg>
+            tactile</span
           >
-            <path
-              d="M11.1875 9.12333H15.9853C18.3406 9.12333 20.25 11.0859 20.25 13.5069V14.1416C20.25 18.4817 16.8271 22 12.6047 22C9.76611 22 7.16121 20.3835 5.83916 17.8016L2.80581 11.8777C2.71598 11.7022 2.73582 11.4891 2.85641 11.3341L3.45831 10.5608C4.19399 9.61558 5.53587 9.46232 6.45548 10.2185L7.45583 11.0411V3.91781C7.45583 2.85863 8.29119 2 9.32165 2C10.3521 2 11.1875 2.85863 11.1875 3.91781V9.12333Z"
-              fill="currentColor"></path>
-          </svg>
-          tactile</span
-        >
-        front-end applications. For ad platforms, storefronts and small studios.
-      </p>
+          front-end applications. For ad platforms, storefronts and small studios.
+        </p>
+      </div>
 
       <button
         class:list={[
-          "raised w-fit rounded-xl bg-linear-to-b from-stone-100 to-stone-200 px-2.5 py-2 text-sm font-medium tracking-tight text-stone-600",
+          "raised w-fit rounded-xl bg-linear-to-b from-stone-100 to-stone-200 px-2.5 py-2 font-medium tracking-tight text-stone-600",
           "inset-ring inset-ring-stone-900/20 active:inset-ring-stone-900/35",
         ]}
       >
