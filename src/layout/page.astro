@@ -3,13 +3,13 @@ import BaseLayout from "./base.astro";
 import Nav from "../components/nav.astro";
 ---
 
-<BaseLayout class="flex gap-12 bg-stone-50 p-12">
-  <main class="w-full pb-22 selection:bg-teal-100 selection:text-teal-800">
-    <div class="max-w-[20ch] py-6 mx-auto">
+<BaseLayout class="bg-stone-50 p-12">
+  <main class="size-full pb-22 selection:bg-teal-100 selection:text-teal-800">
+    <div class="max-w-[20ch] mx-auto py-12">
       <Nav />
     </div>
 
-    <div class="*:mx-auto">
+    <div class="flex flex-col gap-12 items-center">
       <slot />
     </div>
   </main>
