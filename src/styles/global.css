@@ -92,6 +92,9 @@ html {
 *,
 *::before,
 *::after {
+  --focus-outer-color: oklch(from var(--color-teal-200) l c h / 0.4);
+  --focus-inner-color: var(--color-teal-400);
+
   font-optical-sizing: auto;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -102,10 +105,11 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   text-box-trim: trim-both;
+  outline-color: var(--focus-outer-color);
 
   &:focus-visible {
-    outline: 5px solid oklch(from var(--color-teal-200) l c h / 0.4);
-    box-shadow: 0 0 0 2px var(--color-teal-400);
+    outline: 5px solid var(--focus-outer-color);
+    box-shadow: 0 0 0 2px var(--focus-inner-color);
     z-index: 10;
   }
 }
