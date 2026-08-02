@@ -5,9 +5,13 @@ import { navItems } from "./nav-items";
 const active = Astro.url.pathname.replace(/(.)\/$/, "$1");
 ---
 
-{/* Every state is rendered once as an invisible ghost, so the stack is as wide
-    as the widest state and the visible row can never reflow its surroundings. */}
-<div class="grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1]">
+{
+  /* Every state is rendered once as an invisible ghost, so the stack is as wide
+    as the widest state and the visible row can never reflow its surroundings. */
+}
+<div
+  class="grid w-fit grid-cols-1 grid-rows-1 *:[grid-area:1/1] bg-stone-50/20 rounded-full p-1.5 backdrop-blur-lg ring ring-stone-50/10"
+>
   {navItems.map((item) => <NavRow items={navItems} active={item.href} ghost />)}
   <NavRow items={navItems} active={active} />
 </div>

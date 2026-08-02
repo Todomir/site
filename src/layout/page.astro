@@ -5,7 +5,11 @@ import Nav from "../components/nav.astro";
 
 <BaseLayout class="bg-stone-50 p-12">
   <main class="size-full pb-22 selection:bg-teal-100 selection:text-teal-800">
-    <div class="max-w-[20ch] mx-auto py-12">
+    {
+      /* The bar carries the page background so content scrolls out of sight
+        beneath it; its own padding covers the strip left by the body inset. */
+    }
+    <div class="sticky top-0 z-20 mx-auto max-w-[45ch] py-12">
       <Nav />
     </div>
 
