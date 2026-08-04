@@ -2,6 +2,20 @@
 @import "shadow-plugin/unprefixed";
 @import "@evilmartians/harmony/tailwind.css";
 
+/* Same two paths as `--scheme-turn` below: an explicit dark choice, or the
+   system preference when light has not been forced. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-scheme="light"]) *) {
+      @slot;
+    }
+  }
+
+  &:where(:root[data-scheme="dark"] *) {
+    @slot;
+  }
+}
+
 /* Opting into both schemes is what makes every `light-dark()` token below
    resolve, and it hands the UA its own dark form controls and scrollbars.
    Declaring both means "follow the system"; the toggle overrides this with a
@@ -23,6 +37,8 @@
   --raised-active-drop: 0.32;
   --raised-highlight-lightness: 0.985;
   --raised-highlight-alpha: 80%;
+
+  color-scheme: light dark;
 }
 
 /* Written twice because the two ways of being dark cannot be spelled in one
@@ -41,10 +57,10 @@
 
 :root[data-scheme="dark"] {
   --scheme-turn: 1;
-  --raised-hover-drop: 0.025;
+  --raised-hover-drop: 0.05;
   --raised-active-drop: 0.06;
-  --raised-highlight-lightness: 0.72;
-  --raised-highlight-alpha: 40%;
+  --raised-highlight-lightness: 1;
+  --raised-highlight-alpha: 8%;
 }
 
 /* `inline` so the family names resolve where they are used: Astro defines these
@@ -68,10 +84,6 @@
 
   --color-canvas: light-dark(var(--color-stone-50), var(--color-stone-950));
 
-  /* Harmony's ramp steps 0.19 -> 0.30 between stone-950 and stone-900, far
-     wider than the 0.99 -> 0.96 it mirrors at the light end. The dark surfaces
-     are lifted off the canvas by hand instead, so a card separates by about as
-     little there as it does in light. */
   --color-surface: light-dark(
     var(--color-stone-100),
     oklch(from var(--color-stone-950) calc(l + 0.03) c h)
@@ -89,26 +101,17 @@
 
   --color-title: light-dark(var(--color-stone-950), var(--color-stone-50));
   --color-heading: light-dark(var(--color-stone-900), var(--color-stone-100));
-  /* Copy pitched above the body: pull quotes, the closing line, inline code. */
   --color-lead: light-dark(var(--color-stone-800), var(--color-stone-200));
-  /* Long-form reading text, callout bodies, button labels. */
   --color-copy: light-dark(var(--color-stone-700), var(--color-stone-300));
-  /* Standfirsts and card descriptions, a step back from the prose. */
   --color-body: light-dark(var(--color-stone-600), var(--color-stone-400));
-  /* Metadata: dates, section labels, captions. */
   --color-meta: light-dark(var(--color-stone-500), var(--color-stone-500));
-  /* Marks that support text without being read as text. */
   --color-faint: light-dark(var(--color-stone-400), var(--color-stone-600));
 
   /* -- Lines, edges and shadow --------------------------------------------- */
 
-  /* Dividers you are meant to notice; then the ones you are not. */
   --color-line: light-dark(var(--color-stone-300), var(--color-stone-700));
   --color-hairline: light-dark(var(--color-stone-200), var(--color-stone-800));
 
-  /* The hairline ring that keeps a pale image from bleeding into the page, and
-     the tint its drop shadow is painted in. Both are alpha over whatever sits
-     behind them, so they hold on any surface. */
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
   --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
 
@@ -137,49 +140,50 @@
 
   /* -- Interactive: primary and muted ---------------------------------------- */
 
-  /* Two skins for the same tactile shape, each a full set: a surface, the shade
-     it hovers to, its label, its edge, and the ledge it stands on. `raised` has
-     no ledge of its own, so the `-ledge` member is what a button hands it. */
-
-  /* The warm one, which carries its own surface rather than the page's. The
-     dark end skips the 950s: they land within 0.01 lightness of the canvas, so
-     the button would read as a word floating on the page. */
-  --color-primary: light-dark(var(--color-amber-100), var(--color-amber-900));
+  --color-primary: light-dark(var(--color-orange-100), var(--color-orange-800));
   --color-primary-hover: light-dark(
-    var(--color-amber-200),
-    var(--color-amber-800)
+    var(--color-orange-200),
+    var(--color-orange-900)
   );
   --color-primary-label: light-dark(
-    var(--color-amber-800),
-    var(--color-amber-100)
+    var(--color-orange-700),
+    var(--color-orange-100)
   );
   --color-primary-line: light-dark(
-    var(--color-amber-500),
-    var(--color-amber-400)
+    oklch(from var(--color-orange-500) calc(l - 0.1) calc(c + 0.08) h),
+    var(--color-orange-100)
+  );
+  --color-primary-line-inverse: light-dark(
+    var(--color-orange-100),
+    var(--color-orange-950)
   );
   --color-primary-ledge: light-dark(
-    var(--color-amber-200),
-    oklch(from var(--color-amber-700) calc(l - 0.05) c h)
+    oklch(from var(--color-orange-100) calc(l - 0.03) calc(c + 0.06) h),
+    var(--color-orange-900)
   );
-  /* Primary as type rather than as a surface: prose links, and the hover state
-     of any title that behaves like one. Deep enough to hold its own against the
-     body copy it sits inside, which the surface shades are not. */
+
   --color-primary-text: light-dark(
     var(--color-amber-700),
     var(--color-amber-300)
   );
 
-  /* The quiet one, which borrows the page's own neutrals and only goes its own
-     way at the edge and the ledge. */
-  --color-muted: var(--color-surface);
-  --color-muted-hover: var(--color-surface-hover);
+  --color-muted: light-dark(var(--color-stone-100), var(--color-stone-900));
+  --color-muted-hover: light-dark(
+    var(--color-stone-200),
+    oklch(from var(--color-stone-950) calc(l + 0.05) c h)
+  );
   --color-muted-label: var(--color-copy);
-  /* Drawn from the text end of the scale, so the edge reads as part of the
-     label rather than as a rule around it. Used at a low alpha. */
-  --color-muted-line: light-dark(var(--color-stone-900), var(--color-stone-50));
+  --color-muted-line: light-dark(
+    oklch(from var(--color-stone-900) calc(l - 0.05) c h),
+    var(--color-stone-50)
+  );
+  --color-muted-line-inverse: light-dark(
+    var(--color-stone-50),
+    var(--color-black)
+  );
   --color-muted-ledge: light-dark(
     var(--color-stone-300),
-    oklch(from var(--color-stone-800) calc(l - 0.025) c h)
+    oklch(from var(--color-stone-900) calc(l - 0.07) c h)
   );
 
   /* -- Callouts ------------------------------------------------------------- */

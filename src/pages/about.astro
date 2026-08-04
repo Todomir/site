@@ -143,7 +143,7 @@ const description =
   >
     <p class="text-balance text-2xl/[1.2] font-medium tracking-tight text-lead">
       I want to send <em
-        class="font-bold text-heading underline decoration-glyph-warm"
+        class="font-bold text-heading underline decoration-primary-line"
         >my message</em
       >, and help people send theirs.
     </p>
@@ -152,9 +152,12 @@ const description =
       <a
         href="mailto:abnerluis1001@gmail.com"
         class:list={[
-          "transition-all raised raised-primary-ledge flex items-center gap-2 w-fit rounded-xl bg-primary px-2.5 py-2 font-medium tracking-tight text-primary-label",
-          "ring ring-primary-line/50 active:ring-primary-line/70",
-          "hover:bg-primary-hover hover:ring-primary-line/60",
+          "transition-all raised raised-primary-ledge flex items-center gap-2 w-fit rounded-xl bg-primary px-2.75 py-2 font-medium tracking-tight text-primary-label",
+          "ring ring-primary-line/35",
+          "hover:bg-primary-hover",
+          "active:bg-primary-active active:ring-primary-line/80",
+          "dark:ring-primary-line-inverse/40",
+          "dark:active:ring-primary-line-inverse",
         ]}
       >
         Send me a message
