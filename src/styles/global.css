@@ -520,7 +520,8 @@ html {
   font-family: var(--font-sans);
   font-feature-settings:
     "ss02" 1,
-    "ss03" 1;
+    "ss03" 1,
+    "zero" 1;
 }
 
 *,
