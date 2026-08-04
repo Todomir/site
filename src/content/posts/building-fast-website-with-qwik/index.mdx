@@ -14,13 +14,18 @@ thumbnail:
 import Callout from "../../../components/blog/callout.astro";
 import Quote from "../../../components/blog/quote.astro";
 
+<Callout variant="warning" title="Outdated">
+  This site no longer runs on Qwik City. I switched back to Astro while
+  redesigning it: [Why this site is Astro again](/blog/why-this-site-is-astro-again/).
+</Callout>
+
 So, I like building websites. I like building websites a lot (even though it was not always the case). And something I search for a lot when choosing frameworks and tools is how easy they make the happy path of building great experiences possible. User experience and accessibility is becoming increasingly important — both on the business side, as well as the ethical one as we work harder into integrating more people that couldn't use the web before — and I think that's a great thing. I want to build websites that are fast, accessible, and inclusive, and I want my tools to make it really easy for that to happen.
 
 I learned React a few years ago, and I've been using it ever since. I love the component based architecture it popularized, I love the huge and active ecosystem it formed, and I love the great dev community it fostered over the years. I also think that synthetic events are kinda lame, lack of good support for using web components is kind of amazing considering how long its been supported on the platform, and having to wrap literally everything into a React layer because handling the DOM outside of React is a big no-no is pretty tiresome (don't even get me started on `forwardRef`). While things are getting better, I believe we have better options now.
 
 With that in mind, I want to walk you through the process of building this website, as well as how (and why) I used [Qwik](https://qwik.builder.io) to do it.
 
-<Callout variant="warning" title="Heads up!">
+<Callout variant="note" title="Heads up!">
   This is not a comprehensive tutorial on how to get started with Qwik. If you
   want to learn more about Qwik, I recommend you read the [official
   documentation](https://qwik.builder.io/docs/getting-started). I will just
