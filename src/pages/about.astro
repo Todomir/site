@@ -1,125 +1,204 @@
 ---
 import { Image } from "astro:assets";
 import PageLayout from "../layout/page.astro";
+import PhotoStack from "../components/photo-stack.astro";
 import me from "../assets/images/me.jpg";
 import meEarly from "../assets/images/me-early.jpg";
+import infoJr from "../assets/images/infojr.jpg";
+import infoJr2 from "../assets/images/infojr-2.jpg";
+import topsort1 from "../assets/images/topsort-1.jpg";
+import topsort2 from "../assets/images/topsort-2.jpg";
+import topsort3 from "../assets/images/topsort-3.jpg";
 
 const description =
-  "A front-end engineer who works in the design file, not downstream of it. Three things I believe about building for the web, and what I have to show for each.";
+  "I almost quit programming over a school project in Java. Learning the web properly is what gave it back. How I got from there to Topsort.";
 ---
 
 <PageLayout title="About" description={description}>
-  <section class="flex w-full flex-col gap-6 pt-6">
-    <h1
-      class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading"
+  <section class="@container flex w-full flex-col pt-6">
+    <div
+      class="flex flex-col gap-5 @min-[26rem]:flex-row @min-[26rem]:items-start"
     >
-      I'd rather be in the design file than downstream of it.
-    </h1>
-
-    {
-      /* Portrait at thumbnail scale rather than a full-column slab: it says who
-        is talking without pushing the argument below the fold. It trails the
-        lead on wide screens so the copy keeps the heading's leading edge, and
-        leads it once the two no longer fit side by side. */
-    }
-    <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
       <Image
         src={me}
         alt="Abner Rodrigues"
         widths={[112, 224, 336]}
         sizes="7rem"
         class:list={[
-          "size-24 shrink-0 rounded-xl bg-surface object-cover object-[center_18%] sm:order-last sm:size-28",
+          "size-24 shrink-0 rounded-xl bg-surface object-cover object-[center_18%] @min-[26rem]:order-last sm:size-28",
           "ring-1 ring-edge shadow-xl shadow-shade",
         ]}
         loading="eager"
       />
 
-      <p class="min-w-0 text-pretty text-lg/[1.4] tracking-tight text-body">
-        I'm Abner, a front-end engineer. Three things I believe about building
-        for the web, and what I have to show for each.
-      </p>
+      <div class="flex min-w-0 flex-1 flex-col gap-5">
+        <h1
+          class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading"
+        >
+          I almost quit before I learned the web.
+        </h1>
+
+        <p class="text-balance text-lg/[1.4] tracking-tight text-body">
+          I'm Abner. I like building websites a lot and that wasn't always true.
+        </p>
+      </div>
     </div>
   </section>
 
-  <section class="flex w-full flex-col gap-8" aria-labelledby="beliefs-heading">
-    <hr class="groove my-14" />
+  <hr class="groove my-14 w-full" />
 
-    <section
-      class="flex w-full flex-col gap-8"
-      aria-labelledby="origin-heading"
+  <section class="flex w-full flex-col gap-5" aria-labelledby="origin-heading">
+    <h2
+      id="origin-heading"
+      class="text-sm font-medium tracking-tight text-meta"
     >
-      <h2
-        id="origin-heading"
-        class="text-sm font-medium tracking-tight text-meta"
-      >
-        How I got here
-      </h2>
+      How I got here
+    </h2>
 
-      <div class="prose">
-        <p>
-          Sideways. A technical course at the <abbr
-            title="Federal Institute of Bahia">IFBA</abbr
-          > at 13, then a 2018 school project I built in <abbr
-            title="Java Server Pages">JSP</abbr
-          >. And absolutely no one should use <abbr title="Java Server Pages"
-            >JSP</abbr
-          > for anything.
-        </p>
-        <p>
-          I was ready to abandon the whole thing when I decided to start over in
-          React and Node.js instead. That rebuild is where I stopped seeing
-          websites as homework and started seeing them as windows into someone's
-          world.
-        </p>
-
-        <figure>
-          <Image
-            src={meEarly}
-            alt="Abner Rodrigues, years earlier, sitting on a cliff edge above a valley"
-            widths={[400, 640, 960]}
-            sizes="(min-width: 640px) 34rem, calc(100vw - 6rem)"
-            class="aspect-3/2 w-full object-cover"
-            loading="lazy"
-          />
-          <figcaption class="mt-3 text-sm tracking-tight text-meta">
-            Early days. Still cheerful about JSP.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <hr class="groove my-14" />
-
-    <section
-      class="flex w-full flex-col items-center gap-6 pb-14 max-w-[45ch] self-center text-center"
-    >
-      <p
-        class="text-balance text-2xl/[1.2] font-medium tracking-tight text-lead"
-      >
-        I want to send <em
-          class="font-bold text-heading underline decoration-primary-line"
-          >my message</em
-        >, and help people send theirs.
+    <div class="prose">
+      <p>
+        Sideways, and early. I was 13 when I started a technical course at the
+        Federal Institute of Bahia (<abbr title="Federal Institute of Bahia"
+          >IFBA</abbr
+        >), which meant I was writing code years before I knew whether I liked
+        it.
       </p>
 
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a
-          href="mailto:abnerluis1001@gmail.com"
-          data-cuelume-press
-          data-cuelume-release
-          class:list={[
-            "transition-all raised raised-primary-ledge flex items-center gap-2 w-fit rounded-xl bg-primary px-2.75 py-2 font-medium tracking-tight text-primary-label",
-            "ring ring-primary-line/35",
-            "hover:bg-primary-hover",
-            "active:bg-primary-active active:ring-primary-line/80",
-            "dark:ring-primary-line-inverse/40",
-            "dark:active:ring-primary-line-inverse",
-          ]}
-        >
-          Send me a message
-        </a>
-      </div>
-    </section>
+      <p>
+        By 2018 I had one project left to graduate. It was a web app for
+        students to teach each other: if you were the one who understood
+        trigonometry, I could book an hour with you, sit through it, and leave
+        you a review afterwards. I loved the idea of it. I hated building it. I
+        wrote the thing in Java, spent more than a year inside it, and by the
+        end I wasn't tired of the project so much as tired of programming.
+        Messing with Java, and Java for the web especially, almost took the
+        whole thing away from me.
+      </p>
+
+      <p>
+        Then I started over. Same app, this time in React and Node.js, and four
+        months later it was done. Learning web technologies properly is what
+        gave me the thing back. I sat there at the end of it actually liking
+        what I had made, which had not happened in a very long time. Websites
+        stopped being homework somewhere in those four months.
+      </p>
+
+      <figure>
+        <Image
+          src={meEarly}
+          alt="Abner Rodrigues, years earlier, sitting on a cliff edge above a valley"
+          widths={[400, 640, 960]}
+          sizes="(min-width: 640px) 34rem, calc(100vw - 6rem)"
+          class="aspect-3/2 w-full object-cover"
+          loading="lazy"
+        />
+        <figcaption class="mt-3 text-sm tracking-tight text-meta">
+          Me, around then.
+        </figcaption>
+      </figure>
+
+      <p>
+        For a few years after that it was just me. Teaching myself, taking
+        freelance work, deciding everything and checking it with nobody. Then I
+        got into the Federal University of Bahia (<abbr
+          title="Federal University of Bahia">UFBA</abbr
+        >) and joined InfoJr, and suddenly there were other people in it with
+        me. Someone read my code. Someone disagreed about the stack. It turned
+        out I had been missing that without knowing it was a thing I could miss.
+      </p>
+
+      <p>
+        I ended up leading there, which mostly meant teaching. Reviewing
+        somebody's first pull request, sitting with a new member until the thing
+        clicked, choosing the stack we'd all have to live with and then being
+        the one to explain why. I was better at the work by the end of it, and
+        that is the smaller half of what I got. Years earlier I had built an app
+        so students could teach each other, and at InfoJr I found out I wanted
+        to be on both sides of that.
+      </p>
+
+      <PhotoStack
+        caption="Us, around then."
+        photos={[
+          {
+            src: infoJr,
+            alt: "Abner Rodrigues with the InfoJr UFBA team on a lawn, in matching shirts around a cake",
+          },
+          {
+            src: infoJr2,
+            alt: "Abner Rodrigues with three InfoJr teammates on a lawn, arms around each other",
+          },
+        ]}
+      />
+
+      <p>
+        I left UFBA once I was working. I was in computer science, and the
+        curriculum kept drifting further from what I was already shipping every
+        week. For a while after that I held two jobs at once, because I wanted
+        to get good faster than one job would let me (and because I needed the
+        cash).
+      </p>
+
+      <p>
+        Now I work at
+        <a href="https://topsort.com" target="_blank" rel="noopener noreferrer"
+          >Topsort<span class="sr-only"> (opens in a new tab)</span></a
+        >, on the auction manager that retailers and marketplaces use to run ads
+        on their own sites. It's a long way from a school project I almost
+        walked away from, and it's still the same job underneath: someone opens
+        a page, and it either feels good or it doesn't.
+      </p>
+
+      <PhotoStack
+        caption="Me at Topsort Developer Day 2026."
+        photos={[
+          {
+            src: topsort1,
+            alt: "Abner Rodrigues with three colleagues at Topsort Developer Day, wearing speaker and staff badges",
+          },
+          {
+            src: topsort2,
+            alt: "The Topsort team grouped in front of a Developer Day 2026 backdrop",
+          },
+          {
+            src: topsort3,
+            alt: "Abner Rodrigues with two colleagues at Topsort Developer Day, wearing speaker and staff badges",
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <hr class="groove my-14 w-full" />
+
+  <section
+    class="flex w-full flex-col gap-6 pb-14 max-w-[45ch] self-start text-start"
+  >
+    <p class="text-balance text-2xl/[1.2] font-medium tracking-tight text-lead">
+      I nearly gave this up before I found the part I love.
+      <em class="font-bold text-heading underline decoration-primary-line"
+        >I've been building on the web ever since.</em
+      >
+    </p>
+
+    <p class="text-pretty tracking-tight text-body">
+      If you're making something for the web, I'd like to hear about it.
+    </p>
+
+    <a
+      href="mailto:abnerluis1001@gmail.com"
+      data-cuelume-press
+      data-cuelume-release
+      class:list={[
+        "transition-all raised raised-primary-ledge flex items-center gap-2 w-fit rounded-xl bg-primary px-2.75 py-2 font-medium tracking-tight text-primary-label",
+        "ring ring-primary-line/35",
+        "hover:bg-primary-hover",
+        "active:bg-primary-active active:ring-primary-line/80",
+        "dark:ring-primary-line-inverse/40",
+        "dark:active:ring-primary-line-inverse",
+      ]}
+    >
+      Send me a message
+    </a>
   </section>
 </PageLayout>

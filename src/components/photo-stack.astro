@@ -1,0 +1,156 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+type Photo = {
+  src: ImageMetadata;
+  alt: string;
+};
+
+type Props = {
+  photos: Photo[];
+  caption: string;
+};
+
+const { photos, caption } = Astro.props;
+
+const buttonClass = [
+  "transition-all z-10 raised raised-muted-ledge flex items-center justify-center w-fit rounded-xl bg-muted px-2.75 py-2 text-muted-label",
+  "ring ring-muted-line/20",
+  "hover:bg-muted-hover",
+  "active:bg-muted-active active:ring-muted-line/60",
+  "dark:ring-muted-line-inverse/20",
+  "dark:active:ring-muted-line-inverse",
+];
+---
+
+<figure
+  data-photo-stack
+  role="region"
+  aria-roledescription="photo stack"
+  aria-label={caption}
+  tabindex="0"
+  class="outline-none"
+>
+  {
+    /* Trailing padding is the peek: cards behind sit in that gutter so the
+      stack does not look complete at the column edge. */
+  }
+  <div class="pe-8 sm:pe-14">
+    {
+      /* Perspective without `preserve-3d`: each photo still gets depth from
+        its own translateZ, but they stay flat layers ordered by z-index
+        rather than sharing a 3D space where their planes could intersect. */
+    }
+    <div
+      data-photo-stack-stage
+      class="relative aspect-3/2 w-full select-none overflow-visible perspective-distant"
+    >
+      {
+        photos.map((photo) => (
+          <div
+            data-photo-stack-card
+            class:list={[
+              "absolute inset-0 origin-center overflow-hidden rounded-xl bg-surface",
+              "ring-1 ring-edge shadow-xl shadow-shade",
+              /* The photo owns every gesture that starts on it. With `pan-y`
+                the browser may begin scrolling on the first move of a drag,
+                and once it has, nothing can call it back. */
+              "touch-none",
+            ]}
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              widths={[400, 640, 960]}
+              sizes="(min-width: 640px) 34rem, calc(100vw - 6rem)"
+              class="aspect-3/2 size-full object-cover shadow-none"
+              loading="lazy"
+              draggable="false"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mt-3 flex items-center justify-between gap-3">
+    <figcaption class="text-sm tracking-tight text-meta">
+      {caption}
+    </figcaption>
+
+    {
+      photos.length > 1 && (
+        <div class="flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            data-photo-stack-prev
+            data-cuelume-press
+            aria-label="Previous photo"
+            class:list={buttonClass}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              class="size-4 rtl:-scale-x-100"
+            >
+              <path
+                d="M15 6L9 12L15 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            data-photo-stack-next
+            data-cuelume-press
+            aria-label="Next photo"
+            class:list={buttonClass}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              class="size-4 rtl:-scale-x-100"
+            >
+              <path
+                d="M9 6L15 12L9 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      )
+    }
+  </div>
+
+  <p data-photo-stack-live aria-live="polite" class="sr-only"></p>
+</figure>
+
+<style>
+  [data-photo-stack-card] + [data-photo-stack-card] {
+    visibility: hidden;
+  }
+
+  [data-photo-stack].is-ready
+    [data-photo-stack-card]
+    + [data-photo-stack-card] {
+    visibility: visible;
+  }
+</style>
+
+<script>
+  import { bindPhotoStacks } from "../lib/photo-stack";
+
+  bindPhotoStacks();
+  document.addEventListener("astro:page-load", bindPhotoStacks);
+</script>
