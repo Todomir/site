@@ -38,13 +38,12 @@ const buttonClass = [
   }
   <div class="pe-8 sm:pe-14">
     {
-      /* Perspective without `preserve-3d`: each photo still gets depth from
-        its own translateZ, but they stay flat layers ordered by z-index
-        rather than sharing a 3D space where their planes could intersect. */
+      /* Flat layers ordered by z-index, never a shared 3D space: photos can
+        overlap but their planes can never intersect. */
     }
     <div
       data-photo-stack-stage
-      class="relative aspect-3/2 w-full select-none overflow-visible perspective-distant"
+      class="relative aspect-3/2 w-full select-none overflow-visible"
     >
       {
         photos.map((photo) => (

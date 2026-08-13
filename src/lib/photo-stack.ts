@@ -1,29 +1,34 @@
 import { animate } from "motion";
 
-/* How much of each photo behind stays in view along the trailing edge. */
-const PEEK_PX = 20;
-/* Matches the stage's `perspective-distant`. */
-const PERSPECTIVE_PX = 1200;
-const FAN_Z_PX = 36;
-const FAN_SCALE = 0.025;
-const FAN_ROTATE_DEG = 2.2;
-const FAN_ROTATE_Y_DEG = 3;
-const TILT_PER_PX = 0.08;
+/* The fan: each photo behind turns a little further toward the trailing
+  edge and shrinks a touch, pivoting low so the top corners spread while the
+  bottoms stay nearly pinned — the way a pile actually splays when you tap
+  its side. */
+const FAN_ROTATE_DEG = 2.8;
+const FAN_SCALE = 0.022;
+const PEEK_PX = 8;
+const TILT_PER_PX = 0.04;
 const COMMIT_RATIO = 0.35;
-/* Traveller and stack reach must add up to about one card width, so the two
-  are side by side rather than stacked when their layers swap at the apex. */
-const ARC_X_RATIO = 0.58;
-const ARC_Y_RATIO = 0.34;
-const ARC_ROTATE_Y_DEG = 10;
-const LIFT_Z_PX = 56;
+/* The travelling photo clears most of a card width before it changes
+  layers; anything less and the swap happens under overlapping pixels. */
+const OUT_RATIO = 0.85;
+/* It sags rather than lifts on the way out — dealt onto the table, not
+  tossed over the shoulder. */
+const SAG_RATIO = 0.06;
+const LEAN_DEG = 10;
 /* Screen gravity. Tuned so a photo at the reference width comes around in
   roughly half a second; every other timing is derived from it. */
 const GRAVITY_PX_S2 = 5600;
-const MIN_TRAVEL_S = 0.28;
+/* A thrown photo falls under a weaker pull, and only part of the hand's
+  speed is credited against the trip — the rest is shed to the weight of the
+  print. Buttons never feel mass, so they keep the full gravity. */
+const THROW_GRAVITY_PX_S2 = 2600;
+const THROW_SPEED_CREDIT = 0.45;
+const MIN_TRAVEL_S = 0.3;
 const MAX_TRAVEL_S = 0.8;
-/* The stack reacts a beat after the hand starts, and travels less far. */
-const CLEAR_DELAY_RATIO = 0.09;
-const CLEAR_REACH = 0.6;
+const MAX_THROW_S = 1.05;
+/* The pile reacts a beat after the top photo leaves. */
+const PROMOTE_DELAY_RATIO = 0.08;
 /* A photo this wide weighs 1; mass goes with area from there. */
 const REFERENCE_WIDTH_PX = 480;
 const STIFFNESS = 420;
@@ -39,9 +44,7 @@ type Cycle = "next" | "prev";
 type Pose = {
   x: number;
   y: number;
-  z: number;
   rotate: number;
-  rotateY: number;
   scale: number;
 };
 
@@ -65,33 +68,27 @@ function fanDir(root: HTMLElement): number {
 }
 
 /**
- * How wide a photo reads at a given depth, once both the explicit scale and
- * the perspective foreshortening of `translateZ` are accounted for.
- */
-function fanScale(depth: number): number {
-  const z = depth * FAN_Z_PX;
-  return (1 - depth * FAN_SCALE) * (PERSPECTIVE_PX / (PERSPECTIVE_PX + z));
-}
-
-/**
- * Photos behind sit further along the trailing edge than their own shrink
- * pulls them in, so a fixed sliver of each stays visible and the pile reads
- * as a stack rather than one photo.
+ * Rotation and shrink about a pivot at the bottom-center of the photo,
+ * expressed as the center translation that pivot implies. The turn alone
+ * carries each deeper photo toward the trailing edge, so the peek falls out
+ * of the fan rather than being pasted on.
  */
 function restPose(
   depth: number,
   dir: number,
   skew: Skew,
   width: number,
+  height: number,
 ): Pose {
-  const inset = (width * (1 - fanScale(depth))) / 2;
+  const rotate = depth * FAN_ROTATE_DEG * dir;
+  const rad = (rotate * Math.PI) / 180;
+  const scale = 1 - depth * FAN_SCALE;
+  const pivotY = height / 2;
   return {
-    x: (inset + depth * PEEK_PX) * dir + skew.x,
-    y: skew.y,
-    z: -depth * FAN_Z_PX,
-    rotate: depth * FAN_ROTATE_DEG * dir + skew.rotate,
-    rotateY: depth * FAN_ROTATE_Y_DEG * dir,
-    scale: 1 - depth * FAN_SCALE,
+    x: scale * pivotY * Math.sin(rad) + depth * PEEK_PX * dir + skew.x,
+    y: pivotY * (1 - scale * Math.cos(rad)) + skew.y,
+    rotate: rotate + skew.rotate,
+    scale,
   };
 }
 
@@ -109,19 +106,40 @@ function easeOut(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
+/** The playback fraction at which a monotonic ease reaches `target`. */
+function easedFractionOf(ease: (t: number) => number, target: number): number {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (ease(mid) < target) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
 /**
  * How long a photo needs to cover `distance` when it leaves at `speed` under
  * a constant gravity: distance = speed·t + ½·g·t². Duration therefore grows
  * with the square root of the trip, so a stack twice as wide takes about
  * forty percent longer rather than twice as long — the sublinear curve is
- * what reads as weight instead of sluggishness. A hard flick arrives sooner
- * because the speed term eats into the time.
+ * what reads as weight instead of sluggishness. A hard flick still arrives
+ * sooner than a lazy one because the speed term eats into the time — the
+ * ordering survives even under the throw's weaker gravity.
  */
-function travelTime(distance: number, speed: number): number {
+function travelTime(distance: number, release: number): number {
+  const thrown = release > 0;
+  const gravity = thrown ? THROW_GRAVITY_PX_S2 : GRAVITY_PX_S2;
+  const speed = release * (thrown ? THROW_SPEED_CREDIT : 1);
   const t =
-    (Math.sqrt(speed * speed + 2 * GRAVITY_PX_S2 * distance) - speed) /
-    GRAVITY_PX_S2;
-  return Math.min(MAX_TRAVEL_S, Math.max(MIN_TRAVEL_S, t));
+    (Math.sqrt(speed * speed + 2 * gravity * distance) - speed) / gravity;
+  return Math.min(
+    thrown ? MAX_THROW_S : MAX_TRAVEL_S,
+    Math.max(MIN_TRAVEL_S, t),
+  );
 }
 
 /** Length of the arc, measured along the waypoints it is bent through. */
@@ -160,7 +178,7 @@ function bezier(from: number, ctrl: number, to: number, t: number): number {
 
 /**
  * The control point that bends a quadratic through `via` at its midpoint, so
- * the curve actually reaches the waypoint we lift the photo to.
+ * the curve actually reaches the waypoint we swing the photo out to.
  */
 function controlThrough(from: number, via: number, to: number): number {
   return 2 * via - (from + to) / 2;
@@ -170,7 +188,9 @@ function controlThrough(from: number, via: number, to: number): number {
  * One continuous curve from `from` to `to` by way of `via`, pre-eased so it
  * can play back linearly. Sampling the whole trip in a single animation keeps
  * curvature and speed continuous; stitching two arced segments would kink at
- * the seam.
+ * the seam. Because `via` sits out to one side, the sideways speed falls to
+ * zero exactly there — the photo drifts to a stop at the widest point of the
+ * arc and falls back in, instead of whipping past its own turnaround.
  */
 function arcKeyframes(
   from: Pose,
@@ -178,7 +198,7 @@ function arcKeyframes(
   to: Pose,
   ease: (t: number) => number = easeInOut,
 ) {
-  const keys = ["x", "y", "z", "rotate", "rotateY", "scale"] as const;
+  const keys = ["x", "y", "rotate", "scale"] as const;
   const ctrl = Object.fromEntries(
     keys.map((key) => [key, controlThrough(from[key], via[key], to[key])]),
   ) as Record<(typeof keys)[number], number>;
@@ -241,13 +261,16 @@ function bindStack(root: HTMLElement): void {
 
   const skews = new Map(cards.map((card) => [card, randomSkew()]));
 
-  const restOf = (card: HTMLElement, depth: number, dir: number): Pose =>
-    restPose(
+  const restOf = (card: HTMLElement, depth: number, dir: number): Pose => {
+    const { width, height } = stage.getBoundingClientRect();
+    return restPose(
       depth,
       dir,
       skews.get(card) ?? { x: 0, y: 0, rotate: 0 },
-      stage.getBoundingClientRect().width,
+      width,
+      height,
     );
+  };
 
   const applyLayers = () => {
     for (const [index, card] of cards.entries()) {
@@ -279,10 +302,11 @@ function bindStack(root: HTMLElement): void {
     applyLayers();
   };
 
-  /* `exit` is the side the travelling photo swings out to. It follows the
-    fan for buttons and keys, but a drag passes the hand's direction so the
-    photo keeps going the way it was thrown. */
-  const commit = async (cycle: Cycle, exit = fanDir(root), release = 0) => {
+  /* `exit` is the side the travelling photo swings out to. Buttons and keys
+    send it away from the fan — out the open side, where there is nothing to
+    cross — while a drag passes the hand's direction so the photo keeps going
+    the way it was thrown. */
+  const commit = async (cycle: Cycle, exit = -fanDir(root), release = 0) => {
     if (busy) return;
     busy = true;
 
@@ -324,82 +348,73 @@ function bindStack(root: HTMLElement): void {
     }
 
     const { width, height } = stage.getBoundingClientRect();
-    const lift: Pose = {
-      x: travelerFrom.x + exit * width * ARC_X_RATIO,
-      y: travelerFrom.y - height * ARC_Y_RATIO,
-      z: LIFT_Z_PX,
-      rotate: travelerFrom.rotate + exit * ARC_ROTATE_Y_DEG * 0.4,
-      rotateY:
-        cycle === "next" ? exit * ARC_ROTATE_Y_DEG : -exit * ARC_ROTATE_Y_DEG,
-      scale: cycle === "next" ? 0.98 : 1.02,
+    /* The turnaround: out to the side, sagging a little, leaning into its
+      own direction of travel the way a card leans when you slide it off a
+      pile. The same waypoint serves both directions — next passes through
+      it on the way under, prev on the way back out from under. */
+    const via: Pose = {
+      x: travelerFrom.x + exit * width * OUT_RATIO,
+      y: travelerFrom.y + height * SAG_RATIO,
+      rotate: exit * LEAN_DEG,
+      scale: (travelerFrom.scale + travelerDest.scale) / 2,
     };
 
     /* The trip the photo actually makes, at the speed it actually left. A
       drag that flung it wide has further to go but arrives with momentum
       already spent on the distance. */
     const travel = travelTime(
-      pathLength(travelerFrom, lift, travelerDest),
+      pathLength(travelerFrom, via, travelerDest),
       release,
     );
-    const clearDelay = travel * CLEAR_DELAY_RATIO;
+    const promoteDelay = travel * PROMOTE_DELAY_RATIO;
     const arcEase = release > 0 ? easeOut : easeInOut;
 
     front = nextFront;
     announce();
     traveler.style.pointerEvents = cycle === "prev" ? "auto" : "none";
     traveler.style.cursor = cycle === "prev" ? "grab" : "";
+    /* Going under, it stays on top until it is clear; coming out from
+      under, it stays at the bottom until it is clear. Either way it is the
+      only card that changes layers. */
     traveler.style.zIndex = cycle === "next" ? String(count + 1) : "1";
 
+    /* The pile does not dodge. Each photo turns to its new slot in place on
+      a spring, a beat behind the traveller, and puts itself down with the
+      slight overshoot of settling paper. */
     const jobs: Promise<unknown>[] = [];
     for (const [index, card] of cards.entries()) {
       if (card === traveler) continue;
       const destDepth = depthOf(index, nextFront, count);
       const destPose = restOf(card, destDepth, dir);
-      const fromPose = poseOf(card, destPose);
-      const clear: Pose = {
-        x: fromPose.x - exit * width * ARC_X_RATIO * CLEAR_REACH,
-        /* Settles down as the traveller lifts, so the two are vertically
-          apart at the apex instead of riding up together. */
-        y: fromPose.y + height * ARC_Y_RATIO * CLEAR_REACH * 0.35,
-        /* Lift the pile from its own depth rather than to a shared one.
-          Sending every photo to the same z collapsed the fan into a single
-          plane at mid-flight, and photos at equal depth slide through each
-          other instead of reading as a stack. */
-        z:
-          (fromPose.z + destPose.z) / 2 +
-          (cycle === "next" ? LIFT_Z_PX * 0.3 : -LIFT_Z_PX * 0.3),
-        rotate: fromPose.rotate,
-        rotateY: -lift.rotateY,
-        scale: (fromPose.scale + destPose.scale) / 2,
-      };
       card.style.pointerEvents = destDepth === 0 ? "auto" : "none";
       card.style.cursor = destDepth === 0 ? "grab" : "";
       poses.set(card, destPose);
       jobs.push(
         (async () => {
-          /* The pile shares the traveller's window despite moving less far,
-            so it drifts rather than darts — one photo is light, a stack of
-            them is not. */
-          await animate(card, arcKeyframes(fromPose, clear, destPose), {
-            duration: travel,
-            ease: "linear",
-            delay: clearDelay,
+          await animate(card, destPose, {
+            ...settle(width),
+            delay: promoteDelay,
           });
         })(),
       );
     }
 
-    /* Handed over between the two apexes, where the gap is widest and the
-      swap in paint order has almost no overlapping pixels to show. Driven off
-      the same frame loop as the photos rather than a wall-clock timer: a timer
-      keeps its own schedule, so a busy frame lands the swap somewhere other
-      than the apex and the photos visibly jump past each other. */
+    /* Handed over at the turnaround, where the photo is furthest from the
+      pile and the swap in paint order has almost no overlapping pixels to
+      show. `handoffAt` inverts the ease because the keyframes are pre-eased:
+      a thrown photo covers the front half of its curve early in wall time,
+      and a timer pinned to the halfway clock would swap it long after the
+      widest point. Driven off the same frame loop as the photos rather than
+      a wall-clock timer: a timer keeps its own schedule, so a busy frame
+      lands the swap somewhere other than the turnaround and the photos
+      visibly jump past each other. */
     let handed = false;
+    const handoffAt = easedFractionOf(arcEase, 0.5);
     const apex = animate(0, 1, {
-      duration: travel + clearDelay,
+      duration: travel,
       ease: "linear",
       onUpdate: (progress) => {
-        if (handed || progress < 0.5) return;
+        if (handed || progress < handoffAt) return;
         handed = true;
         applyLayers();
       },
@@ -411,7 +426,7 @@ function bindStack(root: HTMLElement): void {
         (async () => {
           await animate(
             traveler,
-            arcKeyframes(travelerFrom, lift, travelerDest, arcEase),
+            arcKeyframes(travelerFrom, via, travelerDest, arcEase),
             { duration: travel, ease: "linear" },
           );
         })(),
@@ -482,9 +497,7 @@ function bindStack(root: HTMLElement): void {
       {
         x: skew.x + dx,
         y: skew.y + dy,
-        z: 28,
         rotate: skew.rotate + dx * TILT_PER_PX,
-        rotateY: dx * 0.05,
         scale: 1,
       },
       { duration: 0 },
@@ -516,9 +529,9 @@ function bindStack(root: HTMLElement): void {
 
     /* A throw is always the top photo going to the back, whichever way it
       went. Pulling one off the bottom mid-throw would fight the hand. It
-      leaves on the side it was thrown to, falling back to the fan for a
-      purely vertical throw. */
-    void commit("next", Math.sign(dx) || fanDir(root), Math.hypot(vx, vy));
+      leaves on the side it was thrown to, falling back to the open side for
+      a purely vertical throw. */
+    void commit("next", Math.sign(dx) || -fanDir(root), Math.hypot(vx, vy));
   };
 
   for (const card of cards) {
