@@ -1,5 +1,3 @@
-import { animate } from "motion";
-
 /* The fan: each photo behind turns a little further toward the trailing
   edge and shrinks a touch, pivoting low so the top corners spread while the
   bottoms stay nearly pinned — the way a pile actually splays when you tap
@@ -29,6 +27,9 @@ const STIFFNESS = 420;
 const DAMPING_RATIO = 0.82;
 /* Dense enough that linear playback between samples reads as one curve. */
 const ARC_SAMPLES = 28;
+const SPRING_SAMPLES_PER_S = 120;
+/* A spring is done when what is left of it could not move a pixel. */
+const SPRING_REST = 0.005;
 /* Nobody stacks photos perfectly square. */
 const SKEW_X_PX = 3;
 const SKEW_Y_PX = 2.5;
@@ -59,6 +60,26 @@ function prefersReducedMotion(): boolean {
 
 function fanDir(root: HTMLElement): number {
   return getComputedStyle(root).direction === "rtl" ? -1 : 1;
+}
+
+/**
+ * One string per pose, because a whole `transform` is the one thing the
+ * browser will animate on the compositor thread. Split the pose into
+ * separate x/y/rotate values driven from script and every frame has to
+ * cross the main thread instead; keep it a single property and the photos
+ * glide at the screen's own refresh rate no matter what the page is doing.
+ */
+function transformOf(pose: Pose): string {
+  return `translate3d(${pose.x}px, ${pose.y}px, 0) scale(${pose.scale}) rotate(${pose.rotate}deg)`;
+}
+
+function poseBetween(from: Pose, to: Pose, p: number): Pose {
+  return {
+    x: from.x + (to.x - from.x) * p,
+    y: from.y + (to.y - from.y) * p,
+    rotate: from.rotate + (to.rotate - from.rotate) * p,
+    scale: from.scale + (to.scale - from.scale) * p,
+  };
 }
 
 /**
@@ -101,7 +122,7 @@ function easeOut(t: number): number {
 }
 
 /** The playback fraction at which a monotonic ease reaches `target`. */
-function easedFractionOf(ease: (t: number) => number, target: number): number {
+function inverseEase(ease: (t: number) => number, target: number): number {
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 24; i++) {
@@ -139,24 +160,40 @@ function pathLength(from: Pose, via: Pose, to: Pose): number {
 }
 
 /**
- * The spring a photo of a given width settles on. Mass follows area, so a
- * photo twice as wide is four times as heavy: it swings slower, since the
- * frequency goes with √(k/m). Damping tracks √(k·m) to hold the overshoot
- * roughly steady, then leans higher with mass so the heaviest photos put
- * themselves down with the least wobble.
+ * The spring a photo of a given width settles on, played out in advance.
+ * Mass follows area, so a photo twice as wide is four times as heavy: it
+ * swings slower, since the frequency goes with √(k/m). Damping tracks
+ * √(k·m) to hold the overshoot roughly steady, then leans higher with mass
+ * so the heaviest photos put themselves down with the least wobble. The
+ * closed-form curve is sampled into keyframes rather than solved per frame,
+ * for the same compositor-thread reason as the arcs.
  */
-function settle(width: number) {
+function springFrames(
+  from: Pose,
+  to: Pose,
+  width: number,
+): { frames: string[]; seconds: number } {
   const mass = (width / REFERENCE_WIDTH_PX) ** 2;
-  const ratio = Math.min(
+  const zeta = Math.min(
     0.95,
     Math.max(0.72, DAMPING_RATIO + 0.08 * (mass - 1)),
   );
-  return {
-    type: "spring" as const,
-    stiffness: STIFFNESS,
-    damping: ratio * 2 * Math.sqrt(STIFFNESS * mass),
-    mass,
-  };
+  const omega = Math.sqrt(STIFFNESS / mass);
+  const omegaD = omega * Math.sqrt(1 - zeta * zeta);
+  const seconds = -Math.log(SPRING_REST) / (zeta * omega);
+
+  const samples = Math.max(24, Math.round(seconds * SPRING_SAMPLES_PER_S));
+  const frames: string[] = [];
+  for (let i = 0; i < samples; i++) {
+    const t = (seconds * i) / samples;
+    const p =
+      1 -
+      Math.exp(-zeta * omega * t) *
+        (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t));
+    frames.push(transformOf(poseBetween(from, to, p)));
+  }
+  frames.push(transformOf(to));
+  return { frames, seconds };
 }
 
 function bezier(from: number, ctrl: number, to: number, t: number): number {
@@ -180,27 +217,40 @@ function controlThrough(from: number, via: number, to: number): number {
  * zero exactly there — the photo drifts to a stop at the widest point of the
  * arc and falls back in, instead of whipping past its own turnaround.
  */
-function arcKeyframes(
+function arcFrames(
   from: Pose,
   via: Pose,
   to: Pose,
   ease: (t: number) => number = easeInOut,
-) {
-  const keys = ["x", "y", "rotate", "scale"] as const;
-  const ctrl = Object.fromEntries(
-    keys.map((key) => [key, controlThrough(from[key], via[key], to[key])]),
-  ) as Record<(typeof keys)[number], number>;
+): string[] {
+  const ctrl = {
+    x: controlThrough(from.x, via.x, to.x),
+    y: controlThrough(from.y, via.y, to.y),
+    rotate: controlThrough(from.rotate, via.rotate, to.rotate),
+    scale: controlThrough(from.scale, via.scale, to.scale),
+  };
 
-  const frames = Object.fromEntries(keys.map((key) => [key, [] as number[]])) as
-    Record<(typeof keys)[number], number[]>;
-
+  const frames: string[] = [];
   for (let i = 0; i <= ARC_SAMPLES; i++) {
     const t = ease(i / ARC_SAMPLES);
-    for (const key of keys) {
-      frames[key].push(bezier(from[key], ctrl[key], to[key], t));
-    }
+    frames.push(
+      transformOf({
+        x: bezier(from.x, ctrl.x, to.x, t),
+        y: bezier(from.y, ctrl.y, to.y, t),
+        rotate: bezier(from.rotate, ctrl.rotate, to.rotate, t),
+        scale: bezier(from.scale, ctrl.scale, to.scale, t),
+      }),
+    );
   }
   return frames;
+}
+
+/** Resolves when the animation finishes or is cancelled, never rejects. */
+function settled(animation: Animation): Promise<void> {
+  return animation.finished.then(
+    () => undefined,
+    () => undefined,
+  );
 }
 
 function bindStack(root: HTMLElement): void {
@@ -229,23 +279,55 @@ function bindStack(root: HTMLElement): void {
   };
 
   /**
-   * Where each card currently sits. Curves start from here rather than from a
-   * computed slot, so a photo released mid-drag carries on from the hand
-   * instead of snapping back to the fan first.
+   * Where each card currently sits or is headed. Curves start from here
+   * rather than from a computed slot, so a photo released mid-drag carries
+   * on from the hand instead of snapping back to the fan first.
    */
   const poses = new Map<HTMLElement, Pose>();
 
-  const setPose = (
-    card: HTMLElement,
-    pose: Pose,
-    transition: Parameters<typeof animate>[2],
-  ) => {
-    poses.set(card, pose);
-    return animate(card, pose, transition);
-  };
-
   const poseOf = (card: HTMLElement, fallback: Pose): Pose =>
     poses.get(card) ?? fallback;
+
+  /**
+   * The one in-flight animation a card is allowed. The base style always
+   * holds the destination, so a cancelled flight lands where it was going
+   * and the very next write in the same frame carries on from there —
+   * nothing is ever painted between the two.
+   */
+  const flights = new Map<HTMLElement, Animation>();
+
+  const place = (card: HTMLElement, pose: Pose) => {
+    flights.get(card)?.cancel();
+    flights.delete(card);
+    poses.set(card, pose);
+    card.style.transform = transformOf(pose);
+  };
+
+  const glide = (
+    card: HTMLElement,
+    dest: Pose,
+    frames: string[],
+    seconds: number,
+    delay = 0,
+  ): Animation => {
+    flights.get(card)?.cancel();
+    poses.set(card, dest);
+    card.style.transform = transformOf(dest);
+    const animation = card.animate(
+      { transform: frames },
+      {
+        duration: seconds * 1000,
+        delay: delay * 1000,
+        easing: "linear",
+        fill: "backwards",
+      },
+    );
+    flights.set(card, animation);
+    void settled(animation).then(() => {
+      if (flights.get(card) === animation) flights.delete(card);
+    });
+    return animation;
+  };
 
   const skews = new Map(cards.map((card) => [card, randomSkew()]));
 
@@ -283,11 +365,14 @@ function bindStack(root: HTMLElement): void {
       card.style.pointerEvents = depth === 0 ? "auto" : "none";
       card.style.cursor = depth === 0 ? "grab" : "";
       const visualDepth = Math.max(0, depth - progress);
-      setPose(
-        card,
-        restOf(card, visualDepth, dir),
-        instant ? { duration: 0 } : settle(stageWidth),
-      );
+      const dest = restOf(card, visualDepth, dir);
+      if (instant) {
+        place(card, dest);
+      } else {
+        const from = poseOf(card, dest);
+        const spring = springFrames(from, dest, stageWidth);
+        glide(card, dest, spring.frames, spring.seconds);
+      }
     }
     applyLayers();
   };
@@ -367,24 +452,27 @@ function bindStack(root: HTMLElement): void {
       only card that changes layers. */
     traveler.style.zIndex = cycle === "next" ? String(count + 1) : "1";
 
+    const flight = glide(
+      traveler,
+      travelerDest,
+      arcFrames(travelerFrom, via, travelerDest, arcEase),
+      travel,
+    );
+
     /* The pile does not dodge. Each photo turns to its new slot in place on
       a spring, a beat behind the traveller, and puts itself down with the
       slight overshoot of settling paper. */
-    const jobs: Promise<unknown>[] = [];
+    const jobs: Promise<void>[] = [settled(flight)];
     for (const [index, card] of cards.entries()) {
       if (card === traveler) continue;
       const destDepth = depthOf(index, nextFront, count);
       const destPose = restOf(card, destDepth, dir);
       card.style.pointerEvents = destDepth === 0 ? "auto" : "none";
       card.style.cursor = destDepth === 0 ? "grab" : "";
-      poses.set(card, destPose);
+      const fromPose = poseOf(card, destPose);
+      const spring = springFrames(fromPose, destPose, stageWidth);
       jobs.push(
-        (async () => {
-          await animate(card, destPose, {
-            ...settle(stageWidth),
-            delay: promoteDelay,
-          });
-        })(),
+        settled(glide(card, destPose, spring.frames, spring.seconds, promoteDelay)),
       );
     }
 
@@ -393,36 +481,25 @@ function bindStack(root: HTMLElement): void {
       show. `handoffAt` inverts the ease because the keyframes are pre-eased:
       a thrown photo covers the front half of its curve early in wall time,
       and a timer pinned to the halfway clock would swap it long after the
-      widest point. Driven off the same frame loop as the photos rather than
-      a wall-clock timer: a timer keeps its own schedule, so a busy frame
-      lands the swap somewhere other than the turnaround and the photos
-      visibly jump past each other. */
-    let handed = false;
-    const handoffAt = easedFractionOf(arcEase, 0.5);
-    const apex = animate(0, 1, {
-      duration: travel,
-      ease: "linear",
-      onUpdate: (progress) => {
-        if (handed || progress < handoffAt) return;
-        handed = true;
+      widest point. The watcher reads the flight's own clock, so however the
+      animation was scheduled, the swap lands where the flight actually is. */
+    const handoffAt = inverseEase(arcEase, 0.5);
+    let swapFrame = 0;
+    const watchApex = () => {
+      const at = Number(flight.currentTime ?? 0) / (travel * 1000);
+      if (at >= handoffAt) {
+        swapFrame = 0;
         applyLayers();
-      },
-    });
-    poses.set(traveler, travelerDest);
+      } else {
+        swapFrame = requestAnimationFrame(watchApex);
+      }
+    };
+    swapFrame = requestAnimationFrame(watchApex);
 
     try {
-      await Promise.all([
-        (async () => {
-          await animate(
-            traveler,
-            arcKeyframes(travelerFrom, via, travelerDest, arcEase),
-            { duration: travel, ease: "linear" },
-          );
-        })(),
-        ...jobs,
-      ]);
+      await Promise.all(jobs);
     } finally {
-      apex.stop();
+      if (swapFrame) cancelAnimationFrame(swapFrame);
       layout(0, true);
       busy = false;
     }
@@ -463,16 +540,12 @@ function bindStack(root: HTMLElement): void {
       Math.hypot(dx, dy) / (stageWidth * COMMIT_RATIO),
     );
     const skew = skews.get(card) ?? { x: 0, y: 0, rotate: 0 };
-    setPose(
-      card,
-      {
-        x: skew.x + dx,
-        y: skew.y + dy,
-        rotate: skew.rotate + dx * TILT_PER_PX,
-        scale: 1,
-      },
-      { duration: 0 },
-    );
+    place(card, {
+      x: skew.x + dx,
+      y: skew.y + dy,
+      rotate: skew.rotate + dx * TILT_PER_PX,
+      scale: 1,
+    });
     layout(progress, true, card);
     card.style.zIndex = String(count + 1);
   };
