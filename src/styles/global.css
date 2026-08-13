@@ -103,8 +103,11 @@
   --color-heading: light-dark(var(--color-stone-900), var(--color-stone-100));
   --color-lead: light-dark(var(--color-stone-800), var(--color-stone-200));
   --color-copy: light-dark(var(--color-stone-700), var(--color-stone-300));
-  --color-body: light-dark(var(--color-stone-600), var(--color-stone-400));
-  --color-meta: light-dark(var(--color-stone-500), var(--color-stone-500));
+  --color-body: light-dark(var(--color-stone-700), var(--color-stone-300));
+  --color-meta: light-dark(
+    oklch(from var(--color-stone-700) calc(l + 0.02) c h),
+    oklch(from var(--color-stone-300) calc(l - 0.1) c h)
+  );
   --color-faint: light-dark(var(--color-stone-400), var(--color-stone-600));
 
   /* -- Lines, edges and shadow --------------------------------------------- */
