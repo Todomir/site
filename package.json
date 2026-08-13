@@ -12,14 +12,14 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^6.0.3",
+    "@astrojs/mdx": "^7.0.5",
     "@evilmartians/harmony": "^1.4.0",
-    "@tailwindcss/vite": "^4.3.1",
-    "astro": "^6.4.7",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.2.2",
     "cuelume": "^0.2.2",
     "motion": "^13.1.0",
-    "shadow-plugin": "^2.0.0",
+    "shadow-plugin": "^2.1.0",
     "sharp": "^0.35.3",
-    "tailwindcss": "^4.3.1"
+    "tailwindcss": "^4.3.3"
   }
 }
