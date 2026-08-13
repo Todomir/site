@@ -46,7 +46,7 @@ type Pose = {
 /** A photo's own lie in the pile, kept for as long as it is on screen. */
 type Skew = { x: number; y: number; rotate: number };
 
-function randomSkew(): Skew {
+function generateRandomSkew(): Skew {
   return {
     x: (Math.random() * 2 - 1) * SKEW_X_PX,
     y: (Math.random() * 2 - 1) * SKEW_Y_PX,
@@ -54,11 +54,11 @@ function randomSkew(): Skew {
   };
 }
 
-function prefersReducedMotion(): boolean {
+function hasReducedMotionPreference(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function fanDir(root: HTMLElement): number {
+function getFanDirection(root: HTMLElement): number {
   return getComputedStyle(root).direction === "rtl" ? -1 : 1;
 }
 
@@ -69,11 +69,11 @@ function fanDir(root: HTMLElement): number {
  * cross the main thread instead; keep it a single property and the photos
  * glide at the screen's own refresh rate no matter what the page is doing.
  */
-function transformOf(pose: Pose): string {
+function formatTransform(pose: Pose): string {
   return `translate3d(${pose.x}px, ${pose.y}px, 0) scale(${pose.scale}) rotate(${pose.rotate}deg)`;
 }
 
-function poseBetween(from: Pose, to: Pose, p: number): Pose {
+function interpolatePose(from: Pose, to: Pose, p: number): Pose {
   return {
     x: from.x + (to.x - from.x) * p,
     y: from.y + (to.y - from.y) * p,
@@ -88,7 +88,7 @@ function poseBetween(from: Pose, to: Pose, p: number): Pose {
  * carries each deeper photo toward the trailing edge, so the peek falls out
  * of the fan rather than being pasted on.
  */
-function restPose(
+function calculateRestPose(
   depth: number,
   dir: number,
   skew: Skew,
@@ -107,22 +107,25 @@ function restPose(
   };
 }
 
-function depthOf(index: number, front: number, count: number): number {
+function getCardDepth(index: number, front: number, count: number): number {
   return (index - front + count) % count;
 }
 
 /** Accelerates out of rest and decelerates into it, with no stop between. */
-function easeInOut(t: number): number {
+function calculateEaseInOut(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 /** A photo that left the hand already moving only has to shed that speed. */
-function easeOut(t: number): number {
+function calculateEaseOut(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
 /** The playback fraction at which a monotonic ease reaches `target`. */
-function inverseEase(ease: (t: number) => number, target: number): number {
+function calculateInverseEase(
+  ease: (t: number) => number,
+  target: number,
+): number {
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 24; i++) {
@@ -144,7 +147,7 @@ function inverseEase(ease: (t: number) => number, target: number): number {
  * what reads as weight instead of sluggishness. A hard flick arrives sooner
  * because the speed term eats into the time.
  */
-function travelTime(distance: number, speed: number): number {
+function calculateTravelTime(distance: number, speed: number): number {
   const t =
     (Math.sqrt(speed * speed + 2 * GRAVITY_PX_S2 * distance) - speed) /
     GRAVITY_PX_S2;
@@ -152,7 +155,7 @@ function travelTime(distance: number, speed: number): number {
 }
 
 /** Length of the arc, measured along the waypoints it is bent through. */
-function pathLength(from: Pose, via: Pose, to: Pose): number {
+function calculatePathLength(from: Pose, via: Pose, to: Pose): number {
   return (
     Math.hypot(via.x - from.x, via.y - from.y) +
     Math.hypot(to.x - via.x, to.y - via.y)
@@ -168,7 +171,7 @@ function pathLength(from: Pose, via: Pose, to: Pose): number {
  * closed-form curve is sampled into keyframes rather than solved per frame,
  * for the same compositor-thread reason as the arcs.
  */
-function springFrames(
+function generateSpringFrames(
   from: Pose,
   to: Pose,
   width: number,
@@ -190,13 +193,18 @@ function springFrames(
       1 -
       Math.exp(-zeta * omega * t) *
         (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t));
-    frames.push(transformOf(poseBetween(from, to, p)));
+    frames.push(formatTransform(interpolatePose(from, to, p)));
   }
-  frames.push(transformOf(to));
+  frames.push(formatTransform(to));
   return { frames, seconds };
 }
 
-function bezier(from: number, ctrl: number, to: number, t: number): number {
+function calculateQuadraticBezier(
+  from: number,
+  ctrl: number,
+  to: number,
+  t: number,
+): number {
   const inv = 1 - t;
   return inv * inv * from + 2 * inv * t * ctrl + t * t * to;
 }
@@ -205,7 +213,7 @@ function bezier(from: number, ctrl: number, to: number, t: number): number {
  * The control point that bends a quadratic through `via` at its midpoint, so
  * the curve actually reaches the waypoint we swing the photo out to.
  */
-function controlThrough(from: number, via: number, to: number): number {
+function calculateControlPoint(from: number, via: number, to: number): number {
   return 2 * via - (from + to) / 2;
 }
 
@@ -217,28 +225,28 @@ function controlThrough(from: number, via: number, to: number): number {
  * zero exactly there — the photo drifts to a stop at the widest point of the
  * arc and falls back in, instead of whipping past its own turnaround.
  */
-function arcFrames(
+function generateArcFrames(
   from: Pose,
   via: Pose,
   to: Pose,
-  ease: (t: number) => number = easeInOut,
+  ease: (t: number) => number = calculateEaseInOut,
 ): string[] {
   const ctrl = {
-    x: controlThrough(from.x, via.x, to.x),
-    y: controlThrough(from.y, via.y, to.y),
-    rotate: controlThrough(from.rotate, via.rotate, to.rotate),
-    scale: controlThrough(from.scale, via.scale, to.scale),
+    x: calculateControlPoint(from.x, via.x, to.x),
+    y: calculateControlPoint(from.y, via.y, to.y),
+    rotate: calculateControlPoint(from.rotate, via.rotate, to.rotate),
+    scale: calculateControlPoint(from.scale, via.scale, to.scale),
   };
 
   const frames: string[] = [];
   for (let i = 0; i <= ARC_SAMPLES; i++) {
     const t = ease(i / ARC_SAMPLES);
     frames.push(
-      transformOf({
-        x: bezier(from.x, ctrl.x, to.x, t),
-        y: bezier(from.y, ctrl.y, to.y, t),
-        rotate: bezier(from.rotate, ctrl.rotate, to.rotate, t),
-        scale: bezier(from.scale, ctrl.scale, to.scale, t),
+      formatTransform({
+        x: calculateQuadraticBezier(from.x, ctrl.x, to.x, t),
+        y: calculateQuadraticBezier(from.y, ctrl.y, to.y, t),
+        rotate: calculateQuadraticBezier(from.rotate, ctrl.rotate, to.rotate, t),
+        scale: calculateQuadraticBezier(from.scale, ctrl.scale, to.scale, t),
       }),
     );
   }
@@ -246,14 +254,14 @@ function arcFrames(
 }
 
 /** Resolves when the animation finishes or is cancelled, never rejects. */
-function settled(animation: Animation): Promise<void> {
+function waitUntilSettled(animation: Animation): Promise<void> {
   return animation.finished.then(
     () => undefined,
     () => undefined,
   );
 }
 
-function bindStack(root: HTMLElement): void {
+function bindPhotoStack(root: HTMLElement): void {
   if (root.dataset.bound === "true") return;
 
   const stage = root.querySelector<HTMLElement>("[data-photo-stack-stage]");
@@ -273,7 +281,7 @@ function bindStack(root: HTMLElement): void {
   let front = 0;
   let busy = false;
 
-  const announce = () => {
+  const announceCurrentPhoto = () => {
     if (!live) return;
     live.textContent = `${front + 1} of ${count}`;
   };
@@ -285,7 +293,7 @@ function bindStack(root: HTMLElement): void {
    */
   const poses = new Map<HTMLElement, Pose>();
 
-  const poseOf = (card: HTMLElement, fallback: Pose): Pose =>
+  const getCardPose = (card: HTMLElement, fallback: Pose): Pose =>
     poses.get(card) ?? fallback;
 
   /**
@@ -296,14 +304,14 @@ function bindStack(root: HTMLElement): void {
    */
   const flights = new Map<HTMLElement, Animation>();
 
-  const place = (card: HTMLElement, pose: Pose) => {
+  const setCardPose = (card: HTMLElement, pose: Pose) => {
     flights.get(card)?.cancel();
     flights.delete(card);
     poses.set(card, pose);
-    card.style.transform = transformOf(pose);
+    card.style.transform = formatTransform(pose);
   };
 
-  const glide = (
+  const animateCardToPose = (
     card: HTMLElement,
     dest: Pose,
     frames: string[],
@@ -312,7 +320,7 @@ function bindStack(root: HTMLElement): void {
   ): Animation => {
     flights.get(card)?.cancel();
     poses.set(card, dest);
-    card.style.transform = transformOf(dest);
+    card.style.transform = formatTransform(dest);
     const animation = card.animate(
       { transform: frames },
       {
@@ -323,13 +331,13 @@ function bindStack(root: HTMLElement): void {
       },
     );
     flights.set(card, animation);
-    void settled(animation).then(() => {
+    void waitUntilSettled(animation).then(() => {
       if (flights.get(card) === animation) flights.delete(card);
     });
     return animation;
   };
 
-  const skews = new Map(cards.map((card) => [card, randomSkew()]));
+  const skews = new Map(cards.map((card) => [card, generateRandomSkew()]));
 
   /* Measured here and on resize, never in a hot path: reading layout while
     styles are being written forces the browser to stop and reflow between
@@ -337,8 +345,8 @@ function bindStack(root: HTMLElement): void {
   let stageWidth = stage.offsetWidth;
   let stageHeight = stage.offsetHeight;
 
-  const restOf = (card: HTMLElement, depth: number, dir: number): Pose =>
-    restPose(
+  const getCardRestPose = (card: HTMLElement, depth: number, dir: number): Pose =>
+    calculateRestPose(
       depth,
       dir,
       skews.get(card) ?? { x: 0, y: 0, rotate: 0 },
@@ -346,46 +354,50 @@ function bindStack(root: HTMLElement): void {
       stageHeight,
     );
 
-  const applyLayers = () => {
+  const applyCardLayers = () => {
     for (const [index, card] of cards.entries()) {
-      const depth = depthOf(index, front, count);
+      const depth = getCardDepth(index, front, count);
       card.style.zIndex = String(count - depth);
     }
   };
 
-  const layout = (
+  const applyFanLayout = (
     progress = 0,
     instant = false,
     skip: HTMLElement | null = null,
   ) => {
-    const dir = fanDir(root);
+    const dir = getFanDirection(root);
     for (const [index, card] of cards.entries()) {
-      const depth = depthOf(index, front, count);
+      const depth = getCardDepth(index, front, count);
       if (card === skip) continue;
       card.style.pointerEvents = depth === 0 ? "auto" : "none";
       card.style.cursor = depth === 0 ? "grab" : "";
       const visualDepth = Math.max(0, depth - progress);
-      const dest = restOf(card, visualDepth, dir);
+      const dest = getCardRestPose(card, visualDepth, dir);
       if (instant) {
-        place(card, dest);
+        setCardPose(card, dest);
       } else {
-        const from = poseOf(card, dest);
-        const spring = springFrames(from, dest, stageWidth);
-        glide(card, dest, spring.frames, spring.seconds);
+        const from = getCardPose(card, dest);
+        const spring = generateSpringFrames(from, dest, stageWidth);
+        animateCardToPose(card, dest, spring.frames, spring.seconds);
       }
     }
-    applyLayers();
+    applyCardLayers();
   };
 
   /* `exit` is the side the travelling photo swings out to. Buttons and keys
     send it away from the fan — out the open side, where there is nothing to
     cross — while a drag passes the hand's direction so the photo keeps going
     the way it was thrown. */
-  const commit = async (cycle: Cycle, exit = -fanDir(root), release = 0) => {
+  const commitPhotoCycle = async (
+    cycle: Cycle,
+    exit = -getFanDirection(root),
+    release = 0,
+  ) => {
     if (busy) return;
     busy = true;
 
-    const dir = fanDir(root);
+    const dir = getFanDirection(root);
     const nextFront = (front + (cycle === "next" ? 1 : count - 1)) % count;
 
     let traveler: HTMLElement;
@@ -394,12 +406,12 @@ function bindStack(root: HTMLElement): void {
     switch (cycle) {
       case "next": {
         traveler = cards[front];
-        travelerDest = restOf(traveler, count - 1, dir);
+        travelerDest = getCardRestPose(traveler, count - 1, dir);
         break;
       }
       case "prev": {
         traveler = cards[(front + count - 1) % count];
-        travelerDest = restOf(traveler, 0, dir);
+        travelerDest = getCardRestPose(traveler, 0, dir);
         break;
       }
       default: {
@@ -409,15 +421,19 @@ function bindStack(root: HTMLElement): void {
       }
     }
 
-    const travelerFrom = poseOf(
+    const travelerFrom = getCardPose(
       traveler,
-      restOf(traveler, depthOf(cards.indexOf(traveler), front, count), dir),
+      getCardRestPose(
+        traveler,
+        getCardDepth(cards.indexOf(traveler), front, count),
+        dir,
+      ),
     );
 
-    if (prefersReducedMotion()) {
+    if (hasReducedMotionPreference()) {
       front = nextFront;
-      layout(0, true);
-      announce();
+      applyFanLayout(0, true);
+      announceCurrentPhoto();
       busy = false;
       return;
     }
@@ -436,15 +452,15 @@ function bindStack(root: HTMLElement): void {
     /* The trip the photo actually makes, at the speed it actually left. A
       drag that flung it wide has further to go but arrives with momentum
       already spent on the distance. */
-    const travel = travelTime(
-      pathLength(travelerFrom, via, travelerDest),
+    const travel = calculateTravelTime(
+      calculatePathLength(travelerFrom, via, travelerDest),
       release,
     );
     const promoteDelay = travel * PROMOTE_DELAY_RATIO;
-    const arcEase = release > 0 ? easeOut : easeInOut;
+    const arcEase = release > 0 ? calculateEaseOut : calculateEaseInOut;
 
     front = nextFront;
-    announce();
+    announceCurrentPhoto();
     traveler.style.pointerEvents = cycle === "prev" ? "auto" : "none";
     traveler.style.cursor = cycle === "prev" ? "grab" : "";
     /* Going under, it stays on top until it is clear; coming out from
@@ -452,27 +468,29 @@ function bindStack(root: HTMLElement): void {
       only card that changes layers. */
     traveler.style.zIndex = cycle === "next" ? String(count + 1) : "1";
 
-    const flight = glide(
+    const flight = animateCardToPose(
       traveler,
       travelerDest,
-      arcFrames(travelerFrom, via, travelerDest, arcEase),
+      generateArcFrames(travelerFrom, via, travelerDest, arcEase),
       travel,
     );
 
     /* The pile does not dodge. Each photo turns to its new slot in place on
       a spring, a beat behind the traveller, and puts itself down with the
       slight overshoot of settling paper. */
-    const jobs: Promise<void>[] = [settled(flight)];
+    const jobs: Promise<void>[] = [waitUntilSettled(flight)];
     for (const [index, card] of cards.entries()) {
       if (card === traveler) continue;
-      const destDepth = depthOf(index, nextFront, count);
-      const destPose = restOf(card, destDepth, dir);
+      const destDepth = getCardDepth(index, nextFront, count);
+      const destPose = getCardRestPose(card, destDepth, dir);
       card.style.pointerEvents = destDepth === 0 ? "auto" : "none";
       card.style.cursor = destDepth === 0 ? "grab" : "";
-      const fromPose = poseOf(card, destPose);
-      const spring = springFrames(fromPose, destPose, stageWidth);
+      const fromPose = getCardPose(card, destPose);
+      const spring = generateSpringFrames(fromPose, destPose, stageWidth);
       jobs.push(
-        settled(glide(card, destPose, spring.frames, spring.seconds, promoteDelay)),
+        waitUntilSettled(
+          animateCardToPose(card, destPose, spring.frames, spring.seconds, promoteDelay),
+        ),
       );
     }
 
@@ -483,30 +501,30 @@ function bindStack(root: HTMLElement): void {
       and a timer pinned to the halfway clock would swap it long after the
       widest point. The watcher reads the flight's own clock, so however the
       animation was scheduled, the swap lands where the flight actually is. */
-    const handoffAt = inverseEase(arcEase, 0.5);
+    const handoffAt = calculateInverseEase(arcEase, 0.5);
     let swapFrame = 0;
-    const watchApex = () => {
+    const watchHandoffApex = () => {
       const at = Number(flight.currentTime ?? 0) / (travel * 1000);
       if (at >= handoffAt) {
         swapFrame = 0;
-        applyLayers();
+        applyCardLayers();
       } else {
-        swapFrame = requestAnimationFrame(watchApex);
+        swapFrame = requestAnimationFrame(watchHandoffApex);
       }
     };
-    swapFrame = requestAnimationFrame(watchApex);
+    swapFrame = requestAnimationFrame(watchHandoffApex);
 
     try {
       await Promise.all(jobs);
     } finally {
       if (swapFrame) cancelAnimationFrame(swapFrame);
-      layout(0, true);
+      applyFanLayout(0, true);
       busy = false;
     }
   };
 
-  layout(0, true);
-  announce();
+  applyFanLayout(0, true);
+  announceCurrentPhoto();
 
   let pointerId: number | null = null;
   let dragCard: HTMLElement | null = null;
@@ -522,14 +540,14 @@ function bindStack(root: HTMLElement): void {
   new ResizeObserver(() => {
     stageWidth = stage.offsetWidth;
     stageHeight = stage.offsetHeight;
-    if (!busy && pointerId === null) layout(0, true);
+    if (!busy && pointerId === null) applyFanLayout(0, true);
   }).observe(stage);
 
   /* Pointers report faster than the screen draws — 120Hz and beyond — and
     every extra report would spawn styles the browser never paints. The
     handler only records where the hand is; one frame callback moves the
     photos, once, at whatever rate the screen actually refreshes. */
-  const applyDrag = () => {
+  const applyDragFrame = () => {
     dragFrame = 0;
     const card = dragCard;
     if (!card) return;
@@ -540,17 +558,17 @@ function bindStack(root: HTMLElement): void {
       Math.hypot(dx, dy) / (stageWidth * COMMIT_RATIO),
     );
     const skew = skews.get(card) ?? { x: 0, y: 0, rotate: 0 };
-    place(card, {
+    setCardPose(card, {
       x: skew.x + dx,
       y: skew.y + dy,
       rotate: skew.rotate + dx * TILT_PER_PX,
       scale: 1,
     });
-    layout(progress, true, card);
+    applyFanLayout(progress, true, card);
     card.style.zIndex = String(count + 1);
   };
 
-  const onPointerDown = (event: PointerEvent) => {
+  const handlePointerDown = (event: PointerEvent) => {
     if (busy || pointerId !== null || !event.isPrimary) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const card = cards[front];
@@ -573,7 +591,7 @@ function bindStack(root: HTMLElement): void {
     event.preventDefault();
   };
 
-  const onPointerMove = (event: PointerEvent) => {
+  const handlePointerMove = (event: PointerEvent) => {
     if (pointerId !== event.pointerId || !dragCard) return;
     const dt = event.timeStamp - lastT;
     if (dt > 0) {
@@ -584,10 +602,10 @@ function bindStack(root: HTMLElement): void {
     lastY = event.clientY;
     lastT = event.timeStamp;
 
-    if (!dragFrame) dragFrame = requestAnimationFrame(applyDrag);
+    if (!dragFrame) dragFrame = requestAnimationFrame(applyDragFrame);
   };
 
-  const onPointerUp = (event: PointerEvent) => {
+  const handlePointerUp = (event: PointerEvent) => {
     if (pointerId !== event.pointerId || !dragCard) return;
     const card = dragCard;
     if (card.hasPointerCapture(pointerId)) {
@@ -610,7 +628,7 @@ function bindStack(root: HTMLElement): void {
       Math.hypot(vx, vy) > 800;
 
     if (!thrown) {
-      layout();
+      applyFanLayout();
       return;
     }
 
@@ -618,37 +636,41 @@ function bindStack(root: HTMLElement): void {
       went. Pulling one off the bottom mid-throw would fight the hand. It
       leaves on the side it was thrown to, falling back to the open side for
       a purely vertical throw. */
-    void commit("next", Math.sign(dx) || -fanDir(root), Math.hypot(vx, vy));
+    void commitPhotoCycle(
+      "next",
+      Math.sign(dx) || -getFanDirection(root),
+      Math.hypot(vx, vy),
+    );
   };
 
   for (const card of cards) {
-    card.addEventListener("pointerdown", onPointerDown);
-    card.addEventListener("pointermove", onPointerMove);
-    card.addEventListener("pointerup", onPointerUp);
-    card.addEventListener("pointercancel", onPointerUp);
-    card.addEventListener("lostpointercapture", onPointerUp);
+    card.addEventListener("pointerdown", handlePointerDown);
+    card.addEventListener("pointermove", handlePointerMove);
+    card.addEventListener("pointerup", handlePointerUp);
+    card.addEventListener("pointercancel", handlePointerUp);
+    card.addEventListener("lostpointercapture", handlePointerUp);
   }
 
   prev?.addEventListener("click", () => {
-    void commit("prev");
+    void commitPhotoCycle("prev");
   });
   next?.addEventListener("click", () => {
-    void commit("next");
+    void commitPhotoCycle("next");
   });
 
   root.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      void commit(fanDir(root) >= 0 ? "next" : "prev");
+      void commitPhotoCycle(getFanDirection(root) >= 0 ? "next" : "prev");
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      void commit(fanDir(root) >= 0 ? "prev" : "next");
+      void commitPhotoCycle(getFanDirection(root) >= 0 ? "prev" : "next");
     }
   });
 }
 
 export function bindPhotoStacks(): void {
   for (const root of document.querySelectorAll<HTMLElement>("[data-photo-stack]")) {
-    bindStack(root);
+    bindPhotoStack(root);
   }
 }
