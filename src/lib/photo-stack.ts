@@ -18,15 +18,9 @@ const SAG_RATIO = 0.06;
 const LEAN_DEG = 10;
 /* Screen gravity. Tuned so a photo at the reference width comes around in
   roughly half a second; every other timing is derived from it. */
-const GRAVITY_PX_S2 = 5600;
-/* A thrown photo falls under a weaker pull, and only part of the hand's
-  speed is credited against the trip — the rest is shed to the weight of the
-  print. Buttons never feel mass, so they keep the full gravity. */
-const THROW_GRAVITY_PX_S2 = 2600;
-const THROW_SPEED_CREDIT = 0.45;
+const GRAVITY_PX_S2 = 7500;
 const MIN_TRAVEL_S = 0.3;
 const MAX_TRAVEL_S = 0.8;
-const MAX_THROW_S = 1.05;
 /* The pile reacts a beat after the top photo leaves. */
 const PROMOTE_DELAY_RATIO = 0.08;
 /* A photo this wide weighs 1; mass goes with area from there. */
@@ -126,20 +120,14 @@ function easedFractionOf(ease: (t: number) => number, target: number): number {
  * a constant gravity: distance = speed·t + ½·g·t². Duration therefore grows
  * with the square root of the trip, so a stack twice as wide takes about
  * forty percent longer rather than twice as long — the sublinear curve is
- * what reads as weight instead of sluggishness. A hard flick still arrives
- * sooner than a lazy one because the speed term eats into the time — the
- * ordering survives even under the throw's weaker gravity.
+ * what reads as weight instead of sluggishness. A hard flick arrives sooner
+ * because the speed term eats into the time.
  */
-function travelTime(distance: number, release: number): number {
-  const thrown = release > 0;
-  const gravity = thrown ? THROW_GRAVITY_PX_S2 : GRAVITY_PX_S2;
-  const speed = release * (thrown ? THROW_SPEED_CREDIT : 1);
+function travelTime(distance: number, speed: number): number {
   const t =
-    (Math.sqrt(speed * speed + 2 * gravity * distance) - speed) / gravity;
-  return Math.min(
-    thrown ? MAX_THROW_S : MAX_TRAVEL_S,
-    Math.max(MIN_TRAVEL_S, t),
-  );
+    (Math.sqrt(speed * speed + 2 * GRAVITY_PX_S2 * distance) - speed) /
+    GRAVITY_PX_S2;
+  return Math.min(MAX_TRAVEL_S, Math.max(MIN_TRAVEL_S, t));
 }
 
 /** Length of the arc, measured along the waypoints it is bent through. */
@@ -261,16 +249,20 @@ function bindStack(root: HTMLElement): void {
 
   const skews = new Map(cards.map((card) => [card, randomSkew()]));
 
-  const restOf = (card: HTMLElement, depth: number, dir: number): Pose => {
-    const { width, height } = stage.getBoundingClientRect();
-    return restPose(
+  /* Measured here and on resize, never in a hot path: reading layout while
+    styles are being written forces the browser to stop and reflow between
+    frames, and a drag writes styles on every one of them. */
+  let stageWidth = stage.offsetWidth;
+  let stageHeight = stage.offsetHeight;
+
+  const restOf = (card: HTMLElement, depth: number, dir: number): Pose =>
+    restPose(
       depth,
       dir,
       skews.get(card) ?? { x: 0, y: 0, rotate: 0 },
-      width,
-      height,
+      stageWidth,
+      stageHeight,
     );
-  };
 
   const applyLayers = () => {
     for (const [index, card] of cards.entries()) {
@@ -294,9 +286,7 @@ function bindStack(root: HTMLElement): void {
       setPose(
         card,
         restOf(card, visualDepth, dir),
-        instant
-          ? { duration: 0 }
-          : settle(stage.getBoundingClientRect().width),
+        instant ? { duration: 0 } : settle(stageWidth),
       );
     }
     applyLayers();
@@ -347,14 +337,13 @@ function bindStack(root: HTMLElement): void {
       return;
     }
 
-    const { width, height } = stage.getBoundingClientRect();
     /* The turnaround: out to the side, sagging a little, leaning into its
       own direction of travel the way a card leans when you slide it off a
       pile. The same waypoint serves both directions — next passes through
       it on the way under, prev on the way back out from under. */
     const via: Pose = {
-      x: travelerFrom.x + exit * width * OUT_RATIO,
-      y: travelerFrom.y + height * SAG_RATIO,
+      x: travelerFrom.x + exit * stageWidth * OUT_RATIO,
+      y: travelerFrom.y + stageHeight * SAG_RATIO,
       rotate: exit * LEAN_DEG,
       scale: (travelerFrom.scale + travelerDest.scale) / 2,
     };
@@ -392,7 +381,7 @@ function bindStack(root: HTMLElement): void {
       jobs.push(
         (async () => {
           await animate(card, destPose, {
-            ...settle(width),
+            ...settle(stageWidth),
             delay: promoteDelay,
           });
         })(),
@@ -451,6 +440,42 @@ function bindStack(root: HTMLElement): void {
   let lastT = 0;
   let vx = 0;
   let vy = 0;
+  let dragFrame = 0;
+
+  new ResizeObserver(() => {
+    stageWidth = stage.offsetWidth;
+    stageHeight = stage.offsetHeight;
+    if (!busy && pointerId === null) layout(0, true);
+  }).observe(stage);
+
+  /* Pointers report faster than the screen draws — 120Hz and beyond — and
+    every extra report would spawn styles the browser never paints. The
+    handler only records where the hand is; one frame callback moves the
+    photos, once, at whatever rate the screen actually refreshes. */
+  const applyDrag = () => {
+    dragFrame = 0;
+    const card = dragCard;
+    if (!card) return;
+    const dx = lastX - originX;
+    const dy = lastY - originY;
+    const progress = Math.min(
+      1,
+      Math.hypot(dx, dy) / (stageWidth * COMMIT_RATIO),
+    );
+    const skew = skews.get(card) ?? { x: 0, y: 0, rotate: 0 };
+    setPose(
+      card,
+      {
+        x: skew.x + dx,
+        y: skew.y + dy,
+        rotate: skew.rotate + dx * TILT_PER_PX,
+        scale: 1,
+      },
+      { duration: 0 },
+    );
+    layout(progress, true, card);
+    card.style.zIndex = String(count + 1);
+  };
 
   const onPointerDown = (event: PointerEvent) => {
     if (busy || pointerId !== null || !event.isPrimary) return;
@@ -477,9 +502,6 @@ function bindStack(root: HTMLElement): void {
 
   const onPointerMove = (event: PointerEvent) => {
     if (pointerId !== event.pointerId || !dragCard) return;
-    const card = dragCard;
-    const dx = event.clientX - originX;
-    const dy = event.clientY - originY;
     const dt = event.timeStamp - lastT;
     if (dt > 0) {
       vx = ((event.clientX - lastX) / dt) * 1000;
@@ -489,21 +511,7 @@ function bindStack(root: HTMLElement): void {
     lastY = event.clientY;
     lastT = event.timeStamp;
 
-    const width = stage.getBoundingClientRect().width;
-    const progress = Math.min(1, Math.hypot(dx, dy) / (width * COMMIT_RATIO));
-    const skew = skews.get(card) ?? { x: 0, y: 0, rotate: 0 };
-    setPose(
-      card,
-      {
-        x: skew.x + dx,
-        y: skew.y + dy,
-        rotate: skew.rotate + dx * TILT_PER_PX,
-        scale: 1,
-      },
-      { duration: 0 },
-    );
-    layout(progress, true, card);
-    card.style.zIndex = String(count + 1);
+    if (!dragFrame) dragFrame = requestAnimationFrame(applyDrag);
   };
 
   const onPointerUp = (event: PointerEvent) => {
@@ -512,15 +520,21 @@ function bindStack(root: HTMLElement): void {
     if (card.hasPointerCapture(pointerId)) {
       card.releasePointerCapture(pointerId);
     }
+    /* The hand's final position lands before the frame that would have
+      drawn it; the commit curve starts from the recorded pose either way. */
+    if (dragFrame) {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+    }
     pointerId = null;
     dragCard = null;
     card.style.cursor = "grab";
 
     const dx = event.clientX - originX;
     const dy = event.clientY - originY;
-    const width = stage.getBoundingClientRect().width;
     const thrown =
-      Math.hypot(dx, dy) > width * COMMIT_RATIO || Math.hypot(vx, vy) > 800;
+      Math.hypot(dx, dy) > stageWidth * COMMIT_RATIO ||
+      Math.hypot(vx, vy) > 800;
 
     if (!thrown) {
       layout();

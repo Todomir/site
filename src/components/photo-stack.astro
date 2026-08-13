@@ -15,7 +15,7 @@ type Props = {
 const { photos, caption } = Astro.props;
 
 const buttonClass = [
-  "transition-all z-10 raised raised-muted-ledge flex items-center justify-center w-fit rounded-xl bg-muted px-2.75 py-2 text-muted-label",
+  "z-10 raised raised-muted-ledge flex size-10 items-center justify-center rounded-xl bg-muted text-muted-label",
   "ring ring-muted-line/20",
   "hover:bg-muted-hover",
   "active:bg-muted-active active:ring-muted-line/60",
@@ -33,54 +33,68 @@ const buttonClass = [
   class="outline-none"
 >
   {
-    /* Trailing padding is the peek: cards behind sit in that gutter so the
-      stack does not look complete at the column edge. */
+    /* Flat layers ordered by z-index, never a shared 3D space: photos can
+      overlap but their planes can never intersect. The fan peeks into the
+      page gutter so the stack and the reading column share one edge. */
   }
-  <div class="pe-8 sm:pe-14">
+  <div
+    data-photo-stack-stage
+    class="relative aspect-3/2 w-full select-none overflow-visible"
+  >
     {
-      /* Flat layers ordered by z-index, never a shared 3D space: photos can
-        overlap but their planes can never intersect. */
-    }
-    <div
-      data-photo-stack-stage
-      class="relative aspect-3/2 w-full select-none overflow-visible"
-    >
-      {
-        photos.map((photo) => (
-          <div
-            data-photo-stack-card
+      photos.map((photo) => (
+        <div
+          data-photo-stack-card
             class:list={[
               "absolute inset-0 origin-center overflow-hidden rounded-xl bg-surface",
+              /* Each photo lives on its own compositor layer, so moving one
+                is a transform of an already-painted texture rather than a
+                repaint of a large image every frame. */
+              "will-change-transform",
               "ring-1 ring-edge shadow-xl shadow-shade",
-              /* The photo owns every gesture that starts on it. With `pan-y`
-                the browser may begin scrolling on the first move of a drag,
-                and once it has, nothing can call it back. */
-              "touch-none",
-            ]}
-          >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              widths={[400, 640, 960]}
-              sizes="(min-width: 640px) 34rem, calc(100vw - 6rem)"
-              class="aspect-3/2 size-full object-cover shadow-none"
-              loading="lazy"
-              draggable="false"
-            />
-          </div>
-        ))
-      }
-    </div>
+            /* The photo owns every gesture that starts on it. With `pan-y`
+              the browser may begin scrolling on the first move of a drag,
+              and once it has, nothing can call it back. */
+            "touch-none",
+          ]}
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            widths={[400, 640, 960]}
+            sizes="(min-width: 640px) 34rem, calc(100vw - 6rem)"
+            class="aspect-3/2 size-full object-cover shadow-none"
+            loading="lazy"
+            draggable="false"
+          />
+        </div>
+      ))
+    }
   </div>
 
   <div class="mt-3 flex items-center justify-between gap-3">
     <figcaption class="text-sm tracking-tight text-meta">
       {caption}
+      {
+        photos.length > 1 && (
+          <span>
+            {" "}
+            ·{" "}
+            <span
+              data-photo-stack-live
+              aria-live="polite"
+              class="tabular-nums"
+            >
+              1 of {photos.length}
+            </span>
+          </span>
+        )
+      }
     </figcaption>
 
     {
       photos.length > 1 && (
-        <div class="flex shrink-0 items-center gap-3">
+        <div class="flex shrink-0 items-center gap-2">
           <button
             type="button"
             data-photo-stack-prev
@@ -98,7 +112,7 @@ const buttonClass = [
               <path
                 d="M15 6L9 12L15 18"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
@@ -121,7 +135,7 @@ const buttonClass = [
               <path
                 d="M9 6L15 12L9 18"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
@@ -131,8 +145,6 @@ const buttonClass = [
       )
     }
   </div>
-
-  <p data-photo-stack-live aria-live="polite" class="sr-only"></p>
 </figure>
 
 <style>
