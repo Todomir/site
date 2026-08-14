@@ -93,6 +93,8 @@
     oklch(from var(--color-stone-950) calc(l + 0.07) c h)
   );
 
+  --color-recess: light-dark(var(--color-stone-950), var(--color-stone-900));
+
   /* The nav pill, and anything else that flips the contrast to mark itself. */
   --color-inverse: light-dark(var(--color-stone-900), var(--color-stone-100));
   --color-on-inverse: light-dark(var(--color-stone-50), var(--color-stone-950));
@@ -117,6 +119,8 @@
 
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
   --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
+  /* Catch of light on a molded or recessed face. Pair with `shade`. */
+  --color-lip: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.1));
 
   /* -- Accents -------------------------------------------------------------- */
 

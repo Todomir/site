@@ -266,9 +266,11 @@ function bindPhotoStack(root: HTMLElement): void {
 
   const stage = root.querySelector<HTMLElement>("[data-photo-stack-stage]");
   const live = root.querySelector<HTMLElement>("[data-photo-stack-live]");
+  const position = root.querySelector<HTMLElement>("[data-photo-stack-position]");
   const cards = [
     ...root.querySelectorAll<HTMLElement>("[data-photo-stack-card]"),
   ];
+  const remote = root.querySelector<HTMLElement>("[data-photo-stack-remote]");
   const prev = root.querySelector<HTMLButtonElement>("[data-photo-stack-prev]");
   const next = root.querySelector<HTMLButtonElement>("[data-photo-stack-next]");
 
@@ -281,9 +283,20 @@ function bindPhotoStack(root: HTMLElement): void {
   let front = 0;
   let busy = false;
 
+  const getCardAlt = (card: HTMLElement): string =>
+    card.querySelector("img")?.alt ?? "";
+
   const announceCurrentPhoto = () => {
-    if (!live) return;
-    live.textContent = `${front + 1} of ${count}`;
+    const label = `${front + 1} of ${count}`;
+    const alt = getCardAlt(cards[front]);
+    const message = alt ? `${label}. ${alt}` : label;
+    if (position) position.textContent = label;
+    if (live && live.textContent !== message) live.textContent = message;
+
+    for (const [index, card] of cards.entries()) {
+      if (index === front) card.removeAttribute("aria-hidden");
+      else card.setAttribute("aria-hidden", "true");
+    }
   };
 
   /**
@@ -658,15 +671,60 @@ function bindPhotoStack(root: HTMLElement): void {
     void commitPhotoCycle("next");
   });
 
-  root.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") {
+  /* The remote is the only tab stop. Arrows press the matching button
+    rather than moving focus onto it, the way a clicker works in the hand. */
+  if (remote && prev && next) {
+    type RemoteArrow = "ArrowLeft" | "ArrowRight";
+
+    const isRemoteArrow = (key: string): key is RemoteArrow =>
+      key === "ArrowLeft" || key === "ArrowRight";
+
+    const setRemoteButtonPressed = (button: HTMLButtonElement | null) => {
+      for (const candidate of [prev, next]) {
+        if (candidate === button) candidate.dataset.pressed = "";
+        else delete candidate.dataset.pressed;
+      }
+    };
+
+    const getRemoteButtonForArrow = (key: RemoteArrow): HTMLButtonElement => {
+      const dir = getFanDirection(root);
+      switch (key) {
+        case "ArrowRight":
+          return dir >= 0 ? next : prev;
+        case "ArrowLeft":
+          return dir >= 0 ? prev : next;
+        default: {
+          const _exhaustive: never = key;
+          return _exhaustive;
+        }
+      }
+    };
+
+    const keepFocusOffButtons = (event: PointerEvent) => {
+      /* Mouse: preventDefault stops the button from taking focus without
+        cancelling the click, so a pointer press never paints a focus ring. */
+      if (event.pointerType === "mouse") event.preventDefault();
+    };
+
+    prev.addEventListener("pointerdown", keepFocusOffButtons);
+    next.addEventListener("pointerdown", keepFocusOffButtons);
+
+    remote.addEventListener("keydown", (event) => {
+      if (!isRemoteArrow(event.key)) return;
       event.preventDefault();
-      void commitPhotoCycle(getFanDirection(root) >= 0 ? "next" : "prev");
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      void commitPhotoCycle(getFanDirection(root) >= 0 ? "prev" : "next");
-    }
-  });
+      const button = getRemoteButtonForArrow(event.key);
+      setRemoteButtonPressed(button);
+      button.click();
+    });
+
+    remote.addEventListener("keyup", (event) => {
+      if (isRemoteArrow(event.key)) setRemoteButtonPressed(null);
+    });
+
+    remote.addEventListener("blur", () => {
+      setRemoteButtonPressed(null);
+    });
+  }
 }
 
 export function bindPhotoStacks(): void {
