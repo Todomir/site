@@ -224,6 +224,23 @@
   );
 }
 
+/* Travel and ledge colour are registered so they interpolate. The face
+   translate and the shadow height both read --raised-travel, so they stay
+   locked: the composite sits still and only the 3D thickness changes.
+   Transitioning box-shadow or translate on their own lets the two drift,
+   and the button appears to slide down. */
+@property --raised-travel {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --raised-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 /* Tactile button: inner top highlight + a solid bottom ledge that compresses on
    hover and bottoms out on press.
    Only --tw-shadow is written, which paints beneath every ring layer, so the
@@ -254,18 +271,18 @@
      keeping the composite button anchored along its bottom edge. */
   --raised-travel: 0px;
   --raised-travel-hover: calc(var(--raised-depth) / 3);
+  --raised-color: var(--raised-ledge);
 
   --tw-shadow:
     inset 0 1px 0 1px var(--raised-highlight),
-    0 calc(var(--raised-depth) - var(--raised-travel)) 0
-      var(--raised-color, var(--raised-ledge));
+    0 calc(var(--raised-depth) - var(--raised-travel)) 0 var(--raised-color);
   box-shadow:
     var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
     var(--tw-shadow);
 
   translate: 0 var(--raised-travel);
-  transition-property: box-shadow, translate;
+  transition-property: --raised-travel, --raised-color;
   transition-timing-function: var(--default-transition-timing-function);
   transition-duration: 300ms;
 
