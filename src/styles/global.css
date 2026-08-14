@@ -485,6 +485,19 @@
       var(--shadow-xl) var(--color-shade);
   }
 
+  /* Captions sit inside the image shadow's drop. Isolate so a caption's
+     layer cannot escape the figure, then put the description above the
+     shade -- a positioned image (or its wrapper) would otherwise paint
+     the shadow through the type. */
+  figure {
+    isolation: isolate;
+  }
+
+  figcaption {
+    position: relative;
+    z-index: 1;
+  }
+
   hr {
     border: 0;
     border-top: 1px solid var(--color-hairline);

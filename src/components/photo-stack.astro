@@ -72,17 +72,22 @@ const ledClass = [
   role="region"
   aria-roledescription="photo stack"
   aria-labelledby={captionId}
-  class="group"
+  class="group isolate"
 >
   {
     /* Flat layers ordered by z-index, never a shared 3D space: photos can
       overlap but their planes can never intersect. The fan peeks into the
       page gutter so the stack and the reading column share one edge. */
   }
+  {
+    /* `touch-callout` off, or iOS answers a slow drag with its long-press
+      image preview: the gesture is cancelled mid-hold and the photo would
+      be committed out of a hand that never let go. */
+  }
   <div
     data-photo-stack-stage
     id={stageId}
-    class="relative aspect-3/2 w-full select-none overflow-visible"
+    class="relative aspect-3/2 w-full select-none overflow-visible [-webkit-touch-callout:none]"
   >
     {
       photos.map((photo, index) => (
@@ -117,7 +122,12 @@ const ledClass = [
     }
   </div>
 
-  <div class="mt-3 flex items-center justify-between gap-3">
+  {
+    /* The stage is positioned, so it (and the xl shadow spilling out of it)
+      paints above in-flow type. This row has to stack with the remote or the
+      shade reads through the caption. */
+  }
+  <div class="relative z-10 mt-3 flex items-center justify-between gap-3">
     <figcaption class="text-sm tracking-tight text-meta">
       <span id={captionId}>{caption}</span>
       {

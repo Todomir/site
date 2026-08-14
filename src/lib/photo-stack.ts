@@ -7,9 +7,11 @@ const FAN_SCALE = 0.022;
 const PEEK_PX = 8;
 const TILT_PER_PX = 0.04;
 const COMMIT_RATIO = 0.35;
-/* The travelling photo clears most of a card width before it changes
-  layers; anything less and the swap happens under overlapping pixels. */
-const OUT_RATIO = 0.85;
+/* The turnaround sits past a full card width — wide enough that even with
+  the travelling photo leaned over and the pile fanned toward it, no pixels
+  overlap at the instant the paint order flips. Any overlap at that instant
+  reads as one photo passing through another. */
+const OUT_RATIO = 1.12;
 /* It sags rather than lifts on the way out — dealt onto the table, not
   tossed over the shoulder. */
 const SAG_RATIO = 0.06;
@@ -121,24 +123,6 @@ function calculateEaseOut(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
-/** The playback fraction at which a monotonic ease reaches `target`. */
-function calculateInverseEase(
-  ease: (t: number) => number,
-  target: number,
-): number {
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (ease(mid) < target) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
-  }
-  return (lo + hi) / 2;
-}
-
 /**
  * How long a photo needs to cover `distance` when it leaves at `speed` under
  * a constant gravity: distance = speed·t + ½·g·t². Duration therefore grows
@@ -175,7 +159,7 @@ function generateSpringFrames(
   from: Pose,
   to: Pose,
   width: number,
-): { frames: string[]; seconds: number } {
+): { frames: Keyframe[]; seconds: number } {
   const mass = (width / REFERENCE_WIDTH_PX) ** 2;
   const zeta = Math.min(
     0.95,
@@ -186,16 +170,16 @@ function generateSpringFrames(
   const seconds = -Math.log(SPRING_REST) / (zeta * omega);
 
   const samples = Math.max(24, Math.round(seconds * SPRING_SAMPLES_PER_S));
-  const frames: string[] = [];
+  const frames: Keyframe[] = [];
   for (let i = 0; i < samples; i++) {
     const t = (seconds * i) / samples;
     const p =
       1 -
       Math.exp(-zeta * omega * t) *
         (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t));
-    frames.push(formatTransform(interpolatePose(from, to, p)));
+    frames.push({ transform: formatTransform(interpolatePose(from, to, p)) });
   }
-  frames.push(formatTransform(to));
+  frames.push({ transform: formatTransform(to) });
   return { frames, seconds };
 }
 
@@ -224,13 +208,22 @@ function calculateControlPoint(from: number, via: number, to: number): number {
  * the seam. Because `via` sits out to one side, the sideways speed falls to
  * zero exactly there — the photo drifts to a stop at the widest point of the
  * arc and falls back in, instead of whipping past its own turnaround.
+ *
+ * The paint layer rides in the same keyframes: `zIndex` interpolates
+ * discretely, so it flips between the two samples that straddle the
+ * turnaround. Whatever frame the browser manages to paint, position and
+ * layer come from the same animation clock — a swap driven from script can
+ * land frames late whenever the main thread stalls, and a photo painted on
+ * the wrong side of the pile mid-return is exactly the phasing this
+ * component must never show.
  */
 function generateArcFrames(
   from: Pose,
   via: Pose,
   to: Pose,
-  ease: (t: number) => number = calculateEaseInOut,
-): string[] {
+  ease: (t: number) => number,
+  layers: { out: string; in: string },
+): Keyframe[] {
   const ctrl = {
     x: calculateControlPoint(from.x, via.x, to.x),
     y: calculateControlPoint(from.y, via.y, to.y),
@@ -238,17 +231,18 @@ function generateArcFrames(
     scale: calculateControlPoint(from.scale, via.scale, to.scale),
   };
 
-  const frames: string[] = [];
+  const frames: Keyframe[] = [];
   for (let i = 0; i <= ARC_SAMPLES; i++) {
     const t = ease(i / ARC_SAMPLES);
-    frames.push(
-      formatTransform({
+    frames.push({
+      transform: formatTransform({
         x: calculateQuadraticBezier(from.x, ctrl.x, to.x, t),
         y: calculateQuadraticBezier(from.y, ctrl.y, to.y, t),
         rotate: calculateQuadraticBezier(from.rotate, ctrl.rotate, to.rotate, t),
         scale: calculateQuadraticBezier(from.scale, ctrl.scale, to.scale, t),
       }),
-    );
+      zIndex: t < 0.5 ? layers.out : layers.in,
+    });
   }
   return frames;
 }
@@ -327,22 +321,21 @@ function bindPhotoStack(root: HTMLElement): void {
   const animateCardToPose = (
     card: HTMLElement,
     dest: Pose,
-    frames: string[],
+    frames: Keyframe[],
     seconds: number,
     delay = 0,
+    paused = false,
   ): Animation => {
     flights.get(card)?.cancel();
     poses.set(card, dest);
     card.style.transform = formatTransform(dest);
-    const animation = card.animate(
-      { transform: frames },
-      {
-        duration: seconds * 1000,
-        delay: delay * 1000,
-        easing: "linear",
-        fill: "backwards",
-      },
-    );
+    const animation = card.animate(frames, {
+      duration: seconds * 1000,
+      delay: delay * 1000,
+      easing: "linear",
+      fill: "backwards",
+    });
+    if (paused) animation.pause();
     flights.set(card, animation);
     void waitUntilSettled(animation).then(() => {
       if (flights.get(card) === animation) flights.delete(card);
@@ -476,21 +469,30 @@ function bindPhotoStack(root: HTMLElement): void {
     announceCurrentPhoto();
     traveler.style.pointerEvents = cycle === "prev" ? "auto" : "none";
     traveler.style.cursor = cycle === "prev" ? "grab" : "";
-    /* Going under, it stays on top until it is clear; coming out from
-      under, it stays at the bottom until it is clear. Either way it is the
-      only card that changes layers. */
-    traveler.style.zIndex = cycle === "next" ? String(count + 1) : "1";
+    /* Base layers go straight to their final order: the pile shifts by one
+      as a block, so no two resting photos ever trade places, and the
+      traveller's own layer rides inside its flight keyframes — on top until
+      the turnaround going under, at the bottom until the turnaround coming
+      out. Only that animated value changes mid-flight. */
+    applyCardLayers();
+    const travelerLayers =
+      cycle === "next"
+        ? { out: String(count + 1), in: "1" }
+        : { out: "1", in: String(count + 1) };
 
     const flight = animateCardToPose(
       traveler,
       travelerDest,
-      generateArcFrames(travelerFrom, via, travelerDest, arcEase),
+      generateArcFrames(travelerFrom, via, travelerDest, arcEase, travelerLayers),
       travel,
+      0,
+      true,
     );
 
     /* The pile does not dodge. Each photo turns to its new slot in place on
       a spring, a beat behind the traveller, and puts itself down with the
       slight overshoot of settling paper. */
+    const started: Animation[] = [flight];
     const jobs: Promise<void>[] = [waitUntilSettled(flight)];
     for (const [index, card] of cards.entries()) {
       if (card === traveler) continue;
@@ -500,37 +502,37 @@ function bindPhotoStack(root: HTMLElement): void {
       card.style.cursor = destDepth === 0 ? "grab" : "";
       const fromPose = getCardPose(card, destPose);
       const spring = generateSpringFrames(fromPose, destPose, stageWidth);
-      jobs.push(
-        waitUntilSettled(
-          animateCardToPose(card, destPose, spring.frames, spring.seconds, promoteDelay),
-        ),
+      const settle = animateCardToPose(
+        card,
+        destPose,
+        spring.frames,
+        spring.seconds,
+        promoteDelay,
+        true,
       );
+      started.push(settle);
+      jobs.push(waitUntilSettled(settle));
     }
 
-    /* Handed over at the turnaround, where the photo is furthest from the
-      pile and the swap in paint order has almost no overlapping pixels to
-      show. `handoffAt` inverts the ease because the keyframes are pre-eased:
-      a thrown photo covers the front half of its curve early in wall time,
-      and a timer pinned to the halfway clock would swap it long after the
-      widest point. The watcher reads the flight's own clock, so however the
-      animation was scheduled, the swap lands where the flight actually is. */
-    const handoffAt = calculateInverseEase(arcEase, 0.5);
-    let swapFrame = 0;
-    const watchHandoffApex = () => {
-      const at = Number(flight.currentTime ?? 0) / (travel * 1000);
-      if (at >= handoffAt) {
-        swapFrame = 0;
-        applyCardLayers();
-      } else {
-        swapFrame = requestAnimationFrame(watchHandoffApex);
-      }
-    };
-    swapFrame = requestAnimationFrame(watchHandoffApex);
+    /* Everything is built paused and released only after the next frame has
+      reached the screen. A new animation's clock is anchored to the frame it
+      was created in, so when the commit stalls the pipeline — fresh pixels
+      to rasterise, a busy main thread — a running flight silently loses its
+      opening leg: the first painted frame is already past the turnaround,
+      and the photo appears to teleport under the pile. Deferring the start
+      spends the same stall standing still in the hand, and the whole arc
+      plays on screen. */
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (const animation of started) {
+          if (animation.playState === "paused") animation.play();
+        }
+      });
+    });
 
     try {
       await Promise.all(jobs);
     } finally {
-      if (swapFrame) cancelAnimationFrame(swapFrame);
       applyFanLayout(0, true);
       busy = false;
     }
@@ -618,8 +620,9 @@ function bindPhotoStack(root: HTMLElement): void {
     if (!dragFrame) dragFrame = requestAnimationFrame(applyDragFrame);
   };
 
-  const handlePointerUp = (event: PointerEvent) => {
-    if (pointerId !== event.pointerId || !dragCard) return;
+  /** Puts the drag down without committing anything, and hands back the card. */
+  const endDragTracking = (event: PointerEvent): HTMLElement | null => {
+    if (pointerId !== event.pointerId || !dragCard) return null;
     const card = dragCard;
     if (card.hasPointerCapture(pointerId)) {
       card.releasePointerCapture(pointerId);
@@ -633,6 +636,21 @@ function bindPhotoStack(root: HTMLElement): void {
     pointerId = null;
     dragCard = null;
     card.style.cursor = "grab";
+    return card;
+  };
+
+  /* A cancelled pointer is the system taking the finger for itself -- a
+    long-press callout, an edge gesture, a lost capture. The finger may
+    still be on the glass, so nothing is thrown: the photo just goes home.
+    Committing here is what made a held photo pop to the bottom of the
+    pile mid-drag. */
+  const handlePointerCancel = (event: PointerEvent) => {
+    if (!endDragTracking(event)) return;
+    applyFanLayout();
+  };
+
+  const handlePointerUp = (event: PointerEvent) => {
+    if (!endDragTracking(event)) return;
 
     const dx = event.clientX - originX;
     const dy = event.clientY - originY;
@@ -660,8 +678,8 @@ function bindPhotoStack(root: HTMLElement): void {
     card.addEventListener("pointerdown", handlePointerDown);
     card.addEventListener("pointermove", handlePointerMove);
     card.addEventListener("pointerup", handlePointerUp);
-    card.addEventListener("pointercancel", handlePointerUp);
-    card.addEventListener("lostpointercapture", handlePointerUp);
+    card.addEventListener("pointercancel", handlePointerCancel);
+    card.addEventListener("lostpointercapture", handlePointerCancel);
   }
 
   prev?.addEventListener("click", () => {
