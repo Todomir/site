@@ -550,15 +550,18 @@
 /* Set on the root so it inherits and `font-*` utilities can still override it.
    Declaring it on `*` would beat those utilities, since this file is unlayered
    and Tailwind's utilities are not. */
+html,
+body {
+  /* Safari can use either element as the page's scrolling box. Clip both so
+     a photo travelling beyond the viewport can never create an x-axis. */
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 html {
   /* The body carries the same fill, but the root has to hold it too, or
      overscroll past either end of the page exposes the UA's own canvas. */
   background-color: var(--color-canvas);
-  /* `clip`, not `hidden`: photos thrown off the stack pass beyond the
-     viewport edge, and `hidden` would turn that moment into a horizontal
-     scrollable area the page wobbles into on touch. `clip` only draws the
-     boundary; it creates no scroll container. */
-  overflow-x: clip;
   font-family: var(--font-sans);
   font-feature-settings:
     "ss02" 1,

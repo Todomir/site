@@ -24,7 +24,10 @@ const buttonClass = [
   "relative z-10",
   "raised raised-muted-ledge flex size-9 items-center justify-center rounded-full bg-muted text-muted-label",
   "ring ring-muted-line/20",
-  "touch-manipulation",
+  /* A control surface, not a reading surface: a thumb working the buttons
+    must never double as a scroll gesture, or every tap that lands with a
+    little movement drags the page along with the photos. */
+  "touch-none",
   "hover:bg-muted-hover",
   "active:bg-muted-active active:ring-muted-line/60",
   "data-pressed:bg-muted-active data-pressed:ring-muted-line/60",
@@ -38,6 +41,7 @@ const buttonClass = [
 
 const remoteClass = [
   "group/remote relative z-10 flex shrink-0 items-center gap-1.5 rounded-full",
+  "touch-none",
   "bg-surface-hover py-1.5 ps-2.5 pe-1.5",
   "ring-1 ring-edge shadow-xl shadow-shade",
   /* Molded housing: a lip of light on the top face, shade underneath.
