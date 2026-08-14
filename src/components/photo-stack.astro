@@ -15,8 +15,9 @@ type Props = {
 const { photos, caption } = Astro.props;
 
 const buttonClass = [
-  "z-10 raised raised-muted-ledge flex size-10 items-center justify-center rounded-xl bg-muted text-muted-label",
+  "raised raised-muted-ledge flex size-9 items-center justify-center rounded-full bg-muted text-muted-label",
   "ring ring-muted-line/20",
+  "touch-manipulation",
   "hover:bg-muted-hover",
   "active:bg-muted-active active:ring-muted-line/60",
   "dark:ring-muted-line-inverse/20",
@@ -45,13 +46,13 @@ const buttonClass = [
       photos.map((photo) => (
         <div
           data-photo-stack-card
-            class:list={[
-              "absolute inset-0 origin-center overflow-hidden rounded-xl bg-surface",
-              /* Each photo lives on its own compositor layer, so moving one
+          class:list={[
+            "absolute inset-0 origin-center overflow-hidden rounded-xl bg-surface",
+            /* Each photo lives on its own compositor layer, so moving one
                 is a transform of an already-painted texture rather than a
                 repaint of a large image every frame. */
-              "will-change-transform",
-              "ring-1 ring-edge shadow-xl shadow-shade",
+            "will-change-transform",
+            "ring-1 ring-edge shadow-xl shadow-shade",
             /* The photo owns every gesture that starts on it. With `pan-y`
               the browser may begin scrolling on the first move of a drag,
               and once it has, nothing can call it back. */
@@ -80,11 +81,7 @@ const buttonClass = [
           <span>
             {" "}
             ·{" "}
-            <span
-              data-photo-stack-live
-              aria-live="polite"
-              class="tabular-nums"
-            >
+            <span data-photo-stack-live aria-live="polite" class="tabular-nums">
               1 of {photos.length}
             </span>
           </span>
@@ -94,53 +91,67 @@ const buttonClass = [
 
     {
       photos.length > 1 && (
-        <div class="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            data-photo-stack-prev
-            data-cuelume-press
-            aria-label="Previous photo"
-            class:list={buttonClass}
+        <div
+          data-photo-stack-remote
+          role="group"
+          aria-label="Browse photos"
+          class="relative z-10 flex shrink-0 items-center gap-1.5 rounded-full bg-surface-hover py-1.5 ps-2.5 pe-1.5 ring-1 ring-edge shadow-xl shadow-shade"
+        >
+          <span class="flex items-center gap-1" aria-hidden="true">
+            <span data-remote-ir></span>
+            <span data-remote-led></span>
+          </span>
+          <div
+            data-remote-well
+            class="flex items-center gap-1 rounded-full p-0.5"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              class="size-4 rtl:-scale-x-100"
+            <button
+              type="button"
+              data-photo-stack-prev
+              data-cuelume-press
+              aria-label="Previous photo"
+              class:list={buttonClass}
             >
-              <path
-                d="M15 6L9 12L15 18"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-photo-stack-next
-            data-cuelume-press
-            aria-label="Next photo"
-            class:list={buttonClass}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              class="size-4 rtl:-scale-x-100"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                class="size-4 rtl:-scale-x-100"
+              >
+                <path
+                  d="M15 6L9 12L15 18"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-photo-stack-next
+              data-cuelume-press
+              aria-label="Next photo"
+              class:list={buttonClass}
             >
-              <path
-                d="M9 6L15 12L9 18"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                class="size-4 rtl:-scale-x-100"
+              >
+                <path
+                  d="M9 6L15 12L9 18"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       )
     }
@@ -156,6 +167,59 @@ const buttonClass = [
     [data-photo-stack-card]
     + [data-photo-stack-card] {
     visibility: visible;
+  }
+
+  /* Molded housing: a lip of light on the top face, a bit of shade underneath.
+     Painted on a pseudo so it does not replace the ring and drop shadow. */
+  [data-photo-stack-remote]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 1px light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.1)),
+      inset 0 -1px 1px light-dark(oklch(0 0 0 / 0.08), oklch(0 0 0 / 0.45));
+  }
+
+  /* Smoked IR window: always dark, slightly warm, like the acrylic filter on a
+     clicker. The highlight is a specular catch, not a scheme token. */
+  [data-remote-ir] {
+    display: block;
+    width: 0.375rem;
+    height: 1.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: light-dark(oklch(0.22 0.02 50), oklch(0.3 0.02 50));
+    box-shadow:
+      inset 0 1px 1px oklch(1 0 0 / 0.22),
+      inset 0 -1px 1px oklch(0 0 0 / 0.45);
+  }
+
+  [data-remote-led] {
+    display: block;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-faint);
+    transition-property: background-color, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+
+  [data-photo-stack-remote]:has(button:active) [data-remote-led] {
+    background-color: var(--color-glyph-warm);
+    box-shadow: 0 0 5px 1px var(--color-glyph-warm);
+  }
+
+  [data-remote-well] {
+    background-color: var(--color-canvas);
+    box-shadow: inset 0 1px 2px light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.55));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-remote-led] {
+      transition-duration: 0s;
+    }
   }
 </style>
 
