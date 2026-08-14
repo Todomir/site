@@ -586,3 +586,8 @@ html {
     box-shadow: 0 0 0 10px var(--focus-outer-color);
   }
 }
+*,
+*::before,
+*::after {
+  overscroll-behavior-inline: none;
+}
