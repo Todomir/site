@@ -7,6 +7,12 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
+  // v7 defaults this to `jsx`, which strips spaces around inline markup
+  // the way JSX does — so `at <a>Topsort</a>` and `tactile </span> front-end`
+  // render as one word. `true` is the older HTML-aware minify: collapse
+  // runs of whitespace, keep the one space that words need.
+  compressHTML: true,
+
   image: {
     // Markdown images have no call site to hang `widths`/`sizes` off, so the
     // default layout is what gives them a srcset instead of one full-size file.
