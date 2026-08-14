@@ -28,6 +28,10 @@ const DRAG_MIN_TRAVEL_S = 0.42;
 const MAX_TRAVEL_S = 0.8;
 /* The outbound leg of a throw, relative to the same trip from a button. */
 const DRAG_EXIT_DURATION_SCALE = 1.5;
+/* Throw timing is interpolated across this window: the mobile width is
+  the slow end, the desktop width the fast end. */
+const MOBILE_VIEWPORT_PX = 390;
+const DESKTOP_VIEWPORT_PX = 1280;
 /* The pile reacts a beat after the top photo leaves. */
 const PROMOTE_DELAY_RATIO = 0.08;
 /* A photo this wide weighs 1; mass goes with area from there. */
@@ -65,6 +69,22 @@ function generateRandomSkew(): Skew {
 
 function hasReducedMotionPreference(): boolean {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function interpolate(from: number, to: number, progress: number): number {
+  return from + (to - from) * progress;
+}
+
+/** 0 at the mobile width, 1 at the desktop width, clamped in between. */
+function calculateDesktopProgress(viewportWidth: number): number {
+  return Math.min(
+    1,
+    Math.max(
+      0,
+      (viewportWidth - MOBILE_VIEWPORT_PX) /
+        (DESKTOP_VIEWPORT_PX - MOBILE_VIEWPORT_PX),
+    ),
+  );
 }
 
 /* While photos are in flight the page holds still: no touch panning, no
@@ -465,6 +485,7 @@ function bindPhotoStack(root: HTMLElement): void {
     frames, and a drag writes styles on every one of them. */
   let stageWidth = stage.offsetWidth;
   let stageHeight = stage.offsetHeight;
+  let viewportWidth = document.documentElement.clientWidth;
 
   const getCardRestPose = (
     card: HTMLElement,
@@ -643,12 +664,18 @@ function bindPhotoStack(root: HTMLElement): void {
 
     /* The trip the photo actually makes, at the speed it actually left. A
       drag that flung it wide has further to go but arrives with momentum
-      already spent on the distance. */
+      already spent on the distance. Timing leans toward the mobile throw
+      on a narrow window and the desktop throw on a wide one. */
+    const desktop = calculateDesktopProgress(viewportWidth);
     const travel = calculateTravelTime(
       calculatePathLength(travelerFrom, via, travelerDest),
       release,
-      release > 0 ? DRAG_GRAVITY_PX_S2 : GRAVITY_PX_S2,
-      release > 0 ? DRAG_MIN_TRAVEL_S : MIN_TRAVEL_S,
+      release > 0
+        ? interpolate(DRAG_GRAVITY_PX_S2, GRAVITY_PX_S2, desktop)
+        : GRAVITY_PX_S2,
+      release > 0
+        ? interpolate(DRAG_MIN_TRAVEL_S, MIN_TRAVEL_S, desktop)
+        : MIN_TRAVEL_S,
     );
     const promoteDelay = travel * PROMOTE_DELAY_RATIO;
     const arcEase = release > 0 ? calculateEaseOut : calculateEaseInOut;
@@ -678,7 +705,9 @@ function bindPhotoStack(root: HTMLElement): void {
       arc.outbound,
       travel *
         arc.handoffOffset *
-        (release > 0 ? DRAG_EXIT_DURATION_SCALE : 1),
+        (release > 0
+          ? interpolate(DRAG_EXIT_DURATION_SCALE, 1, desktop)
+          : 1),
       0,
       true,
       "both",
@@ -768,11 +797,18 @@ function bindPhotoStack(root: HTMLElement): void {
   let vy = 0;
   let dragFrame = 0;
 
-  new ResizeObserver(() => {
+  const measureLayout = () => {
     stageWidth = stage.offsetWidth;
     stageHeight = stage.offsetHeight;
+    viewportWidth = document.documentElement.clientWidth;
+  };
+
+  const layoutObserver = new ResizeObserver(() => {
+    measureLayout();
     if (!busy && pointerId === null) applyFanLayout(0, true);
-  }).observe(stage);
+  });
+  layoutObserver.observe(stage);
+  layoutObserver.observe(document.documentElement);
 
   /* Pointers report faster than the screen draws — 120Hz and beyond — and
     every extra report would spawn styles the browser never paints. The
