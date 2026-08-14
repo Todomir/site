@@ -20,8 +20,14 @@ const LEAN_DEG = 10;
 /* Screen gravity. Tuned so a photo at the reference width comes around in
   roughly half a second; every other timing is derived from it. */
 const GRAVITY_PX_S2 = 7500;
+/* A thrown photo is already moving, so the same gravity reads as a rush.
+  It falls under a weaker pull and is not allowed to finish as quickly. */
+const DRAG_GRAVITY_PX_S2 = 5200;
 const MIN_TRAVEL_S = 0.3;
+const DRAG_MIN_TRAVEL_S = 0.42;
 const MAX_TRAVEL_S = 0.8;
+/* The outbound leg of a throw, relative to the same trip from a button. */
+const DRAG_EXIT_DURATION_SCALE = 1.5;
 /* The pile reacts a beat after the top photo leaves. */
 const PROMOTE_DELAY_RATIO = 0.08;
 /* A photo this wide weighs 1; mass goes with area from there. */
@@ -192,11 +198,15 @@ function calculatePlaybackFraction(
  * what reads as weight instead of sluggishness. A hard flick arrives sooner
  * because the speed term eats into the time.
  */
-function calculateTravelTime(distance: number, speed: number): number {
+function calculateTravelTime(
+  distance: number,
+  speed: number,
+  gravity = GRAVITY_PX_S2,
+  floor = MIN_TRAVEL_S,
+): number {
   const t =
-    (Math.sqrt(speed * speed + 2 * GRAVITY_PX_S2 * distance) - speed) /
-    GRAVITY_PX_S2;
-  return Math.min(MAX_TRAVEL_S, Math.max(MIN_TRAVEL_S, t));
+    (Math.sqrt(speed * speed + 2 * gravity * distance) - speed) / gravity;
+  return Math.min(MAX_TRAVEL_S, Math.max(floor, t));
 }
 
 /** Length of the arc, measured along the waypoints it is bent through. */
@@ -637,6 +647,8 @@ function bindPhotoStack(root: HTMLElement): void {
     const travel = calculateTravelTime(
       calculatePathLength(travelerFrom, via, travelerDest),
       release,
+      release > 0 ? DRAG_GRAVITY_PX_S2 : GRAVITY_PX_S2,
+      release > 0 ? DRAG_MIN_TRAVEL_S : MIN_TRAVEL_S,
     );
     const promoteDelay = travel * PROMOTE_DELAY_RATIO;
     const arcEase = release > 0 ? calculateEaseOut : calculateEaseInOut;
@@ -664,7 +676,9 @@ function bindPhotoStack(root: HTMLElement): void {
       traveler,
       via,
       arc.outbound,
-      travel * arc.handoffOffset,
+      travel *
+        arc.handoffOffset *
+        (release > 0 ? DRAG_EXIT_DURATION_SCALE : 1),
       0,
       true,
       "both",
