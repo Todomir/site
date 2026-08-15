@@ -1,0 +1,62 @@
+---
+import PageLayout from "../layout/page.astro";
+import { pagePath, ui } from "../i18n";
+
+const en = ui("en").chrome.notFound;
+const pt = ui("pt-BR").chrome.notFound;
+const home = {
+  en: pagePath("en", "home"),
+  "pt-BR": pagePath("pt-BR", "home"),
+};
+---
+
+<PageLayout
+  title={en.title}
+  description={en.description}
+  localeHrefs={home}
+>
+  <script is:inline>
+    (() => {
+      if (!location.pathname.startsWith("/pt-BR")) return;
+      document.documentElement.lang = "pt-BR";
+      const enCopy = document.querySelector("[data-404='en']");
+      const ptCopy = document.querySelector("[data-404='pt-BR']");
+      if (enCopy instanceof HTMLElement) enCopy.hidden = true;
+      if (ptCopy instanceof HTMLElement) ptCopy.hidden = false;
+    })();
+  </script>
+
+  <section
+    data-404="en"
+    class="flex w-full flex-col gap-6 pt-6 pb-14 max-w-[45ch] self-start"
+  >
+    <h1 class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading">
+      {en.title}
+    </h1>
+    <p class="text-pretty tracking-tight text-body">{en.description}</p>
+    <a
+      href={home.en}
+      class="text-primary-text underline underline-offset-2 hover:no-underline"
+    >
+      {en.home}
+    </a>
+  </section>
+
+  <section
+    data-404="pt-BR"
+    hidden
+    class="flex w-full flex-col gap-6 pt-6 pb-14 max-w-[45ch] self-start"
+    lang="pt-BR"
+  >
+    <h1 class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading">
+      {pt.title}
+    </h1>
+    <p class="text-pretty tracking-tight text-body">{pt.description}</p>
+    <a
+      href={home["pt-BR"]}
+      class="text-primary-text underline underline-offset-2 hover:no-underline"
+    >
+      {pt.home}
+    </a>
+  </section>
+</PageLayout>

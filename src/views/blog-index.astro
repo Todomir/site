@@ -1,0 +1,38 @@
+---
+import PageLayout from "../layout/page.astro";
+import PostCard from "../components/post-card.astro";
+import { compareContentDates } from "../lib/date";
+import { postsForLocale } from "../lib/posts";
+import { currentLocale, ui } from "../i18n";
+
+const locale = currentLocale(Astro.currentLocale);
+const t = ui(locale).blog;
+const posts = (await postsForLocale(locale)).sort((a, b) =>
+  compareContentDates(a.data.date, b.data.date),
+);
+---
+
+<PageLayout title={t.title} description={t.metaDescription}>
+  <section class="flex w-full flex-col gap-6 pt-6">
+    <h1 class="text-3xl/[1.1] font-bold tracking-tight text-heading">
+      {t.title}
+    </h1>
+    <p class="text-balance tracking-tight text-meta">
+      {t.intro}
+    </p>
+  </section>
+
+  <div class="flex w-full flex-col pb-14">
+    <hr class="groove my-14" />
+
+    <ul class="flex flex-col gap-20">
+      {
+        posts.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</PageLayout>

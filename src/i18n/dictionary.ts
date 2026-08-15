@@ -1,0 +1,84 @@
+export type UiDictionary = {
+  chrome: {
+    nav: {
+      home: string;
+      about: string;
+      projects: string;
+      blog: string;
+      primary: string;
+    };
+    schemeToggle: string;
+    switchLocale: string;
+    localeName: {
+      en: string;
+      "pt-BR": string;
+    };
+    opensNewTab: string;
+    present: string;
+    photoStack: {
+      roleDescription: string;
+      browse: string;
+      previous: string;
+      next: string;
+      keys: string;
+      position: string;
+    };
+    notFound: {
+      title: string;
+      description: string;
+      home: string;
+    };
+  };
+  home: {
+    title: string;
+    metaDescription: string;
+    heading: string;
+    beforeDecorated: string;
+    fast: string;
+    tactile: string;
+    afterDecorated: string;
+    cta: string;
+  };
+  about: {
+    title: string;
+    metaDescription: string;
+    heading: string;
+    lede: string;
+    meAlt: string;
+    originHeading: string;
+    p1: string;
+    p2: string;
+    p3: string;
+    earlyAlt: string;
+    earlyCaption: string;
+    p4: string;
+    p5: string;
+    infoJrCaption: string;
+    infoJrAlt1: string;
+    infoJrAlt2: string;
+    p6: string;
+    p7: string;
+    topsortCaption: string;
+    topsortAlt1: string;
+    topsortAlt2: string;
+    topsortAlt3: string;
+    topsortAlt4: string;
+    closeLead: string;
+    closeEm: string;
+    closeBody: string;
+    cta: string;
+  };
+  blog: {
+    title: string;
+    metaDescription: string;
+    intro: string;
+  };
+  projects: {
+    title: string;
+    metaDescription: string;
+    heading: string;
+    intro: string;
+    workHeading: string;
+    projectsHeading: string;
+  };
+};

@@ -16,12 +16,17 @@ const contentDate = z
     return raw;
   });
 
+const localizedString = z.object({
+  en: z.string(),
+  "pt-BR": z.string(),
+});
+
 const work = defineCollection({
   loader: glob({ base: "./src/content/work", pattern: "**/*.{md,mdx}" }),
   schema: z.object({
     company: z.string(),
-    role: z.string(),
-    description: z.string(),
+    role: localizedString,
+    description: localizedString,
     stack: z.array(z.string()),
     url: z.url().optional(),
     start: contentDate,
@@ -33,8 +38,8 @@ const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      description: z.string(),
+      title: localizedString,
+      description: localizedString,
       stack: z.array(z.string()),
       image: image(),
       url: z.url().optional(),
@@ -43,9 +48,14 @@ const projects = defineCollection({
 });
 
 const posts = defineCollection({
-  loader: glob({ base: "./src/content/posts", pattern: "**/*.{md,mdx}" }),
+  loader: glob({
+    base: "./src/content/posts",
+    pattern: "**/index.{md,mdx}",
+    generateId: ({ entry }) => entry.replace(/\/index\.(md|mdx)$/, ""),
+  }),
   schema: ({ image }) =>
     z.object({
+      id: z.string(),
       title: z.string(),
       description: z.string(),
       date: contentDate,

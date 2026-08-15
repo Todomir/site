@@ -1,0 +1,13 @@
+---
+import BlogPost from "../../../views/blog-post.astro";
+import { getBlogStaticPaths } from "../../../lib/posts";
+
+export const getStaticPaths = getBlogStaticPaths("pt-BR");
+
+const props = Astro.props;
+if ("redirectTo" in props && props.redirectTo) {
+  return Astro.redirect(props.redirectTo, 302);
+}
+---
+
+<BlogPost post={props.post} />

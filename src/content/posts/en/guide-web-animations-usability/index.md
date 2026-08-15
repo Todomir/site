@@ -1,4 +1,5 @@
 ---
+id: guide-web-animations-usability
 title: "Web animations: a guide to not driving your users to insanity"
 description: "Animation is the easiest thing on a page to overdo, and the hardest to catch yourself overdoing. What I learned about motion, performance and accessibility after shipping a hero animation that made my own site worse."
 date: "2024-01-17"

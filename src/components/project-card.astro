@@ -2,13 +2,18 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import StackList from "./stack-list.astro";
+import { currentLocale, pickLocalized, ui } from "../i18n";
 
 type Props = {
   project: CollectionEntry<"projects">;
 };
 
 const { project } = Astro.props;
-const { title, description, stack, image, url } = project.data;
+const locale = currentLocale(Astro.currentLocale);
+const t = ui(locale).chrome;
+const { stack, image, url } = project.data;
+const title = pickLocalized(project.data.title, locale);
+const description = pickLocalized(project.data.description, locale);
 ---
 
 <article class="flex w-full flex-col gap-6">
@@ -49,7 +54,7 @@ const { title, description, stack, image, url } = project.data;
                 ]}
               />
             </svg>
-            <span class="sr-only">(opens in a new tab)</span>
+            <span class="sr-only">{t.opensNewTab}</span>
           </a>
         ) : (
           title

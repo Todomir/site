@@ -1,15 +1,20 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatDateRange } from "../lib/date";
+import { currentLocale, pickLocalized, ui } from "../i18n";
 
 type Props = {
   entry: CollectionEntry<"work">;
 };
 
 const { entry } = Astro.props;
-const { company, role, description, url, start, end } = entry.data;
+const locale = currentLocale(Astro.currentLocale);
+const t = ui(locale).chrome;
+const { company, url, start, end } = entry.data;
+const role = pickLocalized(entry.data.role, locale);
+const description = pickLocalized(entry.data.description, locale);
 const current = end == null;
-const range = formatDateRange(start, end);
+const range = formatDateRange(start, locale, t.present, end);
 ---
 
 <article class="flex flex-col gap-3">
@@ -51,7 +56,7 @@ const range = formatDateRange(start, end);
                   ]}
                 />
               </svg>
-              <span class="sr-only">(opens in a new tab)</span>
+              <span class="sr-only">{t.opensNewTab}</span>
             </a>
           ) : (
             company

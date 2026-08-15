@@ -2,14 +2,17 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatFullDate, toISODate } from "../lib/date";
+import { blogPath, currentLocale } from "../i18n";
+import { postSlug } from "../lib/posts";
 
 type Props = {
   post: CollectionEntry<"posts">;
 };
 
 const { post } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
 const { title, description, date, thumbnail } = post.data;
-const href = `/blog/${post.id}`;
+const href = blogPath(locale, postSlug(post));
 ---
 
 <article class="group relative flex w-full flex-col gap-5">
@@ -34,7 +37,7 @@ const href = `/blog/${post.id}`;
       datetime={toISODate(date)}
       class="text-sm tracking-tight text-meta"
     >
-      {formatFullDate(date)}
+          {formatFullDate(date, locale)}
     </time>
 
     <h3 class="text-xl/[1.2] font-bold tracking-tight text-heading">

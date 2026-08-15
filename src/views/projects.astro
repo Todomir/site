@@ -1,0 +1,23 @@
+---
+import PageLayout from "../layout/page.astro";
+import WorkProjects from "../components/work-projects.astro";
+import { currentLocale, ui } from "../i18n";
+
+const locale = currentLocale(Astro.currentLocale);
+const t = ui(locale).projects;
+---
+
+<PageLayout title={t.title} description={t.metaDescription}>
+  <section class="flex w-full flex-col gap-6 pt-6">
+    <h1
+      class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading"
+    >
+      {t.heading}
+    </h1>
+    <p class="text-pretty tracking-tight text-meta">
+      {t.intro}
+    </p>
+  </section>
+
+  <WorkProjects class="pb-14" />
+</PageLayout>

@@ -1,4 +1,13 @@
 ---
+import { currentLocale, ui, type Locale } from "../i18n";
+
+type Props = {
+  locale?: Locale;
+};
+
+const locale = Astro.props.locale ?? currentLocale(Astro.currentLocale);
+const label = ui(locale).chrome.schemeToggle;
+
 /* Both icons are always in the DOM, stacked in one grid cell and clipped by the
    round button. Which one is showing is a matter of position rather than
    visibility: they travel as a pair, so the one leaving exits through the top
@@ -17,7 +26,7 @@
   data-cuelume-toggle
   role="switch"
   aria-checked="false"
-  aria-label="Dark theme"
+  aria-label={label}
   class:list={[
     "group grid size-9 shrink-0 cursor-pointer place-items-center rounded-full",
     "bg-surface text-meta transition-colors hover:text-heading",

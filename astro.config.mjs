@@ -4,9 +4,20 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://abn.ooo',
+
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', { path: 'pt-BR', codes: ['pt-BR'] }],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+
   // v7 defaults this to `jsx`, which strips spaces around inline markup
   // the way JSX does — so `at <a>Topsort</a>` and `tactile </span> front-end`
   // render as one word. `true` is the older HTML-aware minify: collapse
@@ -96,5 +107,16 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [mdx()]
+  integrations: [
+    mdx(),
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: {
+          en: 'en',
+          'pt-BR': 'pt-BR',
+        },
+      },
+    }),
+  ],
 });

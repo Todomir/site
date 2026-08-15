@@ -407,8 +407,16 @@ function bindPhotoStack(root: HTMLElement): void {
   const getCardAlt = (card: HTMLElement): string =>
     card.querySelector("img")?.alt ?? "";
 
+  const positionTemplate =
+    root.dataset.positionTemplate ?? "{current} of {total}";
+
+  const formatPosition = (current: number, total: number): string =>
+    positionTemplate
+      .replaceAll("{current}", String(current))
+      .replaceAll("{total}", String(total));
+
   const announceCurrentPhoto = () => {
-    const label = `${front + 1} of ${count}`;
+    const label = formatPosition(front + 1, count);
     const alt = getCardAlt(cards[front]);
     const message = alt ? `${label}. ${alt}` : label;
     if (position) position.textContent = label;

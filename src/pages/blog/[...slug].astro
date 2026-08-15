@@ -1,66 +1,13 @@
 ---
-import { Image } from "astro:assets";
-import { getCollection, render } from "astro:content";
-import type { GetStaticPaths } from "astro";
-import PageLayout from "../../layout/page.astro";
-import StackList from "../../components/stack-list.astro";
-import { formatFullDate, toISODate } from "../../lib/date";
+import BlogPost from "../../views/blog-post.astro";
+import { getBlogStaticPaths } from "../../lib/posts";
 
-export const getStaticPaths = (async () => {
-  const posts = await getCollection("posts");
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = getBlogStaticPaths("en");
 
-const { post } = Astro.props;
-const { title, description, date, tags, thumbnail } = post.data;
-const { Content } = await render(post);
+const props = Astro.props;
+if ("redirectTo" in props && props.redirectTo) {
+  return Astro.redirect(props.redirectTo, 302);
+}
 ---
 
-<PageLayout title={title} description={description}>
-  <article class="flex w-full flex-col pt-6 pb-14">
-    <header class="flex flex-col gap-6">
-      <div class="flex flex-col gap-4">
-        <time
-          datetime={toISODate(date)}
-          class="text-sm tracking-tight text-meta"
-        >
-          {formatFullDate(date)}
-        </time>
-
-        <h1
-          class="text-balance text-3xl/[1.1] font-bold tracking-tight text-heading"
-        >
-          {title}
-        </h1>
-
-        <p class="text-pretty text-lg/[1.4] tracking-tight text-body">
-          {description}
-        </p>
-
-        <StackList stack={tags} />
-      </div>
-
-      <div
-        class:list={[
-          "overflow-hidden rounded-xl bg-surface",
-          "ring-1 ring-edge shadow-xl shadow-shade",
-        ]}
-      >
-        <Image
-          src={thumbnail.src}
-          alt={thumbnail.alt}
-          widths={[400, 640, 960]}
-          sizes="(min-width: 640px) 38rem, calc(100vw - 6rem)"
-          class="aspect-video w-full object-cover ring-1 ring-edge shadow-xl shadow-shade"
-          loading="eager"
-        />
-      </div>
-    </header>
-
-    <hr class="groove my-14" />
-
-    <div class="prose">
-      <Content />
-    </div>
-  </article>
-</PageLayout>
+<BlogPost post={props.post} />

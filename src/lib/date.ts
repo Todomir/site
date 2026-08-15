@@ -1,13 +1,15 @@
-const formatter = new Intl.DateTimeFormat("en", {
+import type { Locale } from "../i18n";
+
+const monthYear: Intl.DateTimeFormatOptions = {
   month: "short",
   year: "numeric",
-});
+};
 
-const dayFormatter = new Intl.DateTimeFormat("en", {
+const fullDate: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   year: "numeric",
-});
+};
 
 /** Parse `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` as a local calendar date. */
 export function parseContentDate(value: string | Date): Date {
@@ -17,12 +19,16 @@ export function parseContentDate(value: string | Date): Date {
   return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
-export function formatDate(value: string | Date): string {
-  return formatter.format(parseContentDate(value));
+export function formatDate(value: string | Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, monthYear).format(
+    parseContentDate(value),
+  );
 }
 
-export function formatFullDate(value: string | Date): string {
-  return dayFormatter.format(parseContentDate(value));
+export function formatFullDate(value: string | Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, fullDate).format(
+    parseContentDate(value),
+  );
 }
 
 /** For the `datetime` attribute of `<time>`. */
@@ -35,11 +41,13 @@ export function toISODate(value: string | Date): string {
 
 export function formatDateRange(
   start: string | Date,
+  locale: Locale,
+  present: string,
   end?: string | Date,
 ): string {
-  const from = formatDate(start);
-  if (end == null || end === "") return `${from} – Present`;
-  return `${from} – ${formatDate(end)}`;
+  const from = formatDate(start, locale);
+  if (end == null || end === "") return `${from} – ${present}`;
+  return `${from} – ${formatDate(end, locale)}`;
 }
 
 /** Newest first. */

@@ -1,21 +1,23 @@
 ---
 import type { NavItem } from "./nav-items";
+import { ui, type Locale } from "../i18n";
 
 interface Props {
   items: NavItem[];
   active: string;
+  locale: Locale;
   /** Ghost rows are the invisible sizers that pin the parent width. */
   ghost?: boolean;
 }
 
-const { items, active, ghost = false } = Astro.props;
+const { items, active, locale, ghost = false } = Astro.props;
 
 const Row = ghost ? "div" : "nav";
 const Item = ghost ? "span" : "a";
 ---
 
 <Row
-  aria-label={ghost ? undefined : "Primary"}
+  aria-label={ghost ? undefined : ui(locale).chrome.nav.primary}
   aria-hidden={ghost ? "true" : undefined}
   class:list={[
     "flex w-full items-center justify-between gap-1 rounded-full bg-surface p-1",
@@ -23,7 +25,7 @@ const Item = ghost ? "span" : "a";
   ]}
 >
   {
-    items.map(({ href, label, icon }) => {
+    items.map(({ id, href, label, icon }) => {
       const isActive = href === active;
       return (
         <Item
@@ -55,7 +57,7 @@ const Item = ghost ? "span" : "a";
             style={
               ghost
                 ? undefined
-                : `view-transition-name: nav-icon-${label}; view-transition-class: nav-icon`
+                : `view-transition-name: nav-icon-${id}; view-transition-class: nav-icon`
             }
             set:html={icon}
           />
@@ -65,7 +67,7 @@ const Item = ghost ? "span" : "a";
               style={
                 ghost
                   ? undefined
-                  : `view-transition-name: nav-label-${label}; view-transition-class: nav-label`
+                  : `view-transition-name: nav-label-${id}; view-transition-class: nav-label`
               }
             >
               {label}

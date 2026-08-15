@@ -1,9 +1,19 @@
 ---
 import NavRow from "./nav-row.astro";
 import SchemeToggle from "./scheme-toggle.astro";
-import { navItems } from "./nav-items";
+import LocaleSwitch from "./locale-switch.astro";
+import { navItemsFor } from "./nav-items";
+import { currentLocale, stripTrailingSlash, type Locale } from "../i18n";
 
-const pathname = Astro.url.pathname.replace(/(.)\/$/, "$1");
+type Props = {
+  locale?: Locale;
+  localeHrefs: Record<Locale, string>;
+};
+
+const locale = Astro.props.locale ?? currentLocale(Astro.currentLocale);
+const { localeHrefs } = Astro.props;
+const navItems = navItemsFor(locale);
+const pathname = stripTrailingSlash(Astro.url.pathname);
 
 /* Nested routes such as /blog/a-post keep their section lit. Longest match
    wins, so "/" only claims paths no other item owns. */
@@ -34,13 +44,14 @@ const active =
   <div class="grid grid-cols-1 grid-rows-1 *:[grid-area:1/1]">
     {
       navItems.map((item) => (
-        <NavRow items={navItems} active={item.href} ghost />
+        <NavRow items={navItems} active={item.href} locale={locale} ghost />
       ))
     }
-    <NavRow items={navItems} active={active} />
+    <NavRow items={navItems} active={active} locale={locale} />
   </div>
 
-  <SchemeToggle />
+  <SchemeToggle locale={locale} />
+  <LocaleSwitch locale={locale} hrefs={localeHrefs} />
 </div>
 
 <style is:global>

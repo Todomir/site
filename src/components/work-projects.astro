@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { compareContentDates } from "../lib/date";
 import WorkCard from "./work-card.astro";
 import ProjectCard from "./project-card.astro";
+import { currentLocale, ui } from "../i18n";
 
 type Props = {
   /** Extra classes for the outer wrapper. */
@@ -10,6 +11,7 @@ type Props = {
 };
 
 const { class: className } = Astro.props;
+const t = ui(currentLocale(Astro.currentLocale)).projects;
 
 const work = (await getCollection("work")).sort((a, b) =>
   compareContentDates(a.data.start, b.data.start),
@@ -27,7 +29,7 @@ const projects = (await getCollection("projects")).sort((a, b) =>
       id="work-heading"
       class="text-sm font-medium tracking-tight text-meta"
     >
-      Work
+      {t.workHeading}
     </h2>
 
     <ul class="flex flex-col gap-8">
@@ -48,7 +50,7 @@ const projects = (await getCollection("projects")).sort((a, b) =>
       id="projects-heading"
       class="text-sm font-medium tracking-tight text-meta"
     >
-      Projects
+      {t.projectsHeading}
     </h2>
 
     <ul class="flex flex-col gap-20">
