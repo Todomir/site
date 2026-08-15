@@ -45,12 +45,14 @@ const canonical = Astro.site
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     {
-      locales.map((item) => (
+      locales.map((alternateLocale) => (
         <link
           rel="alternate"
-          hreflang={item}
+          hreflang={alternateLocale}
           href={
-            Astro.site ? new URL(localeHrefs[item], Astro.site).href : localeHrefs[item]
+            Astro.site
+              ? new URL(localeHrefs[alternateLocale], Astro.site).href
+              : localeHrefs[alternateLocale]
           }
         />
       ))
@@ -72,9 +74,12 @@ const canonical = Astro.site
     <meta property="og:locale" content={ogLocale(locale)} />
     {
       locales
-        .filter((item) => item !== locale)
-        .map((item) => (
-          <meta property="og:locale:alternate" content={ogLocale(item)} />
+        .filter((alternateLocale) => alternateLocale !== locale)
+        .map((alternateLocale) => (
+          <meta
+            property="og:locale:alternate"
+            content={ogLocale(alternateLocale)}
+          />
         ))
     }
 

@@ -1,13 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import { render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
 import PageLayout from "../layout/page.astro";
 import StackList from "../components/stack-list.astro";
 import { formatFullDate, toISODate } from "../lib/date";
 import { currentLocale } from "../i18n";
+import type { Post } from "../lib/posts";
 
 type Props = {
-  post: CollectionEntry<"posts">;
+  post: Post;
 };
 
 const { post } = Astro.props;

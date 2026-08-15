@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "./base.astro";
 import Nav from "../components/nav.astro";
-import { localeHrefs } from "../lib/posts";
+import { fetchLocaleHrefs } from "../lib/posts";
 import { currentLocale, type Locale } from "../i18n";
 
 type Props = {
@@ -11,16 +11,22 @@ type Props = {
   localeHrefs?: Record<Locale, string>;
 };
 
-const { title, description, locale: localeProp } = Astro.props;
+const {
+  title,
+  description,
+  locale: localeProp,
+  localeHrefs: localeHrefsProp,
+} = Astro.props;
 const locale = localeProp ?? currentLocale(Astro.currentLocale);
-const hrefs = Astro.props.localeHrefs ?? (await localeHrefs(Astro.url.pathname));
+const localeHrefs =
+  localeHrefsProp ?? (await fetchLocaleHrefs(Astro.url.pathname));
 ---
 
 <BaseLayout
   title={title}
   description={description}
   locale={locale}
-  localeHrefs={hrefs}
+  localeHrefs={localeHrefs}
   class="bg-canvas p-6 pt-12 sm:p-12"
 >
   <main
@@ -38,7 +44,7 @@ const hrefs = Astro.props.localeHrefs ?? (await localeHrefs(Astro.url.pathname))
         "sm:sticky sm:inset-x-auto sm:top-0 sm:bottom-auto sm:mx-auto sm:block sm:max-w-measure sm:pt-12 sm:pb-12",
       ]}
     >
-      <Nav locale={locale} localeHrefs={hrefs} />
+      <Nav locale={locale} localeHrefs={localeHrefs} />
     </div>
 
     <div class="mx-auto flex w-full max-w-measure flex-col items-center">

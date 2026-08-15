@@ -4,10 +4,10 @@ import { locales, ui } from "../i18n";
 
 type Props = {
   locale: Locale;
-  hrefs: Record<Locale, string>;
+  localeHrefs: Record<Locale, string>;
 };
 
-const { locale, hrefs } = Astro.props;
+const { locale, localeHrefs } = Astro.props;
 const t = ui(locale).chrome;
 ---
 
@@ -17,20 +17,20 @@ const t = ui(locale).chrome;
   class="flex items-center gap-0.5 px-1.5 text-xs font-medium tracking-tight"
 >
   {
-    locales.map((item) => {
-      const current = item === locale;
+    locales.map((targetLocale) => {
+      const isCurrentLocale = targetLocale === locale;
       return (
         <a
-          href={hrefs[item]}
-          hreflang={item}
-          lang={item}
-          aria-current={current ? "page" : undefined}
+          href={localeHrefs[targetLocale]}
+          hreflang={targetLocale}
+          lang={targetLocale}
+          aria-current={isCurrentLocale ? "page" : undefined}
           class:list={[
             "rounded-full px-1.5 py-1 transition-colors",
-            current ? "text-heading" : "text-meta hover:text-heading",
+            isCurrentLocale ? "text-heading" : "text-meta hover:text-heading",
           ]}
         >
-          {item === "en" ? "EN" : "PT"}
+          {targetLocale === "en" ? "EN" : "PT"}
         </a>
       );
     })

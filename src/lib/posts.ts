@@ -1,15 +1,24 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { GetStaticPaths } from "astro";
 import {
   blogPath,
   isLocale,
-  locales,
   pagePath,
   parseLocation,
   type Locale,
 } from "../i18n";
 
-export function postLocale(post: CollectionEntry<"posts">): Locale {
+export type Post = CollectionEntry<"posts">;
+
+export type BlogPageProps =
+  | { kind: "post"; post: Post }
+  | { kind: "redirect"; localPostPath: string };
+
+type BlogSlugPath = {
+  params: { slug: string };
+  props: BlogPageProps;
+};
+
+export function postLocale(post: Post): Locale {
   const [locale] = post.id.split("/");
   if (!isLocale(locale)) {
     throw new Error(`Post ${post.id} is not under a locale folder`);
@@ -17,7 +26,7 @@ export function postLocale(post: CollectionEntry<"posts">): Locale {
   return locale;
 }
 
-export function postSlug(post: CollectionEntry<"posts">): string {
+export function postSlug(post: Post): string {
   const [, ...rest] = post.id.split("/");
   const slug = rest.join("/");
   if (!slug) {
@@ -26,93 +35,107 @@ export function postSlug(post: CollectionEntry<"posts">): string {
   return slug;
 }
 
-export async function postsForLocale(
-  locale: Locale,
-): Promise<CollectionEntry<"posts">[]> {
+export function translationId(post: Post): string {
+  return post.data.id;
+}
+
+export async function fetchPostsForLocale(locale: Locale): Promise<Post[]> {
   return (await getCollection("posts")).filter(
     (post) => postLocale(post) === locale,
   );
 }
 
-export function localeHrefsFromPosts(
-  pathname: string,
-  posts: CollectionEntry<"posts">[],
-): Record<Locale, string> {
-  const parsed = parseLocation(pathname);
+function translatedPost(
+  posts: Post[],
+  source: Post,
+  locale: Locale,
+): Post | undefined {
+  return posts.find(
+    (post) =>
+      translationId(post) === translationId(source) &&
+      postLocale(post) === locale,
+  );
+}
 
-  switch (parsed.kind) {
+function pathByLocale(
+  pathForLocale: (locale: Locale) => string,
+): Record<Locale, string> {
+  return {
+    en: pathForLocale("en"),
+    "pt-BR": pathForLocale("pt-BR"),
+  } satisfies Record<Locale, string>;
+}
+
+export function getLocaleHrefsFromPosts(
+  pathname: string,
+  posts: Post[],
+): Record<Locale, string> {
+  const location = parseLocation(pathname);
+
+  switch (location.kind) {
     case "page":
-      return Object.fromEntries(
-        locales.map((locale) => [locale, pagePath(locale, parsed.route)]),
-      ) as Record<Locale, string>;
+      return pathByLocale((locale) => pagePath(locale, location.route));
     case "post": {
-      const current = posts.find(
+      const postAtPath = posts.find(
         (post) =>
-          postLocale(post) === parsed.locale && postSlug(post) === parsed.slug,
+          postLocale(post) === location.locale &&
+          postSlug(post) === location.slug,
       );
-      return Object.fromEntries(
-        locales.map((locale) => {
-          const pair = current
-            ? posts.find(
-                (post) =>
-                  post.data.id === current.data.id && postLocale(post) === locale,
-              )
-            : undefined;
-          return [
-            locale,
-            pair ? blogPath(locale, postSlug(pair)) : pagePath(locale, "blog"),
-          ];
-        }),
-      ) as Record<Locale, string>;
+      return pathByLocale((locale) => {
+        const postInLocale = postAtPath
+          ? translatedPost(posts, postAtPath, locale)
+          : undefined;
+        return postInLocale
+          ? blogPath(locale, postSlug(postInLocale))
+          : pagePath(locale, "blog");
+      });
     }
     case "unknown":
-      return Object.fromEntries(
-        locales.map((locale) => [locale, pagePath(locale, "home")]),
-      ) as Record<Locale, string>;
+      return pathByLocale((locale) => pagePath(locale, "home"));
     default: {
-      const exhaustive: never = parsed;
+      const exhaustive: never = location;
       return exhaustive;
     }
   }
 }
 
-export async function localeHrefs(
+export async function fetchLocaleHrefs(
   pathname: string,
 ): Promise<Record<Locale, string>> {
-  return localeHrefsFromPosts(pathname, await getCollection("posts"));
+  return getLocaleHrefsFromPosts(pathname, await getCollection("posts"));
 }
 
-type BlogPostProps =
-  | { post: CollectionEntry<"posts">; redirectTo?: undefined }
-  | { post?: undefined; redirectTo: string };
-
-export function getBlogStaticPaths(
-  locale: Locale,
-): GetStaticPaths {
-  return async () => {
+export function getBlogStaticPaths(locale: Locale) {
+  return async (): Promise<BlogSlugPath[]> => {
     const posts = await getCollection("posts");
-    const forLocale = posts.filter((post) => postLocale(post) === locale);
-    const others = posts.filter((post) => postLocale(post) !== locale);
+    const postsInLocale = posts.filter((post) => postLocale(post) === locale);
+    const postsInOtherLocales = posts.filter(
+      (post) => postLocale(post) !== locale,
+    );
 
-    const paths: {
-      params: { slug: string };
-      props: BlogPostProps;
-    }[] = forLocale.map((post) => ({
+    const paths: BlogSlugPath[] = postsInLocale.map((post) => ({
       params: { slug: postSlug(post) },
-      props: { post },
+      props: { kind: "post", post },
     }));
 
-    for (const other of others) {
-      const pair = forLocale.find((post) => post.data.id === other.data.id);
-      if (!pair) continue;
+    for (const postInOtherLocale of postsInOtherLocales) {
+      const postInThisLocale = translatedPost(
+        postsInLocale,
+        postInOtherLocale,
+        locale,
+      );
+      if (!postInThisLocale) continue;
 
-      const foreignSlug = postSlug(other);
-      const localSlug = postSlug(pair);
-      if (foreignSlug === localSlug) continue;
+      const slugInOtherLocale = postSlug(postInOtherLocale);
+      const slugInThisLocale = postSlug(postInThisLocale);
+      if (slugInOtherLocale === slugInThisLocale) continue;
 
       paths.push({
-        params: { slug: foreignSlug },
-        props: { redirectTo: blogPath(locale, localSlug) },
+        params: { slug: slugInOtherLocale },
+        props: {
+          kind: "redirect",
+          localPostPath: blogPath(locale, slugInThisLocale),
+        },
       });
     }
 
