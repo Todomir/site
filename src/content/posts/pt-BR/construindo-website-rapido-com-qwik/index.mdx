@@ -1,0 +1,326 @@
+---
+id: building-fast-website-with-qwik
+title: "Construindo um site ultrarrápido com Qwik: a jornada de um desenvolvedor"
+description: "Como usei o Qwik para construir um site rápido e agradável de usar. As peculiaridades do framework, o processo, e as gambiarras que fiz no caminho."
+date: "2023-12-12"
+tags:
+  - Qwik
+  - Web
+  - Performance
+thumbnail:
+  src: ./thumbnail.png
+  alt: Um astronauta voando rápido pelo espaço, com uma fonte de luz pixelada ao fundo
+---
+
+import Callout from "../../../../components/blog/callout.astro";
+import Quote from "../../../../components/blog/quote.astro";
+
+<Callout variant="warning" title="Desatualizado">
+  Este site não roda mais em Qwik City. Voltei para o Astro enquanto
+  redesenhava: [Por que este site é Astro de novo](/pt-BR/blog/por-que-este-site-e-astro-de-novo/).
+</Callout>
+
+Então, eu gosto de construir sites. Gosto muito de construir sites (mesmo que nem sempre tenha sido o caso). E uma coisa que eu procuro bastante ao escolher frameworks e ferramentas é o quão fácil elas tornam o caminho feliz de construir boas experiências. Experiência do usuário e acessibilidade estão cada vez mais importantes — tanto do lado do negócio quanto do ético, à medida que a gente trabalha para incluir mais pessoas que antes não conseguiam usar a web — e eu acho isso ótimo. Eu quero construir sites rápidos, acessíveis e inclusivos, e quero que minhas ferramentas tornem isso realmente fácil.
+
+Aprendi React há alguns anos e uso desde então. Eu gosto da arquitetura baseada em componentes que ele popularizou, do ecossistema enorme e ativo, e da comunidade que se formou ao longo dos anos. Também acho eventos sintéticos meio lame, a falta de bom suporte a web components é impressionante considerando o tempo que isso já existe na plataforma, e ter que embrulhar literalmente tudo numa camada React porque mexer no DOM fora do React é pecado capital é bem cansativo (nem me fala de `forwardRef`). As coisas estão melhorando, mas eu acho que agora a gente tem opções melhores.
+
+Com isso em mente, quero te levar pelo processo de construir este site, e como (e por que) usei o [Qwik](https://qwik.builder.io) para isso.
+
+<Callout variant="note" title="Atenção!">
+  Isto não é um tutorial completo de como começar com Qwik. Se você quiser
+  aprender mais, leia a [documentação
+  oficial](https://qwik.builder.io/docs/getting-started). Vou cobrir só as
+  partes que usei para construir o site, os problemas que encarei e como
+  resolvi.
+</Callout>
+
+## O que é o Qwik?
+
+Qwik é um framework leve e absurdamente eficiente para criar aplicações web. Tem arquitetura baseada em componentes, então você monta o site compondo uns com os outros. Também usa JSX, familiar para quem já usou React.
+
+O Qwik funciona serializando o estado do servidor no próprio HTML. A ideia inteira é baixar, analisar e executar o mínimo possível de JavaScript no cliente, então no início **nenhum JavaScript** é baixado ou executado até a pessoa interagir com a página. A carga inicial fica super rápida, e a página já é interativa quando a pessoa a vê.
+
+Esse processo se chama [resumabilidade](https://qwik.builder.io/docs/concepts/resumable/).
+
+<Quote
+  from="Documentação do Qwik"
+  href="https://qwik.builder.io/docs/concepts/resumable/"
+>
+  O Qwik é rápido não porque usa algoritmos espertos, mas porque é desenhado
+  de um jeito em que a maior parte do JavaScript nunca precisa ser baixada ou
+  executada.
+</Quote>
+
+O Qwik também tem o próprio metaframework, o [Qwik City](https://qwik.builder.io/docs/qwikcity/#qwik-city), um framework de renderização no servidor que deixa você construir o site com componentes Qwik. É um pouco como o Next.js, só que bem mais leve e eficiente.
+
+### Por que Qwik?
+
+Como eu disse, uso React há um tempo, e em geral ele me deixa ir mais rápido na hora de entregar. O React, porém, não é sem falhas.
+
+React, e alguns outros frameworks do lado do cliente, não foi feito para rodar em servidores. Aplicações só no cliente não são exatamente amigáveis para SEO, mas a gente gosta muito de React, então a gente faz funcionar _mais ou menos_ no servidor pré-renderizando o HTML e mandando o bundle otimizado para os componentes interativos hidratarem.
+
+O negócio é... hidratação é meio que um hack, e não é um hack muito bom. Ter que baixar e analisar o HTML inicial e depois baixar e analisar o bundle de JavaScript que essencialmente monta o HTML que a gente já tem _de novo_ não é eficiente. É essencialmente repetir a aplicação inteira no cliente.
+
+O Qwik resolve isso com o modelo de resumabilidade: coloca o estado relevante do servidor e os listeners no markup HTML, convertendo isso no estado da aplicação, e depois _retoma_ preguiçosamente o trabalho do servidor quando as interações acontecem. A carga inicial fica super rápida, e a página já é interativa quando a pessoa a vê. Hidratação não é necessária no Qwik, porque o HTML já tem tudo o que precisa para a página ser interativa.
+
+<Quote
+  from="Documentação do Qwik"
+  href="https://qwik.builder.io/docs/concepts/think-qwik/"
+>
+  A hidratação de todos os outros frameworks reproduz a lógica da aplicação
+  no cliente. O Qwik, em vez disso, pausa a execução no servidor e a retoma
+  no cliente.
+</Quote>
+
+Não vou entrar fundo em como o Qwik funciona, mas se você quiser saber mais, leia a [documentação oficial](https://qwik.builder.io/docs/concepts/think-qwik/) explicando os conceitos e os princípios por trás dele.
+
+## Indo para o Qwik City
+
+Não lembro bem onde conheci o Qwik pela primeira vez, mas lembro que ainda era bem cedo no desenvolvimento. Fiquei intrigado com a ideia de um framework construído desde o início para ser rápido, e também com usar JSX fora do React. Mas eu estava cético, porque nunca tinha ouvido falar e não sabia se ia servir para mim. Cheguei a tentar reconstruir o site pessoal com ele, mas ainda tinha muita aresta, então esperei um pouco e escolhi o [Astro](https://astro.build) (que também era bem novo).
+
+O Astro tinha muita coisa que eu procurava: era rápido, tudo estático, zero JS por padrão, dava para usar praticamente qualquer framework, e a DX era boa. Eu estava feliz com isso, e só melhorava, rápido. Também estava feliz com o site que construí, e orgulhoso dele.
+
+### Por que saí do Astro?
+
+Sinceramente, eu estava feliz com o Astro. O site funcionava, era estático, então performance não era o problema. Eu gostava de poder usar qualquer framework sem JavaScript por padrão, e queria isso para outros projetos. Mas o Astro, sendo focado em conteúdo, não se destacava tanto em aplicações. Lidar com estado era chato, e eu tinha que usar um monte de workaround.
+
+Além disso, às vezes o framework que eu estava usando e os componentes Astro não se davam bem, especialmente com slots. Era esperado: frameworks diferentes fazem as coisas de jeitos diferentes, e o Astro tentava fazer todos funcionarem juntos, mas ainda era irritante.
+
+Encontrei o Qwik e o Qwik City de novo num [vídeo do Jason Lengstorf](https://youtu.be/uJvvgV-hoTU) anunciando o lançamento estável, e fiquei impressionado com o quanto tinha melhorado. Li mais a documentação e fiquei animado. Na hora voltei para quando eu tentava fazer um kitchen display system para restaurantes, com atualizações em tempo real e um monte de interação para arrastar, soltar, posicionar e redimensionar. Lembro o quanto foi doloroso fazer isso no React, e o quanto eu tive que gambiarar para ficar rápido, especialmente porque tinha que rodar num Raspberry Pi. O Qwik quase não existia então, mas ter o superpoder de lazy load de verdade e só baixar e executar o código que precisa era exatamente o que eu precisava naquela época.
+
+Percebi então que o pessoal da Builder.io tinha tornado as partes chatas e tediosas de construir sites e apps bem mais fáceis.
+
+Aí, por que diabos não, vamos reconstruir o site com isso. Tem integração para otimizar imagem, internacionalização, deploy na edge com Netlify ou Vercel, rodar com Deno ou Bun, e mais. A DX também é boa. Tô dentro.
+
+### Obstáculos
+
+A maior parte do meu site é coisa estática com alguns componentes interativos e animações espalhados. O Qwik também tinha suporte a MDX, então era mais fácil migrar os posts se eu quisesse.
+
+Criei o projeto, comecei a construir, e estava indo bem.
+
+Aí decidi ir Mr. Worldwide e adicionar internacionalização. O site em Astro tinha, o Next.js anterior também, então parecia errado não ter aqui.
+
+O Astro me estragou. Content Collections eram fáceis, e eu filtrava por locale se quisesse. Com Content Collections eu também podia ter slugs diferentes por locale.
+
+Estou usando [@angular/localize](https://angular.io/api/localize) no Qwik City, e ele faz um bom trabalho de tradução compilada (porque é para isso que ele existe). A integração adicionou uma rota `[locale]` que me dava o locale atual, e eu podia filtrar o conteúdo. Mas eu não conseguia ter slugs diferentes por locale, porque eu queria escrever em MDX, e ter isso dentro de `routes` significaria que se eu tenho `/en/blog/english-blog-post` e `/pt-BR/blog/blog-post-portugues`, os caminhos `/en/blog/blog-post-portugues` e `/pt-BR/blog/english-blog-post` também seriam válidos, e eu não queria isso.
+
+### Reinventando (uma versão bem merda das) Content Collections
+
+Então eu fiz a minha versão de Content Collections. Criei um diretório `content` e separei o conteúdo por locale. Também criei um `content/index.ts` com helpers para parsear o frontmatter com [valibot](https://valibot.dev/) e pegar a lista de posts e o post em si para um slug e um locale.
+
+Pesquisei e achei [uma issue no GitHub](https://github.com/BuilderIO/qwik/issues/2643#issuecomment-1777395867) com uma solução boa. Usei como base e fiz a minha. Com `import.meta.glob` eu gerava um dicionário com os slugs como chaves e as funções que carregam o MDX como valores, e com isso montava o caminho com o locale e o slug certos e puxava o post sem carregar todos de uma vez. Também pedi ajuda no [Discord do Qwik](https://discord.gg/5Wb4UjX) e o pessoal ajudou (thanks, [Wout](https://github.com/wmertens)!).
+
+```ts
+// Posts ficam em `content`; `import.meta.glob` carrega os MDX preguiçosamente e vira um dicionário de slug → loader.
+const BLOG_POST_LIST = import.meta.glob("/src/content/**/*.mdx");
+
+// Route loader que carrega o post para o locale e o slug
+export const usePost = routeLoader$(async ({ params }) => {
+  const { locale, slug } = params;
+  const path = `/src/content/${locale}/${slug}/post.mdx`;
+  const promise = isDev ? BLOG_POST_LIST[path]() : BLOG_POST_LIST[path];
+  const mod = (await promise) as PostModule;
+  const frontmatter = parse(FRONTMATTER_SCHEMA, mod.frontmatter);
+  return {
+    locale,
+    slug,
+    ...mod,
+    frontmatter,
+    default: mod.default().props.children.type(),
+  };
+});
+```
+
+Listar posts é ainda mais fácil: filtra as chaves do dicionário pelos slugs que incluem o locale, e mapeia para o post.
+
+```ts
+export const usePosts = routeLoader$(async ({ params }) => {
+  const { locale } = params;
+  const path = `/src/content/${locale}`;
+
+  // Posts cujo caminho começa com o locale
+  const postPromises = Object.keys(BLOG_POST_LIST)
+    .filter((key) => key.startsWith(path))
+    .map(async (key) => {
+      const promise = isDev ? BLOG_POST_LIST[key]() : BLOG_POST_LIST[key];
+      const mod = (await promise) as PostModule;
+      const frontmatter = parse(FRONTMATTER_SCHEMA, mod.frontmatter);
+      return {
+        locale,
+        slug: key.slice(path.length + 1, -"/post.mdx".length),
+        frontmatter,
+      };
+    });
+  const posts = await Promise.all(postPromises);
+  return posts;
+});
+```
+
+Aí a gente parseia o frontmatter e valida o formato com [valibot](https://valibot.dev/)
+
+```ts
+const FRONTMATTER_SCHEMA = object({
+  title: string(),
+  description: string(),
+  createdAt: string(),
+  updatedAt: string(),
+  thumbnail: object({
+    src: string(),
+    alt: string(),
+  }),
+  draft: boolean(),
+  tags: array(string()),
+});
+```
+
+```ts
+const post = await importPost();
+
+const frontmatter = parse(FRONTMATTER_SCHEMA, post.frontmatter);
+```
+
+E carrega na página.
+
+```tsx
+import { usePost } from "~/content";
+
+// Exporta o route loader para os componentes usarem
+export { usePost };
+
+export default component$(() => {
+  const post = usePost();
+
+  return (
+    <article>
+      <header>
+        <h1>{post.value.frontmatter.title}</h1>
+        <p>{post.value.frontmatter.description}</p>
+      </header>
+      {post.value.default}
+    </article>
+  );
+});
+```
+
+Resolvido, né? Bom, não exatamente.
+
+O otimizador do Qwik foi feito para lazy load eficiente, então só carrega o código necessário, quando é necessário. O problema aparece no build de preview ou produção. Com `eager: true` o build passa, mas o servidor de dev carrega todos os posts de uma vez, o que não é ideal. Com `eager: false`, o dev só carrega o que precisa, mas o build quebra porque o Vite gera chunks que o Qwik não sabe lidar.
+
+A solução é `eager: false` no dev e `true` no preview e na produção. Assim o dev carrega sob demanda, e no build o Qwik consegue lazy load dos bundles gerados com eager.
+
+Basta editar o `content.ts`:
+
+```diff
++ import { isDev } from "@builder.io/qwik/build";
+- const BLOG_POST_LIST = import.meta.glob("/src/content/**/*.mdx");
++ const BLOG_POST_LIST = import.meta.glob("/src/content/**/*.mdx", { eager: !isDev });
+```
+
+Isso garante que os posts não carreguem com eager quando `isDev` é true. Depois atualizamos as funções para tratar os posts diferente em dev e prod.
+
+```diff
+- const resource = await BLOG_POST_LIST[path]();
++ const getPost = isDev ? BLOG_POST_LIST[path]() : BLOG_POST_LIST[path];
++ const resource = await getPost
+```
+
+Com eager, o arquivo já é o post. Com lazy, o arquivo é uma promise que resolve para o post. Assim os posts carregam certo em qualquer ambiente.
+
+### Imagens e imagens OG
+
+Hoje o diretório `content` está assim:
+
+```
+content
+├── en
+│   ├── slug-en
+│   │   ├── post.mdx
+│   │   └── og.png
+│   │   └── thumbnail.png
+├── pt-BR
+│   ├── slug-pt-BR
+│   │   ├── post.mdx
+│   │   └── og.png
+│   │   └── thumbnail.png
+```
+
+Tenho um `content`, e dentro um diretório por locale. Dentro de cada locale, um diretório por post, e dentro do post o arquivo em si, as imagens e a OG.
+
+O que eu faço é carregar com eager o `og.png` e o `thumbnail.png`, passar por transformers para otimizar, e usar na página. Assim posso ter imagens diferentes por locale, e usar a mesma para OG e thumbnail.
+
+No `content/index.ts` eu adicionei:
+
+```ts
+export const BLOG_POST_OG_IMAGE_LIST = import.meta.glob(
+  "/src/content/**/*.og.png",
+  {
+    eager: true,
+    import: "default",
+    query: { w: "200;400;600;800;1200", format: "avif;webp;jpg", as: "url" },
+  },
+);
+export const BLOG_POST_THUMBNAIL_LIST = import.meta.glob(
+  "/src/content/**/*.thumbnail.png",
+  {
+    eager: true,
+    import: "default",
+    as: "url",
+  },
+);
+```
+
+O princípio é o mesmo dos posts. `import.meta.glob` gera um dicionário de caminho → imagem. `eager: true` carrega na hora, `import: "default"` pega o export default, que é a URL da imagem otimizada.
+
+Na página, uso assim:
+
+```tsx
+import { component$, useSignal, useTask$ } from "@builder.io/qwik";
+
+import { BLOG_POST_THUMBNAIL_LIST, usePost } from "~/content";
+
+export { usePost };
+
+export default component$(() => {
+  const post = usePost();
+  const { locale, slug } = post.value;
+
+  const thumbnailSig = useSignal("");
+
+  useTask$(async () => {
+    // URL da imagem otimizada; tamanhos e formatos vêm da query
+    const sizes = [200, 400, 600, 800, 1200];
+    const path = `/src/content/${locale}/${slug}/thumbnail.png`;
+    const thumbnail = BLOG_POST_THUMBNAIL_LIST[path] as string[];
+
+    // thumbnail é um array plano de URLs. As imagens vêm em grupos de 3, então o array de sizes pega a URL certa para cada tamanho.
+    const srcset = sizes
+      .map((size, i) => `${thumbnail[i * 3]} ${size}w`)
+      .join(", ");
+    thumbnailSig.value = srcset;
+  });
+
+  return (
+    <article>
+      <header>
+        <h1>{post.value.frontmatter.title}</h1>
+        <p>{post.value.frontmatter.description}</p>
+
+        <img
+          src={thumbnailSig.value}
+          alt={post.value.frontmatter.thumbnail.alt}
+          srcset={thumbnailSig.value}
+        />
+      </header>
+      {post.value.default}
+    </article>
+  );
+});
+```
+
+## Fechando
+
+Qwik e Qwik City são uma alegria de usar, e com certeza vou usar em projetos futuros. Estou animado para ver como evolui, e o que outras pessoas vão construir com isso.
+
+E sim, eu sei que podia ter usado a integração nova do Astro para Qwik e ainda ter Content Collections, e provavelmente teria sido mais fácil. Mas eu quis fazer sozinho, tanto para mexer com Qwik City quanto para me dar um desafio.
+
+Estou feliz com o resultado, e acho que é uma solução boa por enquanto. Tenho certeza de que existem jeitos melhores, e tenho certeza de que vou achar, mas por agora, funciona.

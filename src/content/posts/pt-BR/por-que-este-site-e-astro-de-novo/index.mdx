@@ -1,0 +1,85 @@
+---
+id: why-this-site-is-astro-again
+title: "Por que este site é Astro de novo"
+description: "Eu redesenhei o site e voltei para o Astro depois que o Qwik City tornou carregar conteúdo uma chatice. Qwik continua bem; este blog só não precisa de um UI framework."
+date: "2026-08-04"
+tags:
+  - Astro
+  - Qwik
+  - Web
+thumbnail:
+  src: ./thumbnail.png
+  alt: Arte em pixel de um personagem pequeno numa bifurcação de um caminho cósmico, uma estrada brilhando com energia de circuito e a outra forrada de páginas empilhadas
+---
+
+import Callout from "../../../../components/blog/callout.astro";
+
+Eu redesenhei este site. Enquanto fazia isso, fiquei me perguntando o que o site realmente precisa de um framework, e a resposta foi... _não muita coisa, na verdade_.
+
+Eu gosto de usar este site como playground. Quando acho uma tech interessante, eu publico aqui para ver como é com uma URL de verdade e dados de verdade. Essa foi uma das razões de eu ter escolhido Qwik City e [escrito sobre construir este site com ele](/pt-BR/blog/construindo-website-rapido-com-qwik/). Continuo de boa tratando o site assim. Só cansei do experimento tornar mais difícil publicar um post.
+
+Então, a maior parte do meu site é coisa estática com uns poucos componentes interativos espalhados. Páginas, posts em MDX, um toggle de tema, uma nav. Anos atrás eu tentava fazer um kitchen display system para restaurantes, com atualizações em tempo real e um monte de interação para arrastar, soltar, posicionar e redimensionar. Qwik teria sido ótimo para esse tipo de app. Este site, porém, é sobretudo um blog.
+
+## A bagunça de conteúdo no Qwik City
+
+Eu gostei bastante do Qwik quando escrevi aquele post. Resumabilidade ainda é uma ideia esperta. Mandar quase nenhum JavaScript até alguém interagir com a página é útil quando o produto precisa disso.
+
+A maior parte dos problemas que eu bati não era com o Qwik, o UI framework. Era com o Qwik City, o metaframework que eu usava para rodar o site inteiro.
+
+Conteúdo era difícil. MDX nunca esteve no caminho feliz, então eu colei frontmatter e módulos com `import.meta.glob` e torci para aguentar.
+
+Depois tentei [Content Collections para Qwik](https://www.content-collections.dev/docs/quickstart/qwik). Isso ajudou no catálogo: schema, posts tipados, `allPosts`. Renderizar o corpo do MDX ainda era trabalhoso, porque não tinha um jeito limpo de renderizar um módulo MDX de forma imperativa. Eu mantive o mesmo tipo de gambiarra ao lado da API mais bonita:
+
+```ts
+import { allPosts } from "content-collections";
+
+const modules = import.meta.glob("/src/content/**/*.mdx", {
+  eager: true,
+  import: "default",
+});
+
+// metadata da collection…
+const post = allPosts.find(/* … */);
+
+// …corpo de um dicionário glob paralelo
+const mod = modules[`/src/content/${post._meta.filePath}`];
+```
+
+Dois sistemas para um post. Eu ainda estava nisso quando comecei o redesign.
+
+## Por que Astro de novo
+
+Se você reduzir o redesign às interações, sobra ler posts, virar claro e escuro, e se mover entre umas poucas rotas. É um site de conteúdo com uns pedaços interativos, então eu não preciso retomar uma árvore pesada no cliente.
+
+Eu tinha ido no Qwik porque queria experimentar em produção, e porque ainda pensava naqueles apps interativos mais antigos. Aí usei para publicar ensaios.
+
+Escolhi uma ferramenta para um tipo de produto diferente do que eu estava construindo.
+
+O Astro tinha me estragado em conteúdo da primeira vez, e voltar deixou isso óbvio de novo. Páginas começam como HTML, você entra em interatividade quando quer, e content collections cuidam do catálogo e do corpo. Eu não preciso montar um segundo sistema em volta de um primitivo de render que falta.
+
+```ts
+import { getCollection, render } from "astro:content";
+
+const posts = await getCollection("posts");
+const { Content } = await render(post);
+```
+
+Isso tirou um monte de cola que eu não queria continuar mantendo num site pessoal.
+
+## E o Qwik agora?
+
+Se eu estiver construindo alguma coisa em que o produto _é_ as interações (dashboards, editores, UIs em tempo real, qualquer coisa ocupada desde o primeiro paint), eu ainda olharia para o Qwik. Stacks pesadas de hidratação muitas vezes fazem você baixar e rodar mais JavaScript do que a pessoa já usou. Resumabilidade é um jeito de contornar isso.
+
+Eu também poderia ficar com Astro para um site como este e só trazer Qwik para os pedaços interativos. Tem uma [integração Astro + Qwik](https://www.builder.io/blog/astro-qwik) agora (`@qwikdev/astro`) que põe componentes resumíveis dentro do Astro, enquanto o Astro continua cuidando de MDX e content collections. Isso chega perto do corte que eu queria quando estava brigando com carregamento de conteúdo no Qwik City.
+
+Para este site, até isso é overkill. É um blog estático com um punhado de JavaScript. Eu não preciso de um UI framework para um toggle de tema e uma nav.
+
+Vou continuar usando o site como playground. Só não quero que todo experimento interessante caia num blog que só precisa de um pouco de JavaScript. Talvez depois eu faça um lugar separado para coisa interativa maior. Por agora, Astro basta aqui.
+
+O [texto antigo sobre Qwik City](/pt-BR/blog/construindo-website-rapido-com-qwik/) continua no ar. Deixei um aviso nele para as pessoas não tratarem como o meu conselho atual para este site.
+
+<Callout variant="note" title="Quer o post anterior sobre Qwik City?">
+  [Construindo um site ultrarrápido com Qwik](/pt-BR/blog/construindo-website-rapido-com-qwik/)
+  tem o papo de resumabilidade e como eu construí na época. Este aqui é o que
+  eu cheguei depois de viver com aquele setup.
+</Callout>
