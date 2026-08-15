@@ -5,7 +5,7 @@ import {
   pagePath,
   parseLocation,
   type Locale,
-} from "../i18n";
+} from "@/i18n";
 
 export type Post = CollectionEntry<"posts">;
 

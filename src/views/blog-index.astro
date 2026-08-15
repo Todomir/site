@@ -1,9 +1,9 @@
 ---
-import PageLayout from "../layout/page.astro";
-import PostCard from "../components/post-card.astro";
-import { compareContentDates } from "../lib/date";
-import { fetchPostsForLocale } from "../lib/posts";
-import { currentLocale, ui } from "../i18n";
+import PageLayout from "@/layout/page.astro";
+import PostCard from "@/components/post-card.astro";
+import { compareContentDates } from "@/lib/date";
+import { fetchPostsForLocale } from "@/lib/posts";
+import { currentLocale, ui } from "@/i18n";
 
 const locale = currentLocale(Astro.currentLocale);
 const t = ui(locale).blog;

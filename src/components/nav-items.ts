@@ -1,5 +1,5 @@
-import type { Locale, PageRoute } from "../i18n";
-import { pagePath, ui } from "../i18n";
+import type { Locale, PageRoute } from "@/i18n";
+import { pagePath, ui } from "@/i18n";
 
 export type NavItem = {
   id: PageRoute;

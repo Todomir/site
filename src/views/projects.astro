@@ -1,7 +1,7 @@
 ---
-import PageLayout from "../layout/page.astro";
-import WorkProjects from "../components/work-projects.astro";
-import { currentLocale, ui } from "../i18n";
+import PageLayout from "@/layout/page.astro";
+import WorkProjects from "@/components/work-projects.astro";
+import { currentLocale, ui } from "@/i18n";
 
 const locale = currentLocale(Astro.currentLocale);
 const t = ui(locale).projects;

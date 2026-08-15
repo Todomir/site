@@ -1,6 +1,6 @@
 ---
-import BlogPost from "../../../views/blog-post.astro";
-import { getBlogStaticPaths, type BlogPageProps } from "../../../lib/posts";
+import BlogPost from "@/views/blog-post.astro";
+import { getBlogStaticPaths, type BlogPageProps } from "@/lib/posts";
 
 export const getStaticPaths = getBlogStaticPaths("pt-BR");
 

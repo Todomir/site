@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import { currentLocale, ui } from "../i18n";
+import { currentLocale, ui } from "@/i18n";
 
 type Photo = {
   src: ImageMetadata;
@@ -231,7 +231,7 @@ const ledClass = [
 </figure>
 
 <script>
-  import { bindPhotoStacks } from "../lib/photo-stack";
+  import { bindPhotoStacks } from "@/lib/photo-stack";
 
   bindPhotoStacks();
   document.addEventListener("astro:page-load", bindPhotoStacks);

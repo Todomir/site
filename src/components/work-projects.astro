@@ -1,9 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import { compareContentDates } from "../lib/date";
+import { compareContentDates } from "@/lib/date";
 import WorkCard from "./work-card.astro";
 import ProjectCard from "./project-card.astro";
-import { currentLocale, ui } from "../i18n";
+import { currentLocale, ui } from "@/i18n";
 
 type Props = {
   /** Extra classes for the outer wrapper. */
