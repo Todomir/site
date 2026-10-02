@@ -119,7 +119,6 @@
 
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
   --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
-  /* Catch of light on a molded or recessed face. Pair with `shade`. */
   --color-lip: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.1));
 
   /* -- Accents -------------------------------------------------------------- */
