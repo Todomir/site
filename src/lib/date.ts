@@ -19,7 +19,7 @@ export function parseContentDate(value: string | Date): Date {
   return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
-export function formatDate(value: string | Date, locale: Locale): string {
+function formatDate(value: string | Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, monthYear).format(
     parseContentDate(value),
   );

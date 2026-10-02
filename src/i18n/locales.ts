@@ -38,19 +38,6 @@ export function currentLocale(value: string | undefined): Locale {
   return isLocale(value) ? value : defaultLocale;
 }
 
-export function otherLocale(locale: Locale): Locale {
-  switch (locale) {
-    case "en":
-      return "pt-BR";
-    case "pt-BR":
-      return "en";
-    default: {
-      const exhaustive: never = locale;
-      return exhaustive;
-    }
-  }
-}
-
 export function ogLocale(locale: Locale): string {
   switch (locale) {
     case "en":
@@ -62,10 +49,6 @@ export function ogLocale(locale: Locale): string {
       return exhaustive;
     }
   }
-}
-
-export function htmlLang(locale: Locale): string {
-  return locale;
 }
 
 function prefix(locale: Locale): string {

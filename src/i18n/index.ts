@@ -3,11 +3,9 @@ export {
   blogPath,
   currentLocale,
   defaultLocale,
-  htmlLang,
   isLocale,
   locales,
   ogLocale,
-  otherLocale,
   pagePath,
   pageRoutes,
   parseLocation,
@@ -16,4 +14,4 @@ export {
   type PageRoute,
   type ParsedLocation,
 } from "./locales";
-export { pickLocalized, ui } from "./ui";
+export { ui } from "./ui";

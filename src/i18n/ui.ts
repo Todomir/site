@@ -11,10 +11,3 @@ const dictionaries: Record<Locale, UiDictionary> = {
 export function ui(locale: Locale): UiDictionary {
   return dictionaries[locale];
 }
-
-export function pickLocalized<T>(
-  value: Record<Locale, T>,
-  locale: Locale,
-): T {
-  return value[locale];
-}

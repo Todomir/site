@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatDateRange } from "@/lib/date";
-import { currentLocale, pickLocalized, ui } from "@/i18n";
+import { currentLocale, ui } from "@/i18n";
 
 type Props = {
   entry: CollectionEntry<"work">;
@@ -11,8 +11,8 @@ const { entry } = Astro.props;
 const locale = currentLocale(Astro.currentLocale);
 const t = ui(locale).chrome;
 const { company, url, start, end } = entry.data;
-const role = pickLocalized(entry.data.role, locale);
-const description = pickLocalized(entry.data.description, locale);
+const role = entry.data.role[locale];
+const description = entry.data.description[locale];
 const current = end == null;
 const range = formatDateRange(start, locale, t.present, end);
 ---

@@ -4,7 +4,6 @@ import { ClientRouter } from "astro:transitions";
 import {
   currentLocale,
   defaultLocale,
-  htmlLang,
   locales,
   ogLocale,
   type Locale,
@@ -37,7 +36,7 @@ const canonical = Astro.site
   : canonicalPath;
 ---
 
-<html lang={htmlLang(locale)}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

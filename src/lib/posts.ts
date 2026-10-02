@@ -35,10 +35,6 @@ export function postSlug(post: Post): string {
   return slug;
 }
 
-export function translationId(post: Post): string {
-  return post.data.id;
-}
-
 export async function fetchPostsForLocale(locale: Locale): Promise<Post[]> {
   return (await getCollection("posts")).filter(
     (post) => postLocale(post) === locale,
@@ -52,7 +48,7 @@ function translatedPost(
 ): Post | undefined {
   return posts.find(
     (post) =>
-      translationId(post) === translationId(source) &&
+      post.data.id === source.data.id &&
       postLocale(post) === locale,
   );
 }
@@ -66,7 +62,7 @@ function pathByLocale(
   } satisfies Record<Locale, string>;
 }
 
-export function getLocaleHrefsFromPosts(
+function getLocaleHrefsFromPosts(
   pathname: string,
   posts: Post[],
 ): Record<Locale, string> {
