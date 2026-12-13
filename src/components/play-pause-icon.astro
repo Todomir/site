@@ -1,0 +1,73 @@
+---
+type Props = {
+  paused?: boolean;
+  class?: string;
+};
+
+const { paused, class: className } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 14 14"
+  fill="currentColor"
+  aria-hidden="true"
+  data-play-pause-icon
+  data-paused={paused === undefined ? undefined : String(paused)}
+  class={className ?? "size-3.5"}
+>
+  <rect width="14" height="14" />
+</svg>
+
+<style>
+  svg[data-play-pause-icon] {
+    --pp-spring: linear(
+      0,
+      0.011 1.1%,
+      0.046 2.3%,
+      0.175 4.9%,
+      0.567 12.1%,
+      0.779 16.9%,
+      0.922 21.6%,
+      1.005 26.5%,
+      1.036 31.8%,
+      1.033 38.2%,
+      1.007 52.8%,
+      0.998 66.7%,
+      1
+    );
+    transform-origin: center;
+    scale: 1;
+  }
+
+  /* Matching commands let each bar become half the triangle. A single clip
+     keeps the shared edge at x=8 free of antialiasing seams. */
+  svg[data-play-pause-icon] rect {
+    clip-path: path("M3 3C3 2.448 3.448 2 4 2L5 2C5.552 2 6 2.448 6 3L6 11C6 11.552 5.552 12 5 12L4 12C3.448 12 3 11.552 3 11ZM8 3C8 2.448 8.448 2 9 2L10 2C10.552 2 11 2.448 11 3L11 11C11 11.552 10.552 12 10 12L9 12C8.448 12 8 11.552 8 11Z");
+  }
+
+  :global([data-paused="true"]) svg[data-play-pause-icon] rect,
+  svg[data-play-pause-icon][data-paused="true"] rect {
+    clip-path: path("M3.5 3.25C3.5 2.288 4.542 1.687 5.375 2.167L8 3.682C8 3.682 8 3.682 8 3.682L8 10.318C8 10.318 8 10.318 8 10.318L5.375 11.833C4.542 12.313 3.5 11.712 3.5 10.75ZM8 3.682C8 3.682 8 3.682 8 3.682L11.875 5.917C12.292 6.158 12.5 6.579 12.5 7L12.5 7C12.5 7.421 12.292 7.842 11.875 8.083L8 10.318C8 10.318 8 10.318 8 10.318Z");
+  }
+
+  /* Anticipation + subtle squash on press before springing into the next pose */
+  :global([data-paused]:active) svg[data-play-pause-icon] {
+    transition-duration: 0ms;
+    scale: 0.92 0.88;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg[data-play-pause-icon] {
+      transition: scale 220ms var(--pp-spring);
+    }
+    svg[data-play-pause-icon] rect {
+      transition: clip-path 260ms var(--pp-spring);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-paused]:active) svg[data-play-pause-icon] {
+      scale: none;
+    }
+  }
+</style>

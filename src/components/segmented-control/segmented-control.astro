@@ -68,8 +68,11 @@ const itemsHtml = (await Astro.slots.render("default")).replaceAll(
 
   fieldset[data-segmented] [data-segmented-track] {
     --seg-track-bg: var(--color-canvas);
-    --seg-thumb-bg: var(--color-surface);
-    --seg-thumb-shadow: 0 0 0 1px var(--color-edge), 0 1px 2px var(--color-shade);
+    --seg-track-border: light-dark(oklch(0 0 0 / 0.14), oklch(1 0 0 / 0.14));
+    --seg-thumb-bg: light-dark(white, var(--color-surface-hover));
+    --seg-thumb-shadow:
+      0 0 0 1px var(--color-edge),
+      0 1px 2px var(--color-shade);
     --seg-ease: linear(
       0,
       0.13 3.3%,
@@ -87,18 +90,16 @@ const itemsHtml = (await Astro.slots.render("default")).replaceAll(
     position: relative;
     display: inline-flex;
     align-items: center;
+    border: 1px solid var(--seg-track-border);
     border-radius: 9999px;
     padding: 2px;
     background: var(--seg-track-bg);
-    box-shadow:
-      inset 0 1px 2px var(--color-shade),
-      0 0 0 1px var(--color-hairline);
+    box-shadow: inset 0 1px 2px var(--color-shade);
     anchor-scope: --seg-active;
   }
 
   fieldset[data-segmented][data-surface="canvas"] [data-segmented-track] {
     --seg-track-bg: var(--color-surface);
-    --seg-thumb-bg: light-dark(white, var(--color-surface-hover));
   }
 
   fieldset[data-segmented] [data-segmented-track][data-wrap] {
@@ -111,9 +112,9 @@ const itemsHtml = (await Astro.slots.render("default")).replaceAll(
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 28px;
+    min-height: 26px;
     min-width: 24px;
-    padding: 6px 12px;
+    padding: 5px 12px;
     border-radius: 9999px;
     font-size: 0.75rem;
     line-height: 1rem;
@@ -161,6 +162,16 @@ const itemsHtml = (await Astro.slots.render("default")).replaceAll(
   fieldset[data-segmented] [data-segmented-label] {
     position: relative;
     pointer-events: none;
+    transform-origin: center;
+    scale: 1;
+    transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  fieldset[data-segmented]
+    [data-segmented-item]:has(> input:not(:disabled):not(:checked)):active
+    [data-segmented-label] {
+    transition-duration: 0ms;
+    scale: 0.96;
   }
 
   @supports (anchor-name: --a) and (anchor-scope: --a) {
@@ -193,8 +204,14 @@ const itemsHtml = (await Astro.slots.render("default")).replaceAll(
   }
 
   @media (prefers-reduced-motion: reduce) {
-    fieldset[data-segmented] [data-segmented-thumb] {
+    fieldset[data-segmented] [data-segmented-thumb],
+    fieldset[data-segmented] [data-segmented-label] {
       transition: none !important;
+    }
+    fieldset[data-segmented]
+      [data-segmented-item]:has(> input:not(:disabled):not(:checked)):active
+      [data-segmented-label] {
+      scale: none !important;
     }
   }
 

@@ -1,0 +1,224 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { ButtonSoundName } from "@/lib/button-sounds";
+import type { SwitchSurface } from "./index";
+
+type Props = Omit<HTMLAttributes<"input">, "type" | "role"> & {
+  /** Backdrop the control sits on; sets track and thumb contrast tokens. Default: `"surface"`. */
+  surface?: SwitchSurface;
+  /** Place the visible label before or after the switch track. Default: `"end"`. */
+  labelPosition?: "start" | "end";
+  /** Optional class applied to the outer `<label>` wrapper. */
+  wrapperClass?: string;
+  /** Mechanical click sound preset (`false` to silence). Default: `"kvm-switch"`. */
+  sound?: ButtonSoundName | false;
+};
+
+const {
+  surface = "surface",
+  labelPosition = "end",
+  wrapperClass,
+  sound = "kvm-switch",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<label
+  data-switch
+  data-surface={surface}
+  data-label-position={labelPosition}
+  data-button-sound={sound || undefined}
+  class={wrapperClass}
+>
+  <input
+    type="checkbox"
+    role="switch"
+    data-switch-input
+    class={className}
+    {...rest}
+  />
+  <span data-switch-label><slot /></span>
+</label>
+
+<style is:global>
+  label[data-switch] {
+    --sw-track-bg: var(--color-canvas);
+    --sw-track-border: light-dark(var(--color-stone-400), var(--color-stone-600));
+    --sw-track-checked-bg: var(--color-primary-line);
+    --sw-thumb-bg: light-dark(var(--color-stone-600), var(--color-stone-400));
+    --sw-thumb-checked-bg: light-dark(white, var(--color-primary-line-inverse));
+    --sw-ease: linear(
+      0,
+      0.13 3.3%,
+      0.46 10.4%,
+      0.6 17.5%,
+      0.72 24.2%,
+      0.79 31.3%,
+      0.85 38.3%,
+      0.9 45%,
+      0.92 52%,
+      0.97 66%,
+      1
+    );
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    padding: 0 2px;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--color-meta);
+    cursor: pointer;
+    user-select: none;
+    text-box-trim: none;
+    transition: color 150ms ease;
+  }
+
+  label[data-switch][data-label-position="start"] {
+    flex-direction: row-reverse;
+  }
+
+  label[data-switch][data-surface="canvas"] {
+    --sw-track-bg: var(--color-surface);
+  }
+
+  label[data-switch]:has(> input:not(:disabled)):hover,
+  label[data-switch]:has(> input:checked:not(:disabled)) {
+    color: var(--color-heading);
+  }
+
+  label[data-switch]:has(> input:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  label[data-switch] > input[type="checkbox"][role="switch"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    border: 1px solid var(--sw-track-border);
+    border-radius: 9999px;
+    background: var(--sw-track-bg);
+    box-shadow: inset 0 1px 2px var(--color-shade);
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Expanded interactive hit target (>=24x24px per WCAG 2.5.8) */
+  label[data-switch] > input[type="checkbox"][role="switch"]::after {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
+  }
+
+  /* Sliding thumb */
+  label[data-switch] > input[type="checkbox"][role="switch"]::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--sw-thumb-bg);
+    transform: translateX(0);
+    scale: 1;
+    transition:
+      transform 240ms var(--sw-ease),
+      width 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  label[data-switch] > input[type="checkbox"][role="switch"]:checked {
+    background: var(--sw-track-checked-bg);
+    border-color: var(--sw-track-checked-bg);
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.12);
+  }
+
+  label[data-switch] > input[type="checkbox"][role="switch"]:checked::before {
+    background: var(--sw-thumb-checked-bg);
+    transform: translateX(14px);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.18);
+  }
+
+  /* Anticipation + volume-preserving squash & stretch on press */
+  label[data-switch] > input[type="checkbox"][role="switch"]:active:not(:disabled)::before {
+    width: 17px;
+    scale: 1 0.93;
+  }
+
+  label[data-switch] > input[type="checkbox"][role="switch"]:checked:active:not(:disabled)::before {
+    width: 17px;
+    transform: translateX(11px);
+    scale: 1 0.93;
+  }
+
+  label[data-switch] > input[type="checkbox"][role="switch"]:disabled {
+    cursor: not-allowed;
+  }
+
+  label[data-switch] > [data-switch-label] {
+    text-box-trim: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    label[data-switch],
+    label[data-switch] > input[type="checkbox"][role="switch"],
+    label[data-switch] > input[type="checkbox"][role="switch"]::before {
+      transition: none !important;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:active:not(:disabled)::before {
+      width: 14px;
+      scale: none;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:checked:active:not(:disabled)::before {
+      width: 14px;
+      transform: translateX(14px);
+      scale: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    label[data-switch] > input[type="checkbox"][role="switch"] {
+      border: 1.5px solid ButtonText;
+      background: Canvas;
+      box-shadow: none;
+      forced-color-adjust: none;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]::before {
+      top: 1.5px;
+      left: 1.5px;
+      width: 14px;
+      height: 14px;
+      background: ButtonText;
+      box-shadow: none;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:checked {
+      background: Highlight;
+      border-color: Highlight;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:checked::before {
+      background: HighlightText;
+      transform: translateX(14px);
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:disabled {
+      border-color: GrayText;
+    }
+    label[data-switch] > input[type="checkbox"][role="switch"]:disabled::before {
+      background: GrayText;
+    }
+  }
+</style>

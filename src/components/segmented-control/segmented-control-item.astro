@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import type { ButtonSoundName } from "@/lib/button-sounds";
 
 type Props = Omit<HTMLAttributes<"label">, "for"> & {
   /** Value exposed via `change` events and `element.value` when selected. */
@@ -8,12 +9,26 @@ type Props = Omit<HTMLAttributes<"label">, "for"> & {
   checked?: boolean;
   /** Disables this individual option. */
   disabled?: boolean;
+  /** Mechanical click sound preset (`false` to silence). Default: `"popper-segment"`. */
+  sound?: ButtonSoundName | false;
 };
 
-const { value, checked = false, disabled = false, class: className, ...rest } = Astro.props;
+const {
+  value,
+  checked = false,
+  disabled = false,
+  sound = "popper-segment",
+  class: className,
+  ...rest
+} = Astro.props;
 ---
 
-<label data-segmented-item class={className} {...rest}>
+<label
+  data-segmented-item
+  data-button-sound={sound || undefined}
+  class={className}
+  {...rest}
+>
   <input
     type="radio"
     name="__ab_seg__"

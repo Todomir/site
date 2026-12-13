@@ -28,7 +28,7 @@ const active =
   class:list={[
     /* The bar is the page colour thinned down, so the blur behind it reads as
        tinted glass rather than as a pane with an edge of its own. */
-    "flex w-fit items-center gap-1.5 rounded-full bg-canvas/20 p-1.5 backdrop-blur-lg ring ring-canvas/10",
+    "pointer-events-auto flex w-fit select-none items-center gap-1.5 rounded-full bg-canvas/20 p-1.5 backdrop-blur-lg ring ring-canvas/10",
     /* Where the bar sits beside the content column, pull it out by its own
        padding -- 1.5 here, 1 on the row, 1.5 on the item -- so the first icon
        lands on the text edge rather than the pill's. Centred layouts get no

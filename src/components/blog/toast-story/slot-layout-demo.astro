@@ -1,5 +1,6 @@
 ---
 import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
+import { Switch } from "@/components/switch";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -19,7 +20,7 @@ const copy =
         oneLine: "1 linha (40px)",
         guides: "Guias + hitbox",
         titleText: "Falha ao sincronizar",
-        descText: "Não foi possível salvar o rascunho agora há pouco.",
+        descText: "Não foi possível salvar o rascunho — verifique sua conexão.",
         oneLineText: "Preferências atualizadas.",
         actionLabel: "Tentar de novo",
         closeLabel: "Fechar",
@@ -41,7 +42,7 @@ const copy =
         oneLine: "1 line (40px)",
         guides: "Guides + hitbox",
         titleText: "Sync failed",
-        descText: "We could not save your draft a moment ago.",
+        descText: "We couldn’t save your draft — check your connection.",
         oneLineText: "Preferences updated.",
         actionLabel: "Try again",
         closeLabel: "Close",
@@ -59,7 +60,7 @@ const copy =
 ---
 
 <figure
-  class="not-prose my-8 sm:-mx-6"
+  class="not-prose my-7 sm:-mx-6"
   data-slot-demo
   data-caption-flex={copy.captionFlex}
   data-caption-grid={copy.captionGrid}
@@ -68,27 +69,23 @@ const copy =
   data-close-label={copy.closeLabel}
   data-hit-ping={copy.hitPing}
 >
-  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
-    <!-- Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-3">
-      <SegmentedControl label={copy.groupLabel} surface="surface" data-sl-segmented>
-        <SegmentedControlItem value="flex">{copy.flex}</SegmentedControlItem>
-        <SegmentedControlItem value="grid" checked>{copy.grid}</SegmentedControlItem>
-        <SegmentedControlItem value="one">{copy.oneLine}</SegmentedControlItem>
-      </SegmentedControl>
+  <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-6 sm:px-8">
+      <!-- Floating controls -->
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+        <SegmentedControl label={copy.groupLabel} surface="canvas" data-sl-segmented>
+          <SegmentedControlItem value="flex">{copy.flex}</SegmentedControlItem>
+          <SegmentedControlItem value="grid" checked>{copy.grid}</SegmentedControlItem>
+          <SegmentedControlItem value="one">{copy.oneLine}</SegmentedControlItem>
+        </SegmentedControl>
 
-      <button
-        type="button"
-        aria-pressed="true"
-        data-toggle-guides
-        class="sl-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
-      >
-        {copy.guides}
-      </button>
-    </div>
+        <Switch surface="canvas" checked data-toggle-guides>
+          {copy.guides}
+        </Switch>
+      </div>
 
-    <!-- Stage -->
-    <div class="relative flex min-h-[184px] flex-col items-center justify-center gap-3 bg-canvas px-4 py-10 sm:px-8">
+      <!-- Stage -->
+      <div class="relative flex min-h-[124px] w-full flex-col items-center justify-center gap-3">
       <div
         data-panel
         data-mode="grid"
@@ -113,6 +110,7 @@ const copy =
           <button
             type="button"
             data-demo-btn
+            data-button-sound="uhk-soft"
             class="sl-btn relative inline-flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-surface-hover px-2.5 text-xs font-medium text-heading transition-colors hover:bg-shade/60"
           >
             <span class="sl-hitbox-halo pointer-events-none" aria-hidden="true"></span>
@@ -147,6 +145,7 @@ const copy =
       >
         {copy.hitPing}
       </span>
+      </div>
     </div>
   </div>
 
@@ -162,16 +161,6 @@ const copy =
   .sl-panel,
   .sl-panel * {
     text-box-trim: none;
-  }
-
-  .sl-toggle {
-    cursor: pointer;
-    text-box-trim: none;
-  }
-  .sl-toggle[aria-pressed="true"] {
-    background: var(--color-primary);
-    color: var(--color-primary-label);
-    --tw-ring-color: var(--color-edge);
   }
 
   /* Two-line CSS Grid (new primitive) */
@@ -252,11 +241,12 @@ const copy =
     background: color-mix(in oklch, var(--color-warn) 70%, transparent);
     overflow: hidden;
     opacity: 0;
-    transform: scale(0.94);
+    transform: scale(0.92);
+    transform-origin: top center;
     pointer-events: none;
     transition:
-      opacity 200ms ease-out,
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 150ms ease-out 0ms,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
   }
   .sl-panel[data-mode="flex"] .sl-dead-cell span {
     position: absolute;
@@ -271,6 +261,9 @@ const copy =
   .sl-panel[data-mode="flex"][data-guides="true"] .sl-dead-cell {
     opacity: 1;
     transform: scale(1);
+    transition:
+      opacity 180ms ease-out 155ms,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 155ms;
   }
 
   /* Single-line Snug bar (40px) */
@@ -345,25 +338,33 @@ const copy =
     border: 1.5px dashed var(--color-note-accent);
     background: color-mix(in oklch, var(--color-note-accent) 12%, transparent);
     opacity: 0;
-    transform: scale(0.84);
+    transform: scale(0.84, 0.74);
+    scale: 1;
     transition:
-      opacity 180ms ease-out,
-      transform 280ms cubic-bezier(0.22, 1.24, 0.36, 1),
-      background-color 150ms ease;
+      opacity 160ms ease-out 0ms,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+      scale 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+      background-color 150ms ease 0ms;
   }
   .sl-panel[data-mode="one"] .sl-hitbox-halo {
     inset: -9px;
+    transform: scale(0.54);
   }
   .sl-panel[data-guides="true"] .sl-hitbox-halo {
     opacity: 1;
     transform: scale(1);
+    transition:
+      opacity 200ms ease-out 115ms,
+      transform 320ms cubic-bezier(0.22, 1.06, 0.36, 1) 115ms,
+      scale 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+      background-color 150ms ease 0ms;
   }
   .sl-panel[data-guides="true"] .sl-btn:hover .sl-hitbox-halo {
     background: color-mix(in oklch, var(--color-note-accent) 22%, transparent);
   }
   .sl-panel[data-guides="true"] .sl-btn[data-ping="true"] .sl-hitbox-halo {
     background: color-mix(in oklch, var(--color-note-accent) 34%, transparent);
-    transform: scale(1.06);
+    scale: 1.06;
   }
 
   /* 1lh guide band */
@@ -374,14 +375,29 @@ const copy =
     right: -10px;
     top: 10px;
     height: 20px;
+  }
+  .sl-guide-1lh::before,
+  .sl-guide-1lh::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
     border-top: 1px dashed var(--color-warn-accent);
-    border-bottom: 1px dashed var(--color-warn-accent);
     opacity: 0;
-    transform: scaleX(0.92);
-    transform-origin: center;
+    clip-path: inset(0 100% 0 0);
+  }
+  .sl-guide-1lh::before {
+    top: 0;
     transition:
-      opacity 200ms ease-out,
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 45ms,
+      opacity 150ms ease-out 75ms;
+  }
+  .sl-guide-1lh::after {
+    bottom: 0;
+    transition:
+      clip-path 200ms cubic-bezier(0.22, 1, 0.36, 1) 20ms,
+      opacity 150ms ease-out 50ms;
   }
   .sl-guide-1lh span {
     position: absolute;
@@ -390,15 +406,39 @@ const copy =
     font-family: var(--font-mono);
     font-size: 10px;
     color: var(--color-warn-accent);
+    opacity: 0;
+    transform: translateY(3px);
+    transition:
+      opacity 150ms ease-out 25ms,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1) 25ms;
   }
-  .sl-panel[data-guides="true"] .sl-guide-1lh {
+  .sl-panel[data-guides="true"] .sl-guide-1lh::before {
     opacity: 0.75;
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+      opacity 180ms ease-out 0ms;
+  }
+  .sl-panel[data-guides="true"] .sl-guide-1lh::after {
+    opacity: 0.75;
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1) 55ms,
+      opacity 180ms ease-out 55ms;
+  }
+  .sl-panel[data-guides="true"] .sl-guide-1lh span {
+    opacity: 0.75;
+    transform: translateY(0);
+    transition:
+      opacity 200ms ease-out 40ms,
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .sl-hitbox-halo,
-    .sl-guide-1lh,
+    .sl-guide-1lh::before,
+    .sl-guide-1lh::after,
+    .sl-guide-1lh span,
     .sl-dead-cell,
     .sl-btn,
     [data-hit-status] {
@@ -419,7 +459,7 @@ const copy =
       const panel = root.querySelector<HTMLElement>("[data-panel]")!;
       const caption = root.querySelector<HTMLElement>("[data-slot-caption]")!;
       const segmented = root.querySelector<HTMLFieldSetElement>("[data-sl-segmented]")!;
-      const guidesBtn = root.querySelector<HTMLButtonElement>("[data-toggle-guides]")!;
+      const guidesInput = root.querySelector<HTMLInputElement>("[data-toggle-guides]")!;
       const demoBtn = root.querySelector<HTMLButtonElement>("[data-demo-btn]")!;
       const hitStatus = root.querySelector<HTMLElement>("[data-hit-status]")!;
 
@@ -434,7 +474,7 @@ const copy =
           | "grid"
           | "one") || "grid";
       let mode: "flex" | "grid" | "one" = currentMode();
-      let guides = true;
+      let guides = guidesInput.checked;
       let pingTimer = 0;
 
       function sync() {
@@ -453,7 +493,7 @@ const copy =
           demoBtn.removeAttribute("aria-label");
         }
 
-        guidesBtn.setAttribute("aria-pressed", String(guides));
+        guidesInput.checked = guides;
 
         if (isOne) {
           caption.textContent = root.dataset.captionOne || "";
@@ -471,8 +511,8 @@ const copy =
         sync();
       });
 
-      guidesBtn.addEventListener("click", () => {
-        guides = !guides;
+      guidesInput.addEventListener("change", () => {
+        guides = guidesInput.checked;
         sync();
       });
 

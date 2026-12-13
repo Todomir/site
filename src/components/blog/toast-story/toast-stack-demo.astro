@@ -1,4 +1,5 @@
 ---
+import { Switch } from "@/components/switch";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -91,38 +92,30 @@ const copy =
 >
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-2.5">
+      <div class="flex flex-wrap items-center gap-3.5">
         <button
           type="button"
           aria-expanded="false"
           data-btn-expand
-          class="ts-btn rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-heading ring-1 ring-edge transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-45"
+          data-button-sound="uhk-soft"
+          class="ts-btn inline-flex h-8 items-center justify-center rounded-full bg-canvas px-3.5 text-xs font-medium text-heading hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-45"
         >
           {copy.expand}
         </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-btn-timer-action
-          class="ts-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading disabled:cursor-not-allowed disabled:opacity-45"
-        >
+        <Switch surface="surface" data-btn-timer-action>
           {copy.timerOnAction}
-        </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-btn-bug
-          class="ts-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading disabled:cursor-not-allowed disabled:opacity-45"
-        >
+        </Switch>
+        <Switch surface="surface" data-btn-bug>
           {copy.bugLabel}
-        </button>
+        </Switch>
       </div>
 
       <button
         type="button"
         data-btn-reset
-        class="ts-btn rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
+        data-button-sound="uhk-soft"
+        class="ts-btn inline-flex h-8 items-center justify-center rounded-full bg-canvas px-3.5 text-xs font-medium text-heading hover:bg-surface-hover"
       >
         {copy.reset}
       </button>
@@ -140,6 +133,7 @@ const copy =
           <button
             type="button"
             data-btn-clear-all
+            data-button-sound="uhk-soft"
             class="ts-clear-btn inline-flex cursor-pointer items-center gap-1.5 rounded-[16px] py-1 ps-3 pe-[6px] text-xs font-medium text-heading ring-1 ring-edge shadow-sm shadow-black/5 transition-colors hover:bg-surface-hover dark:shadow-black/20"
           >
             <span>{copy.clearAll}</span>
@@ -198,7 +192,8 @@ const copy =
                     <button
                       type="button"
                       data-dismiss={toast.id}
-                      class="relative inline-flex h-6 cursor-pointer items-center justify-center rounded-[6px] bg-surface-hover px-2.5 text-xs font-medium text-heading ring-1 ring-edge transition-colors hover:bg-canvas"
+                      data-button-sound="uhk-soft"
+                      class="ts-action-btn relative inline-flex h-6 cursor-pointer items-center justify-center rounded-[6px] bg-surface-hover px-2.5 text-xs font-medium text-heading ring-1 ring-edge transition-colors hover:bg-canvas"
                     >
                       <svg
                         data-action-ring
@@ -240,6 +235,7 @@ const copy =
                       type="button"
                       data-dismiss={toast.id}
                       data-close-btn
+                      data-button-sound="uhk-soft"
                       aria-label={copy.closeLabel}
                       class="ts-close-btn relative inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-heading hover:bg-surface-hover"
                     >
@@ -270,20 +266,58 @@ const copy =
 </figure>
 
 <style>
-  .ts-btn,
-  .ts-toggle {
+  .ts-btn {
+    --ts-btn-border: light-dark(oklch(0 0 0 / 0.16), oklch(1 0 0 / 0.16));
     cursor: pointer;
+    border: 1px solid var(--ts-btn-border);
+    box-shadow: 0 1px 2px var(--color-shade);
     text-box-trim: none;
+    transform-origin: center;
+    scale: 1;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .ts-toggle[aria-pressed="true"] {
-    background: var(--color-primary);
-    color: var(--color-primary-label);
-    --tw-ring-color: var(--color-edge);
+  .ts-btn:active:not(:disabled) {
+    transition-duration: 0ms;
+    scale: 0.97;
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.14);
   }
 
   .ts-clear-btn {
     background: light-dark(white, var(--color-surface));
     text-box-trim: none;
+    transform-origin: center;
+    scale: 1;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ts-clear-btn:active {
+    transition-duration: 0ms;
+    scale: 0.97;
+    box-shadow:
+      inset 0 1px 2px oklch(0 0 0 / 0.14),
+      0 0 0 1px var(--color-edge);
+  }
+
+  .ts-action-btn {
+    transform-origin: bottom;
+    scale: 1;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .ts-action-btn:active {
+    transition-duration: 0ms;
+    scale: 0.98 0.95;
+    box-shadow:
+      inset 0 1px 2px oklch(0 0 0 / 0.14),
+      0 0 0 1px var(--color-edge);
   }
 
   .ts-clear-wrap {
@@ -349,10 +383,18 @@ const copy =
   }
 
   .ts-close-btn {
+    transform-origin: center;
+    scale: 1;
     transition:
       opacity 180ms ease-out,
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1),
       background-color 150ms ease;
+  }
+  .ts-close-btn:active {
+    transition-duration: 0ms;
+    background-color: var(--color-line);
+    scale: 0.9;
   }
 
   .ts-close-ring {
@@ -400,6 +442,9 @@ const copy =
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .ts-btn,
+    .ts-clear-btn,
+    .ts-action-btn,
     .ts-card,
     .ts-card-inner,
     .ts-stack-list,
@@ -408,6 +453,12 @@ const copy =
     .ts-close-btn,
     .ts-close-ring {
       transition: none !important;
+    }
+    .ts-btn:active,
+    .ts-clear-btn:active,
+    .ts-action-btn:active,
+    .ts-close-btn:active {
+      scale: none !important;
     }
     .ts-card[data-entering="true"] .ts-icon,
     .ts-ring-arc {
@@ -427,8 +478,8 @@ const copy =
       const emptyMsg = root.querySelector<HTMLElement>("[data-empty-msg]")!;
 
       const btnExpand = root.querySelector<HTMLButtonElement>("[data-btn-expand]")!;
-      const btnBug = root.querySelector<HTMLButtonElement>("[data-btn-bug]")!;
-      const btnTimerAction = root.querySelector<HTMLButtonElement>("[data-btn-timer-action]")!;
+      const btnBug = root.querySelector<HTMLInputElement>("[data-btn-bug]")!;
+      const btnTimerAction = root.querySelector<HTMLInputElement>("[data-btn-timer-action]")!;
       const btnReset = root.querySelector<HTMLButtonElement>("[data-btn-reset]")!;
       const btnClearAll = root.querySelector<HTMLButtonElement>("[data-btn-clear-all]")!;
 
@@ -459,11 +510,11 @@ const copy =
           : root.dataset.labelExpand || "";
 
         btnBug.disabled = !canExpand;
-        btnBug.setAttribute("aria-pressed", String(bugOn && canExpand));
+        btnBug.checked = bugOn && canExpand;
 
         const hasActionToast = activeIds.includes(1);
         btnTimerAction.disabled = !hasActionToast;
-        btnTimerAction.setAttribute("aria-pressed", String(timerOnAction && hasActionToast));
+        btnTimerAction.checked = timerOnAction && hasActionToast;
 
         const showClear = expanded && count > 1;
         clearWrap.dataset.visible = String(showClear);
@@ -580,14 +631,14 @@ const copy =
         sync(false);
       });
 
-      btnBug.addEventListener("click", () => {
-        bugOn = !bugOn;
+      btnBug.addEventListener("change", () => {
+        bugOn = btnBug.checked;
         if (bugOn && activeIds.length > 1) expanded = true;
         sync(false);
       });
 
-      btnTimerAction.addEventListener("click", () => {
-        timerOnAction = !timerOnAction;
+      btnTimerAction.addEventListener("change", () => {
+        timerOnAction = btnTimerAction.checked;
         sync(false);
       });
 

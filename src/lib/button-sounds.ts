@@ -23,6 +23,12 @@ const SOUNDS = {
     volume: 0.18,
     rate: 1.25,
   },
+  "popper-segment": {
+    src: "/sounds/popper-empty.mp3",
+    samples: 5,
+    volume: 0.16,
+    rate: 1.38,
+  },
 } as const satisfies Record<string, SoundConfig>;
 
 export type ButtonSoundName = keyof typeof SOUNDS;
@@ -36,8 +42,8 @@ const RELEASE_DURATION_S = 0.79;
 const SOUND_ATTR = "data-button-sound";
 
 let audioContext: AudioContext | null = null;
-const rawBytesCache = new Map<ButtonSoundName, Promise<ArrayBuffer | null>>();
-const bufferCache = new Map<ButtonSoundName, Promise<AudioBuffer | null>>();
+const rawBytesCache = new Map<string, Promise<ArrayBuffer | null>>();
+const bufferCache = new Map<string, Promise<AudioBuffer | null>>();
 const lastSampleIndex = new Map<string, number>();
 let bound = false;
 
@@ -61,16 +67,17 @@ function getAudioContext(): AudioContext | null {
 /* Fetch raw bytes ahead of time without creating an AudioContext, so preloading
    on page load never trips browser autoplay warnings. */
 function fetchBytes(name: ButtonSoundName): Promise<ArrayBuffer | null> {
-  let pending = rawBytesCache.get(name);
+  const { src } = SOUNDS[name];
+  let pending = rawBytesCache.get(src);
   if (!pending) {
-    pending = fetch(SOUNDS[name].src)
+    pending = fetch(src)
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .catch(() => null)
       .then((bytes) => {
-        if (!bytes) rawBytesCache.delete(name);
+        if (!bytes) rawBytesCache.delete(src);
         return bytes;
       });
-    rawBytesCache.set(name, pending);
+    rawBytesCache.set(src, pending);
   }
   return pending;
 }
@@ -79,16 +86,17 @@ function decodeSound(
   name: ButtonSoundName,
   ctx: AudioContext,
 ): Promise<AudioBuffer | null> {
-  let pending = bufferCache.get(name);
+  const { src } = SOUNDS[name];
+  let pending = bufferCache.get(src);
   if (!pending) {
     pending = fetchBytes(name)
       .then((bytes) => (bytes ? ctx.decodeAudioData(bytes.slice(0)) : null))
       .catch(() => null)
       .then((buffer) => {
-        if (!buffer) bufferCache.delete(name);
+        if (!buffer) bufferCache.delete(src);
         return buffer;
       });
-    bufferCache.set(name, pending);
+    bufferCache.set(src, pending);
   }
   return pending;
 }
@@ -168,22 +176,40 @@ function preloadPageSounds(): void {
   }
 }
 
+function isControlDisabled(element: HTMLElement): boolean {
+  if (element.matches(":disabled")) return true;
+  if (element instanceof HTMLLabelElement && element.control?.matches(":disabled")) {
+    return true;
+  }
+  return false;
+}
+
 function resolveSoundTarget(target: EventTarget | null): {
   element: HTMLElement;
   name: ButtonSoundName;
 } | null {
   if (!(target instanceof Element)) return null;
   const element = target.closest<HTMLElement>(`[${SOUND_ATTR}]`);
-  if (!element || element.matches(":disabled")) return null;
+  if (!element || isControlDisabled(element)) return null;
   const name = element.getAttribute(SOUND_ATTR);
   if (!isButtonSoundName(name)) return null;
   return { element, name };
 }
 
+function isCheckedRadio(element: HTMLElement): boolean {
+  const control =
+    element instanceof HTMLLabelElement ? element.control : element;
+  return (
+    control instanceof HTMLInputElement &&
+    control.type === "radio" &&
+    control.checked
+  );
+}
+
 function handlePointerDown(event: PointerEvent): void {
   if (event.pointerType === "mouse" && event.button !== 0) return;
   const match = resolveSoundTarget(event.target);
-  if (!match) return;
+  if (!match || isCheckedRadio(match.element)) return;
 
   const { name } = match;
   const { pointerId } = event;
@@ -215,10 +241,24 @@ function handleKeyDown(event: KeyboardEvent): void {
   if (!match) return;
 
   const { element, name } = match;
+  const activeEl = event.target instanceof HTMLElement ? event.target : element;
   const isButton =
-    element.tagName === "BUTTON" || element.getAttribute("role") === "button";
+    activeEl.tagName === "BUTTON" || activeEl.getAttribute("role") === "button";
+  const isSwitchOrCheckbox =
+    activeEl.getAttribute("role") === "switch" ||
+    (activeEl instanceof HTMLInputElement && activeEl.type === "checkbox");
+  const isRadio =
+    activeEl instanceof HTMLInputElement && activeEl.type === "radio";
+  const isArrowKey =
+    event.key === "ArrowLeft" ||
+    event.key === "ArrowRight" ||
+    event.key === "ArrowUp" ||
+    event.key === "ArrowDown";
   const isTriggerKey =
-    event.key === "Enter" || (event.key === " " && isButton);
+    (event.key === "Enter" && !isSwitchOrCheckbox && !isRadio) ||
+    (event.key === " " &&
+      (isButton || isSwitchOrCheckbox || (isRadio && !activeEl.checked))) ||
+    (isRadio && isArrowKey);
   if (!isTriggerKey) return;
 
   const { key } = event;

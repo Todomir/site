@@ -1,4 +1,7 @@
 ---
+import PlayPauseIcon from "@/components/play-pause-icon.astro";
+import { Switch } from "@/components/switch";
+
 type Locale = "pt-BR" | "en";
 
 type Props = {
@@ -43,23 +46,20 @@ const copy =
     <!-- Toolbar -->
     <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-2.5">
       <span class="text-xs font-medium text-meta">{copy.toolbarLabel}</span>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-3.5">
         <button
           type="button"
-          aria-pressed="false"
           data-toggle-pause
-          class="cr-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
+          data-paused="false"
+          data-button-sound="uhk-soft"
+          class="cr-pause-btn inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-canvas px-3 text-xs font-medium text-heading hover:bg-surface-hover"
         >
-          {copy.pause}
+          <PlayPauseIcon />
+          <span data-pause-label>{copy.pause}</span>
         </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-toggle-circles
-          class="cr-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
-        >
+        <Switch surface="surface" data-toggle-circles>
           {copy.showCircles}
-        </button>
+        </Switch>
       </div>
     </div>
 
@@ -280,13 +280,23 @@ const copy =
     text-box-trim: none;
   }
 
-  .cr-toggle {
+  .cr-pause-btn {
+    --cr-btn-border: light-dark(oklch(0 0 0 / 0.16), oklch(1 0 0 / 0.16));
     cursor: pointer;
+    border: 1px solid var(--cr-btn-border);
+    box-shadow: 0 1px 2px var(--color-shade);
+    transform-origin: center;
+    scale: 1;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .cr-toggle[aria-pressed="true"] {
-    background: var(--color-primary);
-    color: var(--color-primary-label);
-    --tw-ring-color: var(--color-edge);
+  .cr-pause-btn:active {
+    transition-duration: 0ms;
+    scale: 0.97;
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.14);
   }
 
   .cr-circles {
@@ -320,12 +330,16 @@ const copy =
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cr-pause-btn,
     .cr-circles,
     .cr-c-outer,
     .cr-c-inner,
     .cr-c-dot {
       transition: none;
       transform: none;
+    }
+    .cr-pause-btn:active {
+      scale: none !important;
     }
   }
 </style>
@@ -452,11 +466,9 @@ const copy =
         const sparkC = root.querySelector<SVGPathElement>("[data-r-spark-conc]")!;
         const sparkDotC = root.querySelector<SVGCircleElement>("[data-r-spark-dot-conc]")!;
 
-        const circlesBtn = root.querySelector<HTMLButtonElement>("[data-toggle-circles]");
-        circlesBtn?.addEventListener("click", () => {
-          const next = root.dataset.circles !== "true";
-          root.dataset.circles = String(next);
-          circlesBtn.setAttribute("aria-pressed", String(next));
+        const circlesInput = root.querySelector<HTMLInputElement>("[data-toggle-circles]");
+        circlesInput?.addEventListener("change", () => {
+          root.dataset.circles = String(circlesInput.checked);
         });
 
         // Precompute both sparkline paths
@@ -518,6 +530,7 @@ const copy =
         ).matches;
 
         const pauseBtn = root.querySelector<HTMLButtonElement>("[data-toggle-pause]");
+        const pauseLabel = root.querySelector<HTMLElement>("[data-pause-label]");
         let paused = prefersReduced;
         let elapsed = prefersReduced ? 3800 : 0;
         let lastNow = performance.now();
@@ -525,10 +538,11 @@ const copy =
 
         function syncPauseBtn() {
           if (!pauseBtn) return;
-          pauseBtn.setAttribute("aria-pressed", String(paused));
-          pauseBtn.textContent = paused
+          const label = paused
             ? root.dataset.labelPlay || "Play"
             : root.dataset.labelPause || "Pause";
+          pauseBtn.dataset.paused = String(paused);
+          if (pauseLabel) pauseLabel.textContent = label;
         }
 
         function tick(now: number) {

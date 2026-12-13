@@ -623,6 +623,15 @@ html {
   overscroll-behavior-inline: none;
 }
 
+button,
+summary,
+[role="button"],
+[role="switch"],
+[role="tab"],
+label:has(> input[type="checkbox"], > input[type="radio"]) {
+  user-select: none;
+}
+
 /* Freeze transitions while the colour scheme flips so registered colour
    properties (such as `--raised-color`) and `transition-colors` elements snap
    to the new palette on the first frame instead of fading from the old one. */
