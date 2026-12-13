@@ -27,6 +27,7 @@ const t = ui(locale).chrome;
           lang={targetLocale}
           title={t.localeName[targetLocale]}
           aria-current={isCurrentLocale ? "page" : undefined}
+          data-locale-switch-link
           data-button-sound={isCurrentLocale ? undefined : "kvm-switch"}
           class:list={[
             "relative flex h-7 min-w-7.5 items-center justify-center rounded-full px-2 transition-colors",
@@ -53,3 +54,23 @@ const t = ui(locale).chrome;
     })
   }
 </div>
+
+<script>
+  import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
+
+  let pendingScroll: { x: number; y: number } | null = null;
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    const { sourceElement } = event as TransitionBeforePreparationEvent;
+    pendingScroll = sourceElement?.closest("[data-locale-switch-link]")
+      ? { x: window.scrollX, y: window.scrollY }
+      : null;
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    if (!pendingScroll) return;
+    const { x, y } = pendingScroll;
+    pendingScroll = null;
+    window.scrollTo({ left: x, top: y, behavior: "instant" });
+  });
+</script>
