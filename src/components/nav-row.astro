@@ -32,6 +32,7 @@ const Item = ghost ? "span" : "a";
           href={ghost ? undefined : href}
           aria-label={ghost ? undefined : label}
           aria-current={!ghost && isActive ? "page" : undefined}
+          data-button-sound={!ghost && !isActive ? "popper-empty" : undefined}
           class:list={[
             "relative flex items-center rounded-full py-1.5 text-sm tracking-tight",
             isActive

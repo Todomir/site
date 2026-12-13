@@ -3,15 +3,31 @@
    sample pair `i` (1-indexed) on a 1-second grid: `press` at `i` s for 190 ms,
    `release` at `i + 0.2` s for 790 ms. */
 
+type SoundConfig = {
+  readonly src: string;
+  readonly samples: number;
+  readonly volume: number;
+  readonly rate?: number;
+};
+
+/* Volumes are loudness-matched from each sprite's measured peak/40ms-RMS levels
+   so all interactions stay subtle and balanced (`kvm-switch` is recorded ~11 dB
+   quieter than the others; `popper-empty` is both louder and pitched up). */
 const SOUNDS = {
-  "hi75-space": { src: "/sounds/hi75-space.mp3", samples: 6 },
-  "uhk-soft": { src: "/sounds/uhk-soft.mp3", samples: 6 },
-} as const;
+  "hi75-space": { src: "/sounds/hi75-space.mp3", samples: 6, volume: 0.3 },
+  "uhk-soft": { src: "/sounds/uhk-soft.mp3", samples: 6, volume: 0.22 },
+  "kvm-switch": { src: "/sounds/kvm-switch.mp3", samples: 5, volume: 0.55 },
+  "popper-empty": {
+    src: "/sounds/popper-empty.mp3",
+    samples: 5,
+    volume: 0.18,
+    rate: 1.25,
+  },
+} as const satisfies Record<string, SoundConfig>;
 
 export type ButtonSoundName = keyof typeof SOUNDS;
 export type ButtonSoundPhase = "press" | "release";
 
-const DEFAULT_VOLUME = 0.5;
 const PITCH_VARIATION = 0.1;
 const MAX_PLAYBACK_DELAY_MS = 150;
 const PRESS_DURATION_S = 0.19;
@@ -109,13 +125,15 @@ function playSlice(
   );
   if (duration <= 0) return;
 
+  const sound: SoundConfig = SOUNDS[name];
+  const baseRate = sound.rate ?? 1;
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.playbackRate.value =
-    1 - PITCH_VARIATION + Math.random() * PITCH_VARIATION * 2;
+    baseRate * (1 - PITCH_VARIATION + Math.random() * PITCH_VARIATION * 2);
 
   const gain = ctx.createGain();
-  gain.gain.value = DEFAULT_VOLUME;
+  gain.gain.value = sound.volume;
 
   source.connect(gain);
   gain.connect(ctx.destination);

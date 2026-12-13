@@ -27,6 +27,7 @@ const t = ui(locale).chrome;
           lang={targetLocale}
           title={t.localeName[targetLocale]}
           aria-current={isCurrentLocale ? "page" : undefined}
+          data-button-sound={isCurrentLocale ? undefined : "kvm-switch"}
           class:list={[
             "relative flex h-7 min-w-7.5 items-center justify-center rounded-full px-2 transition-colors",
             isCurrentLocale
