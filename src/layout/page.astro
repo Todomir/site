@@ -47,7 +47,10 @@ const localeHrefs =
       <Nav locale={locale} localeHrefs={localeHrefs} />
     </div>
 
-    <div class="mx-auto flex w-full max-w-measure flex-col items-center">
+    <div
+      class="mx-auto flex w-full max-w-measure flex-col items-center"
+      style="view-transition-name: page-content"
+    >
       <slot />
     </div>
   </main>

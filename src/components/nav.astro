@@ -100,6 +100,69 @@ const active =
     animation-timing-function: ease;
   }
 
+  /* Directional page transition matching navbar section order:
+     - Outgoing: glides gently in the travel direction as it fades out.
+     - Incoming: enters from the opposite side after exit clears (no text overlap)
+       on a critically-damped spring curve. */
+  :root[data-nav-dir="forward"] {
+    --vt-dir: 1;
+  }
+  :root[data-nav-dir="backward"] {
+    --vt-dir: -1;
+  }
+
+  @keyframes vt-page-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(calc(var(--vt-dir, 1) * -10px), 0, 0);
+    }
+  }
+
+  @keyframes vt-page-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(calc(var(--vt-dir, 1) * 10px), 0, 0);
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  ::view-transition-group(page-content) {
+    z-index: 0;
+    animation-duration: 0ms;
+  }
+
+  :root[data-nav-dir]::view-transition-old(page-content) {
+    animation: vt-page-out 80ms cubic-bezier(0.4, 0, 0.7, 0.2) both;
+  }
+
+  :root[data-nav-dir]::view-transition-new(page-content) {
+    animation: vt-page-in 150ms
+      linear(
+        0,
+        0.014 1.5%,
+        0.056 3.2%,
+        0.215 7.2%,
+        0.545 14.8%,
+        0.785 24.5%,
+        0.91 36.2%,
+        0.968 50.4%,
+        0.991 67.5%,
+        0.998 84%,
+        1
+      )
+      75ms both;
+  }
+
   /* Groups stack in the order the old page captured them, which leaves the pill
      above any icon that preceded it there. Ordering them by hand keeps the
      content over the indicator whichever direction you navigate.
