@@ -47,7 +47,12 @@ export type UiDictionary = {
     meAlt: string;
     originHeading: string;
     p1: string;
-    p2: string;
+    p2: {
+      beforeJsp: string;
+      jsp: string;
+      jspTooltip: string;
+      afterJsp: string;
+    };
     p3: string;
     earlyAlt: string;
     earlyCaption: string;
@@ -58,6 +63,7 @@ export type UiDictionary = {
     infoJrAlt2: string;
     p6: string;
     p7: string;
+    p8: string;
     topsortCaption: string;
     topsortAlt1: string;
     topsortAlt2: string;

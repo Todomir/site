@@ -2,6 +2,11 @@
 import { Image } from "astro:assets";
 import PageLayout from "@/layout/page.astro";
 import PhotoStack from "@/components/photo-stack.astro";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/tooltip";
 import { currentLocale, ui } from "@/i18n";
 import me from "@/assets/images/me.jpg";
 import meEarly from "@/assets/images/me-early.jpg";
@@ -61,7 +66,14 @@ const t = ui(locale).about;
     <div class="prose">
       <p set:html={t.p1} />
 
-      <p set:html={t.p2} />
+      <p>
+        {t.p2.beforeJsp}
+        <Tooltip>
+          <TooltipTrigger>{t.p2.jsp}</TooltipTrigger>
+          <TooltipContent>{t.p2.jspTooltip}</TooltipContent>
+        </Tooltip>
+        <Fragment set:html={t.p2.afterJsp} />
+      </p>
 
       <p set:html={t.p3} />
 
@@ -100,6 +112,8 @@ const t = ui(locale).about;
       <p set:html={t.p6} />
 
       <p set:html={t.p7} />
+
+      <p set:html={t.p8} />
 
       <PhotoStack
         caption={t.topsortCaption}

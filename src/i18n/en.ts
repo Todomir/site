@@ -1,4 +1,8 @@
 import type { UiDictionary } from "./dictionary";
+import { formatYears } from "./experience";
+
+const rawYears = formatYears("en");
+const years = rawYears.charAt(0).toUpperCase() + rawYears.slice(1);
 
 export const en = {
   chrome: {
@@ -37,7 +41,7 @@ export const en = {
     metaDescription:
       "Front-end engineer building fast, tactile interfaces for ad platforms, storefronts and small studios.",
     heading: "I build interfaces people actually feel.",
-    beforeDecorated: "Over five years turning design files into",
+    beforeDecorated: `${years} years turning design files into`,
     fast: "fast,",
     tactile: "tactile",
     afterDecorated:
@@ -53,7 +57,15 @@ export const en = {
     meAlt: "Abner Rodrigues",
     originHeading: "How I got here",
     p1: `At 13 I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
-    p2: "By 2018 I had one project left to graduate: a web app for students to teach each other. If you understood trigonometry, I could book an hour with you, go through it together, and leave a review afterwards. I loved the idea and hated building it. I wrote it in Java, spent over a year on it, and Java for the web nearly made me quit programming altogether.",
+    p2: {
+      beforeJsp:
+        "By 2018 I had one project left to graduate: a web app for students to teach each other. If you understood trigonometry, I could book an hour with you, go through it together, and leave a review afterwards. I loved the idea and hated building it. I wrote it in Java with",
+      jsp: "JSP",
+      jspTooltip:
+        "JavaServer Pages. HTML templates with Java code mixed right in.",
+      afterJsp:
+        "and spent over a year on it. I can't overstate how much I <em>hate</em> JSP. Fighting it nearly made me quit programming altogether.",
+    },
     p3: "Then I started over. Same app, this time in React and Node.js, and four months later it was done. For the first time in a long while, I liked what I had made. Somewhere in those four months, websites stopped being homework.",
     earlyAlt:
       "Abner Rodrigues, years earlier, sitting on a cliff edge above a valley",
@@ -65,8 +77,9 @@ export const en = {
       "Abner Rodrigues with the InfoJr UFBA team on a lawn, in matching shirts around a cake",
     infoJrAlt2:
       "Abner Rodrigues with three InfoJr teammates on a lawn, arms around each other",
-    p6: "I left UFBA once I was working. I was in computer science, and the curriculum kept drifting further from what I was already shipping every week. For a while I held two jobs at once, because I wanted to get good faster than one job would let me (and because I needed the cash).",
-    p7: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a>, on the auction manager that retailers and marketplaces use to run ads on their own sites. It's still the same job: someone opens a page, and it either feels good or it doesn't.`,
+    p6: `InfoJr was volunteer work and mostly marketing pages, where I was already the one teaching. My career really took shape at <a href="https://www.kmee.com.br" target="_blank" rel="noopener noreferrer">KMEE<span class="sr-only"> (opens in a new tab)</span></a>, working on paid enterprise projects. Most of the team built UIs with Odoo templates and I was the only front-end developer with a design background, so I owned the interface end to end: designing from scratch and turning ERP screens into web apps. That forced me to grow fast. On a real-time kitchen display for TGI Fridays, I had to ship zero freezes and zero inconsistencies with React mandated, even when better tools existed. I spent much of that project pushing work straight to the DOM until React was almost just a way to use JSX as a template language. Between that work and Astromart, I learned how to scale web apps, sharpened my instinct for performance, and started feeling genuinely proud of how I solved hard problems.`,
+    p7: `Around then I left UFBA. I was in computer science, and the curriculum no longer matched what I wanted or what I was already shipping every week. By then I was only part-time at KMEE, so I took on a second job in parallel at <a href="https://cleveradvertising.com" target="_blank" rel="noopener noreferrer">Clever Advertising<span class="sr-only"> (opens in a new tab)</span></a>. Both were remote during the pandemic, and I wanted to get good faster than one job would let me (and I needed the cash). That's where I started building design systems. They had a working PHP and Phalcon front-end they wanted to migrate to React while modernizing the UI. There I had to grow past designing individual screens and start thinking in systems. Keeping everything consistent and making the new components easy to use became my main priority.`,
+    p8: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a>, on the auction manager that retailers and marketplaces use to run ads on their own sites. It's still the same job: someone opens a page, and it either feels good or it doesn't.`,
     topsortCaption: "Me and my colleagues at Topsort.",
     topsortAlt1:
       "The Topsort team grouped in front of a Developer Day 2026 backdrop",
@@ -76,7 +89,7 @@ export const en = {
       "Abner Rodrigues with two colleagues at Topsort Developer Day, wearing speaker and staff badges",
     topsortAlt4:
       "Abner Rodrigues posing with a thumbs up with a colleague at Topsort Developer Day 2025",
-    closeLead: "Over five years in,",
+    closeLead: `${years} years in,`,
     closeEm: "I'm still building on the web.",
     closeBody: "Working on a site or web app? I'd like to hear about it.",
     cta: "Send me a message",

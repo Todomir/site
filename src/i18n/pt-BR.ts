@@ -1,4 +1,7 @@
 import type { UiDictionary } from "./dictionary";
+import { formatYears } from "./experience";
+
+const years = formatYears("pt-BR");
 
 export const ptBR = {
   chrome: {
@@ -37,7 +40,7 @@ export const ptBR = {
     metaDescription:
       "Engenheiro de front-end construindo interfaces rápidas e táteis para plataformas de anúncios, vitrines e estúdios pequenos.",
     heading: "Eu construo interfaces que as pessoas realmente sentem.",
-    beforeDecorated: "Há mais de cinco anos transformando arquivos de design em",
+    beforeDecorated: `Há ${years} anos transformando arquivos de design em`,
     fast: "rápidas,",
     tactile: "táteis",
     afterDecorated:
@@ -53,7 +56,15 @@ export const ptBR = {
     meAlt: "Abner Rodrigues",
     originHeading: "Como cheguei aqui",
     p1: `Aos 13 anos entrei no curso técnico do Instituto Federal da Bahia (<abbr title="Instituto Federal da Bahia">IFBA</abbr>), então já escrevia código anos antes de saber se gostava daquilo.`,
-    p2: "Em 2018 faltava um projeto para eu me formar: um app web para alunos ensinarem uns aos outros. Se você entendia de trigonometria, eu podia marcar uma hora com você, estudar junto e deixar uma avaliação depois. Gostava muito da ideia, mas odiei fazer. Fiz o app em Java, passei mais de um ano nele, e lidar com Java para a web quase me fez desistir de programar.",
+    p2: {
+      beforeJsp:
+        "Em 2018 faltava um projeto para eu me formar: um app web para alunos ensinarem uns aos outros. Se você entendia de trigonometria, eu podia marcar uma hora com você, estudar junto e deixar uma avaliação depois. Gostava muito da ideia, mas odiei fazer. Fiz o app em Java com",
+      jsp: "JSP",
+      jspTooltip:
+        "JavaServer Pages. Templates HTML com código Java misturado no meio.",
+      afterJsp:
+        "e passei mais de um ano nele. Até hoje eu <em>odeio</em> JSP com todas as minhas forças. Brigar com aquilo quase me fez desistir de programar.",
+    },
     p3: "Aí recomecei do zero. O mesmo app, dessa vez em React e Node.js, e quatro meses depois estava pronto. Pela primeira vez em muito tempo, gostei do que tinha feito. Em algum momento desses quatro meses, fazer sites deixou de ser dever de casa.",
     earlyAlt:
       "Abner Rodrigues, anos antes, sentado na beira de um penhasco sobre um vale",
@@ -65,8 +76,9 @@ export const ptBR = {
       "Abner Rodrigues com o time da InfoJr UFBA num gramado, de camisas iguais em volta de um bolo",
     infoJrAlt2:
       "Abner Rodrigues com três colegas da InfoJr num gramado, abraçados pelos ombros",
-    p6: "Saí da UFBA quando já estava trabalhando. Fazia ciência da computação, mas o currículo se afastava cada vez mais do que eu já entregava toda semana. Por um tempo segurei dois empregos em paralelo, porque queria evoluir mais rápido do que um só permitia (e porque precisava da grana).",
-    p7: `Hoje trabalho na <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (abre numa nova aba)</span></a>, no gerenciador de leilão que varejistas e marketplaces usam para rodar anúncios nos próprios sites. No fundo, continua sendo o mesmo trabalho: alguém abre uma página e ou dá gosto de usar, ou não dá.`,
+    p6: `A InfoJr era voluntária e, na maior parte, páginas de marketing, onde eu já era quem ensinava. Foi na <a href="https://www.kmee.com.br" target="_blank" rel="noopener noreferrer">KMEE<span class="sr-only"> (abre numa nova aba)</span></a> que minha carreira começou a tomar forma, em projetos pagos e enterprise. Como quase todo o time trabalhava com templates do Odoo e eu era o único front-end com base de design, assumi a interface de ponta a ponta: desenhava do zero e transformava telas de ERP em apps web. Isso me obrigou a crescer rápido. No painel de cozinha em tempo real do TGI Fridays, precisei entregar zero travamentos e zero inconsistências com React obrigatório, mesmo havendo ferramentas melhores. Passei boa parte do projeto jogando o trabalho direto para o DOM, até o React virar quase um jeito de usar JSX como linguagem de template. Entre esse desafio e o Astromart, aprendi a escalar aplicações web, afiei minha intuição de performance e passei a me orgulhar de verdade do jeito como eu resolvia problemas.`,
+    p7: `Nessa época saí da UFBA. Fazia ciência da computação, mas o currículo já não batia com o que eu queria nem com o que eu entregava toda semana. A essa altura eu já estava só meio período na KMEE, então peguei um segundo emprego em paralelo na <a href="https://cleveradvertising.com" target="_blank" rel="noopener noreferrer">Clever Advertising<span class="sr-only"> (abre numa nova aba)</span></a>. Os dois eram remotos durante a pandemia, e eu queria evoluir mais rápido do que um só permitia (e precisava da grana). Foi lá que comecei a construir design systems. Eles tinham um front-end funcional em PHP e Phalcon e queriam migrar para React enquanto modernizavam a UI. Ali precisei ir além de criar telas e começar a montar sistemas. Minha prioridade principal passou a ser manter a consistência e deixar os novos componentes fáceis de usar.`,
+    p8: `Hoje trabalho na <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (abre numa nova aba)</span></a>, no gerenciador de leilão que varejistas e marketplaces usam para rodar anúncios nos próprios sites. No fundo, continua sendo o mesmo trabalho: alguém abre uma página e ou dá gosto de usar, ou não dá.`,
     topsortCaption: "Eu e meus colegas na Topsort.",
     topsortAlt1:
       "O time da Topsort reunido na frente de um painel do Developer Day 2026",
@@ -76,7 +88,7 @@ export const ptBR = {
       "Abner Rodrigues com dois colegas no Developer Day da Topsort, com crachás de palestrante e staff",
     topsortAlt4:
       "Abner Rodrigues fazendo joinha com um colega no Developer Day da Topsort 2025",
-    closeLead: "Há mais de cinco anos nessa,",
+    closeLead: `Há ${years} anos nessa,`,
     closeEm: "sigo construindo na web.",
     closeBody: "Se você estiver fazendo um site ou app, me conta.",
     cta: "Me manda uma mensagem",
