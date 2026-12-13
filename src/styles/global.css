@@ -327,6 +327,21 @@
   border-bottom: 1px solid var(--groove-highlight);
 }
 
+/* Inner pills inside the floating nav dock: held off pure white in light mode
+   (and slightly lifted in dark) so a soft translucent outer shadow separates
+   each capsule from both glass and page while a crisp light inner hairline
+   catches the rim. */
+@utility dock-surface {
+  background-color: light-dark(
+    color-mix(in oklch, var(--color-surface), var(--color-surface-hover) 45%),
+    oklch(from var(--color-stone-950) calc(l + 0.04) c h)
+  );
+  box-shadow:
+    0 0 1.5px light-dark(oklch(0 0 0 / 0.2), oklch(0 0 0 / 0.55)),
+    0 1px 2.5px light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.35)),
+    inset 0 0 0 1px light-dark(oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.12));
+}
+
 /* raised-depth-<n> sets the ledge thickness in px, e.g. `raised-depth-6`. */
 @utility raised-depth-* {
   --raised-depth: --value([length]);

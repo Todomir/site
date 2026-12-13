@@ -20,7 +20,7 @@ const Item = ghost ? "span" : "a";
   aria-label={ghost ? undefined : ui(locale).chrome.nav.primary}
   aria-hidden={ghost ? "true" : undefined}
   class:list={[
-    "flex w-full items-center justify-between gap-1 rounded-full bg-surface p-1",
+    "flex w-full items-center justify-between gap-1 rounded-full dock-surface p-1",
     ghost && "pointer-events-none invisible",
   ]}
 >
@@ -36,7 +36,7 @@ const Item = ghost ? "span" : "a";
             "relative flex items-center rounded-full py-1.5 text-sm tracking-tight",
             isActive
               ? "pr-2 pl-1.5 font-medium text-on-inverse"
-              : "px-1.5 text-meta hover:text-heading",
+              : "px-1.5 text-copy hover:text-heading",
           ]}
         >
           {isActive && (

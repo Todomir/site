@@ -14,7 +14,7 @@ const t = ui(locale).chrome;
 <div
   role="group"
   aria-label={t.switchLocale}
-  class="grid h-9 shrink-0 grid-cols-2 items-center gap-0.5 rounded-full bg-surface p-1 text-xs font-medium tracking-tight"
+  class="grid h-9 shrink-0 grid-cols-2 items-center gap-0.5 rounded-full dock-surface p-1 text-xs font-medium tracking-tight"
 >
   {
     locales.map((targetLocale) => {
@@ -31,7 +31,7 @@ const t = ui(locale).chrome;
             "relative flex h-7 min-w-7.5 items-center justify-center rounded-full px-2 transition-colors",
             isCurrentLocale
               ? "text-on-inverse"
-              : "text-meta hover:text-heading",
+              : "text-copy hover:text-heading",
           ]}
         >
           {isCurrentLocale && (
