@@ -1,0 +1,25 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = Omit<HTMLAttributes<"label">, "for"> & {
+  /** Value exposed via `change` events and `element.value` when selected. */
+  value: string;
+  /** Marks this option as initially selected. Exactly one item per group should be checked. */
+  checked?: boolean;
+  /** Disables this individual option. */
+  disabled?: boolean;
+};
+
+const { value, checked = false, disabled = false, class: className, ...rest } = Astro.props;
+---
+
+<label data-segmented-item class={className} {...rest}>
+  <input
+    type="radio"
+    name="__ab_seg__"
+    value={value}
+    checked={checked}
+    disabled={disabled}
+  />
+  <span data-segmented-label><slot /></span>
+</label>

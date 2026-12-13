@@ -1,4 +1,5 @@
 ---
+import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -56,31 +57,10 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Centered floating pill above stage (Direction A) -->
     <div class="flex justify-center px-4 pt-4">
-      <div
-        data-segmented
-        data-surface-track
-        class="relative inline-flex items-center rounded-full bg-surface p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
-        role="group"
-        aria-label={copy.groupLabel}
-      >
-        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
-        <button
-          type="button"
-          aria-pressed="true"
-          data-nm-mode="bug"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.bugBtn}
-        </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-nm-mode="fixed"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.fixedBtn}
-        </button>
-      </div>
+      <SegmentedControl label={copy.groupLabel} surface="canvas" data-nm-segmented>
+        <SegmentedControlItem value="bug" checked>{copy.bugBtn}</SegmentedControlItem>
+        <SegmentedControlItem value="fixed">{copy.fixedBtn}</SegmentedControlItem>
+      </SegmentedControl>
     </div>
 
     <!-- Stage: zoomed cross-section on left, 1:1 single-line card on right -->
@@ -270,8 +250,6 @@ const copy =
 </style>
 
 <script>
-  import { bindSegmentedPills } from "@/lib/segmented-pill";
-
   function initNegMarginDemos() {
     document
       .querySelectorAll<HTMLElement>("[data-neg-margin-demo]")
@@ -279,7 +257,7 @@ const copy =
         if (root.dataset.ready === "true") return;
         root.dataset.ready = "true";
 
-        const btns = root.querySelectorAll<HTMLButtonElement>("[data-nm-mode]");
+        const segmented = root.querySelector<HTMLFieldSetElement>("[data-nm-segmented]")!;
         const caption = root.querySelector<HTMLElement>("[data-nm-caption]")!;
         const outerPath = root.querySelector<SVGPathElement>("[data-nm-outer]")!;
         const bandTop = root.querySelector<SVGLineElement>("[data-nm-band-top]")!;
@@ -373,9 +351,6 @@ const copy =
           const isBug = mode === "bug";
           const target = isBug ? BUG : FIXED;
 
-          btns.forEach((b) =>
-            b.setAttribute("aria-pressed", String(b.dataset.nmMode === mode)),
-          );
           caption.textContent = isBug
             ? root.dataset.captionBug || ""
             : root.dataset.captionFixed || "";
@@ -412,20 +387,16 @@ const copy =
           raf = window.requestAnimationFrame(tick);
         }
 
-        btns.forEach((b) => {
-          b.addEventListener("click", () => {
-            setMode((b.dataset.nmMode as "bug" | "fixed") || "bug", true);
-          });
-        });
+        const currentMode = () =>
+          (segmented.querySelector<HTMLInputElement>("input:checked")?.value as
+            | "bug"
+            | "fixed") || "bug";
 
-        setMode("bug", false);
+        segmented.addEventListener("change", () => setMode(currentMode(), true));
+        setMode(currentMode(), false);
       });
   }
 
   initNegMarginDemos();
-  bindSegmentedPills();
-  document.addEventListener("astro:page-load", () => {
-    initNegMarginDemos();
-    bindSegmentedPills();
-  });
+  document.addEventListener("astro:page-load", initNegMarginDemos);
 </script>

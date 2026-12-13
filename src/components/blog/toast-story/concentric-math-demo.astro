@@ -1,4 +1,5 @@
 ---
+import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -61,38 +62,11 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Minimal segmented bar -->
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
-      <div
-        data-segmented
-        class="relative inline-flex flex-wrap items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
-        role="group"
-        aria-label={copy.groupLabel}
-      >
-        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-mode="same"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.modeSame}
-        </button>
-        <button
-          type="button"
-          aria-pressed="true"
-          data-mode="concentric"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.modeConcentric}
-        </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-mode="optical"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.modeOptical}
-        </button>
-      </div>
+      <SegmentedControl label={copy.groupLabel} surface="surface" wrap data-cm-segmented>
+        <SegmentedControlItem value="same">{copy.modeSame}</SegmentedControlItem>
+        <SegmentedControlItem value="concentric" checked>{copy.modeConcentric}</SegmentedControlItem>
+        <SegmentedControlItem value="optical">{copy.modeOptical}</SegmentedControlItem>
+      </SegmentedControl>
     </div>
 
     <!-- Clean editorial stage: zoomed corner specimen + real 1:1 card -->
@@ -416,8 +390,6 @@ const copy =
 </style>
 
 <script>
-  import { bindSegmentedPills } from "@/lib/segmented-pill";
-
   type Mode = "same" | "concentric" | "optical";
 
   type GeomState = {
@@ -441,7 +413,7 @@ const copy =
         const valR = root.querySelector<HTMLElement>("[data-val-r]")!;
         const valP = root.querySelector<HTMLElement>("[data-val-p]")!;
         const caption = root.querySelector<HTMLElement>("[data-caption]")!;
-        const modeBtns = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+        const segmented = root.querySelector<HTMLFieldSetElement>("[data-cm-segmented]")!;
 
         const outerRect = root.querySelector<SVGPathElement>("[data-outer-rect]")!;
         const innerRect = root.querySelector<SVGRectElement>("[data-inner-rect]")!;
@@ -461,7 +433,10 @@ const copy =
           "(prefers-reduced-motion: reduce)",
         ).matches;
 
-        let mode: Mode = "concentric";
+        const currentMode = () =>
+          (segmented.querySelector<HTMLInputElement>("input:checked")?.value as Mode) ||
+          "concentric";
+        let mode: Mode = currentMode();
         let rafId = 0;
 
         function fmt(n: number) {
@@ -655,14 +630,9 @@ const copy =
           rafId = window.requestAnimationFrame(tick);
         }
 
-        modeBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            mode = (btn.dataset.mode as Mode) || "concentric";
-            modeBtns.forEach((b) =>
-              b.setAttribute("aria-pressed", String(b === btn)),
-            );
-            update(true);
-          });
+        segmented.addEventListener("change", () => {
+          mode = currentMode();
+          update(true);
         });
 
         sliderR.addEventListener("input", () => update(false));
@@ -672,9 +642,5 @@ const copy =
   }
 
   initConcentricDemos();
-  bindSegmentedPills();
-  document.addEventListener("astro:page-load", () => {
-    initConcentricDemos();
-    bindSegmentedPills();
-  });
+  document.addEventListener("astro:page-load", initConcentricDemos);
 </script>

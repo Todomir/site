@@ -1,4 +1,5 @@
 ---
+import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -51,31 +52,10 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Centered floating pill above stage (Direction A) -->
     <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-8 sm:px-8">
-      <div
-        data-segmented
-        data-surface-track
-        class="relative inline-flex items-center rounded-full bg-surface p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
-        role="group"
-        aria-label={copy.groupLabel}
-      >
-        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-mode="off"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.misaligned}
-        </button>
-        <button
-          type="button"
-          aria-pressed="true"
-          data-mode="on"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.aligned}
-        </button>
-      </div>
+      <SegmentedControl label={copy.groupLabel} surface="canvas" data-ca-segmented>
+        <SegmentedControlItem value="off">{copy.misaligned}</SegmentedControlItem>
+        <SegmentedControlItem value="on" checked>{copy.aligned}</SegmentedControlItem>
+      </SegmentedControl>
 
       <div class="ca-stack relative mx-auto flex w-full max-w-[340px] flex-col gap-2.5">
         <!-- Vertical guide line locked to the toasts' × center (20px from right edge) -->
@@ -215,27 +195,25 @@ const copy =
 </style>
 
 <script>
-  import { bindSegmentedPills } from "@/lib/segmented-pill";
-
   function initAlignDemos() {
-    bindSegmentedPills();
     document.querySelectorAll<HTMLElement>("[data-align-demo]").forEach((root) => {
       if (root.dataset.ready === "true") return;
       root.dataset.ready = "true";
 
-      const btns = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
-      const caption = root.querySelector<HTMLElement>("[data-ca-caption]")!;
+      const segmented = root.querySelector<HTMLFieldSetElement>("[data-ca-segmented]");
+      const caption = root.querySelector<HTMLElement>("[data-ca-caption]");
+      if (!segmented || !caption) return;
 
-      btns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const aligned = btn.dataset.mode === "on";
-          root.dataset.aligned = String(aligned);
-          btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          caption.textContent = aligned
-            ? root.dataset.captionOn || ""
-            : root.dataset.captionOff || "";
-        });
-      });
+      const sync = () => {
+        const aligned = segmented.querySelector<HTMLInputElement>("input:checked")?.value !== "off";
+        root.dataset.aligned = String(aligned);
+        caption.textContent = aligned
+          ? root.dataset.captionOn || ""
+          : root.dataset.captionOff || "";
+      };
+
+      segmented.addEventListener("change", sync);
+      sync();
     });
   }
 

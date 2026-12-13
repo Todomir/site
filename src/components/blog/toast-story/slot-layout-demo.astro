@@ -1,4 +1,5 @@
 ---
+import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -70,38 +71,11 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Toolbar -->
     <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-3">
-      <div
-        data-segmented
-        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
-        role="group"
-        aria-label={copy.groupLabel}
-      >
-        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-mode="flex"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.flex}
-        </button>
-        <button
-          type="button"
-          aria-pressed="true"
-          data-mode="grid"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.grid}
-        </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-mode="one"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.oneLine}
-        </button>
-      </div>
+      <SegmentedControl label={copy.groupLabel} surface="surface" data-sl-segmented>
+        <SegmentedControlItem value="flex">{copy.flex}</SegmentedControlItem>
+        <SegmentedControlItem value="grid" checked>{copy.grid}</SegmentedControlItem>
+        <SegmentedControlItem value="one">{copy.oneLine}</SegmentedControlItem>
+      </SegmentedControl>
 
       <button
         type="button"
@@ -437,8 +411,6 @@ const copy =
 </style>
 
 <script>
-  import { bindSegmentedPills } from "@/lib/segmented-pill";
-
   function initSlotDemos() {
     document.querySelectorAll<HTMLElement>("[data-slot-demo]").forEach((root) => {
       if (root.dataset.ready === "true") return;
@@ -446,7 +418,7 @@ const copy =
 
       const panel = root.querySelector<HTMLElement>("[data-panel]")!;
       const caption = root.querySelector<HTMLElement>("[data-slot-caption]")!;
-      const modeBtns = root.querySelectorAll<HTMLButtonElement>("button[data-mode]");
+      const segmented = root.querySelector<HTMLFieldSetElement>("[data-sl-segmented]")!;
       const guidesBtn = root.querySelector<HTMLButtonElement>("[data-toggle-guides]")!;
       const demoBtn = root.querySelector<HTMLButtonElement>("[data-demo-btn]")!;
       const hitStatus = root.querySelector<HTMLElement>("[data-hit-status]")!;
@@ -456,7 +428,12 @@ const copy =
       const actionTwo = root.querySelector<HTMLElement>("[data-action-two]")!;
       const actionOne = root.querySelector<HTMLElement>("[data-action-one]")!;
 
-      let mode: "flex" | "grid" | "one" = "grid";
+      const currentMode = () =>
+        (segmented.querySelector<HTMLInputElement>("input:checked")?.value as
+          | "flex"
+          | "grid"
+          | "one") || "grid";
+      let mode: "flex" | "grid" | "one" = currentMode();
       let guides = true;
       let pingTimer = 0;
 
@@ -476,9 +453,6 @@ const copy =
           demoBtn.removeAttribute("aria-label");
         }
 
-        modeBtns.forEach((b) =>
-          b.setAttribute("aria-pressed", String(b.dataset.mode === mode)),
-        );
         guidesBtn.setAttribute("aria-pressed", String(guides));
 
         if (isOne) {
@@ -492,11 +466,9 @@ const copy =
         }
       }
 
-      modeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          mode = (btn.dataset.mode as typeof mode) || "grid";
-          sync();
-        });
+      segmented.addEventListener("change", () => {
+        mode = currentMode();
+        sync();
       });
 
       guidesBtn.addEventListener("click", () => {
@@ -519,9 +491,5 @@ const copy =
   }
 
   initSlotDemos();
-  bindSegmentedPills();
-  document.addEventListener("astro:page-load", () => {
-    initSlotDemos();
-    bindSegmentedPills();
-  });
+  document.addEventListener("astro:page-load", initSlotDemos);
 </script>

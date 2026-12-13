@@ -1,4 +1,5 @@
 ---
+import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
 
 type Locale = "pt-BR" | "en";
@@ -51,31 +52,10 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Stage with centered floating pill (Direction A) -->
     <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-8 sm:px-8">
-      <div
-        data-segmented
-        data-surface-track
-        class="relative inline-flex items-center rounded-full bg-surface p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
-        role="group"
-        aria-label={copy.groupLabel}
-      >
-        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
-        <button
-          type="button"
-          aria-pressed="true"
-          data-dp-mode="trimmed"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.btnTrimmed}
-        </button>
-        <button
-          type="button"
-          aria-pressed="false"
-          data-dp-mode="balanced"
-          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-        >
-          {copy.btnBalanced}
-        </button>
-      </div>
+      <SegmentedControl label={copy.groupLabel} surface="canvas" data-dp-segmented>
+        <SegmentedControlItem value="trimmed" checked>{copy.btnTrimmed}</SegmentedControlItem>
+        <SegmentedControlItem value="balanced">{copy.btnBalanced}</SegmentedControlItem>
+      </SegmentedControl>
 
       <div class="flex min-h-[144px] w-full items-center justify-center">
         <div class="dp-card relative flex w-full max-w-[328px] items-start gap-2.5 rounded-[12px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
@@ -112,7 +92,7 @@ const copy =
     </div>
   </div>
 
-  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-dp-caption>
+  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-dp-caption aria-live="polite">
     {copy.captionTrimmed}
   </figcaption>
 </figure>
@@ -220,23 +200,25 @@ const copy =
 </style>
 
 <script>
-  import { bindSegmentedPills } from "@/lib/segmented-pill";
-
   function initDescPadDemos() {
-    bindSegmentedPills();
     document.querySelectorAll<HTMLElement>("[data-desc-pad-demo]").forEach((root) => {
       if (root.dataset.ready === "true") return;
       root.dataset.ready = "true";
 
-      const btns = root.querySelectorAll<HTMLButtonElement>("[data-dp-mode]");
+      const segmented = root.querySelector<HTMLFieldSetElement>("[data-dp-segmented]");
       const caption = root.querySelector<HTMLElement>("[data-dp-caption]");
       const tagTop = root.querySelector<HTMLElement>("[data-dp-tag-top]");
       const tagBot = root.querySelector<HTMLElement>("[data-dp-tag-bot]");
+      if (!segmented) return;
+
+      const currentMode = () =>
+        (segmented.querySelector<HTMLInputElement>("input:checked")?.value as
+          | "trimmed"
+          | "balanced") || "trimmed";
 
       function setMode(mode: "trimmed" | "balanced") {
         const balanced = mode === "balanced";
         root.dataset.mode = mode;
-        btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dpMode === mode)));
         const tag = balanced ? root.dataset.tagBalanced || "" : root.dataset.tagTrimmed || "";
         if (tagTop) tagTop.textContent = tag;
         if (tagBot) tagBot.textContent = tag;
@@ -247,13 +229,8 @@ const copy =
         }
       }
 
-      btns.forEach((b) => {
-        b.addEventListener("click", () => {
-          setMode((b.dataset.dpMode as "trimmed" | "balanced") || "trimmed");
-        });
-      });
-
-      setMode("trimmed");
+      segmented.addEventListener("change", () => setMode(currentMode()));
+      setMode(currentMode());
     });
   }
 
