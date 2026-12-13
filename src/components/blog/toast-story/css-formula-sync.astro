@@ -1,0 +1,289 @@
+---
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        hintIdle: "Selecione qualquer variável para destacar a peça correspondente.",
+        hintOuter: "--outer-radius (R): raio do canto externo do card.",
+        hintPad: "--padding (p): folga entre a borda do card e o ícone.",
+        hintInner: "--inner-radius (r): raio interno calculado para compartilhar o centro.",
+      }
+    : {
+        hintIdle: "Select any variable to highlight its matching piece on the corner.",
+        hintOuter: "--outer-radius (R): outer corner radius of the card.",
+        hintPad: "--padding (p): gap between the card edge and the inner tile.",
+        hintInner: "--inner-radius (r): computed inner radius sharing the same center.",
+      };
+---
+
+<figure
+  class="not-prose my-7 sm:-mx-6"
+  data-formula-sync
+  data-active="none"
+  data-hint-idle={copy.hintIdle}
+  data-hint-outer={copy.hintOuter}
+  data-hint-pad={copy.hintPad}
+  data-hint-inner={copy.hintInner}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <div class="grid divide-y divide-hairline md:grid-cols-[0.95fr_1.05fr] md:divide-x md:divide-y-0">
+      <!-- Interactive corner diagram -->
+      <div class="flex items-center justify-center bg-canvas p-5">
+        <svg
+          viewBox="0 0 216 136"
+          class="w-full max-w-[250px]"
+          aria-hidden="true"
+        >
+          <!-- Base card & tile outlines -->
+          <path
+            d="M 20 146 L 20 62 A 44 44 0 0 1 64 18 L 226 18 L 226 146 Z"
+            fill="var(--fs-card)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+          <path
+            d="M 46 146 L 46 62 A 18 18 0 0 1 64 44 L 226 44 L 226 146 Z"
+            fill="var(--color-surface)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+
+          <!-- Shared center dot -->
+          <circle cx="64" cy="62" r="2.2" fill="var(--color-meta)" opacity="0.6" />
+
+          <!-- Outer radius piece (pointer interactive; keyboard focus lives once per variable in the code) -->
+          <g class="fs-part" data-part="outer">
+            <path d="M 20 62 A 44 44 0 0 1 64 18" fill="none" stroke="transparent" stroke-width="24" />
+            <path
+              d="M 20 62 A 44 44 0 0 1 64 18"
+              fill="none"
+              stroke="var(--tv-outer-stroke)"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <line
+              x1="64"
+              y1="62"
+              x2="33"
+              y2="31"
+              stroke="var(--tv-outer-stroke)"
+              stroke-width="1.4"
+              stroke-dasharray="2.5 2.5"
+            />
+            <text x="14" y="12" class="fs-label" fill="var(--tv-outer-fg)">--outer-radius</text>
+          </g>
+
+          <!-- Padding gap piece -->
+          <g class="fs-part" data-part="pad">
+            <rect x="106" y="14" width="96" height="34" fill="transparent" />
+            <rect
+              x="108"
+              y="19"
+              width="24"
+              height="24"
+              rx="2"
+              fill="var(--tv-pad-bg)"
+            />
+            <line x1="120" y1="19" x2="120" y2="43" stroke="var(--tv-pad-stroke)" stroke-width="2.2" />
+            <line x1="115" y1="19" x2="125" y2="19" stroke="var(--tv-pad-stroke)" stroke-width="1.6" />
+            <line x1="115" y1="43" x2="125" y2="43" stroke="var(--tv-pad-stroke)" stroke-width="1.6" />
+            <text x="137" y="34" class="fs-label" fill="var(--tv-pad-fg)">--padding</text>
+          </g>
+
+          <!-- Inner radius piece -->
+          <g class="fs-part" data-part="inner">
+            <path d="M 46 62 A 18 18 0 0 1 64 44" fill="none" stroke="transparent" stroke-width="24" />
+            <path
+              d="M 46 62 A 18 18 0 0 1 64 44"
+              fill="none"
+              stroke="var(--tv-inner-stroke)"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <text x="64" y="80" class="fs-label" fill="var(--tv-inner-fg)">--inner-radius</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Interactive syntax-highlighted CSS -->
+      <div class="flex min-w-0 flex-col justify-center gap-3 p-5">
+        <pre class="fs-pre" tabindex="0"><code><span class="fs-sel">.tile</span> <span class="fs-punc">{"{"}</span>
+  <button type="button" class="fs-tok fs-tok--inner" data-part="inner" aria-pressed="false">--inner-radius</button><span class="fs-punc">:</span> <span class="fs-fn">max</span><span class="fs-punc">(</span>
+    <span class="fs-fn">var</span><span class="fs-punc">(</span><button type="button" class="fs-tok fs-tok--outer" data-part="outer" aria-pressed="false">--outer-radius</button><span class="fs-punc">)</span>
+      <span class="fs-op">-</span> <span class="fs-fn">var</span><span class="fs-punc">(</span><button type="button" class="fs-tok fs-tok--pad" data-part="pad" aria-pressed="false">--padding</button><span class="fs-punc">),</span>
+    <span class="fs-fn">min</span><span class="fs-punc">(</span><span class="fs-num">8px</span><span class="fs-punc">,</span> <span class="fs-fn">var</span><span class="fs-punc">(</span><span class="fs-tok fs-tok--outer" data-part="outer">--outer-radius</span><span class="fs-punc">)</span> <span class="fs-op">/</span> <span class="fs-num">2</span><span class="fs-punc">)</span>
+  <span class="fs-punc">);</span>
+<span class="fs-punc">{"}"}</span></code></pre>
+        <p class="min-h-[3em] text-xs/[1.45] text-meta" data-fs-hint aria-live="polite">
+          {copy.hintIdle}
+        </p>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  [data-formula-sync] {
+    --fs-card: light-dark(white, var(--color-surface));
+  }
+  [data-formula-sync] * {
+    text-box-trim: none;
+  }
+
+  .fs-pre {
+    margin: 0;
+    padding: 4px 2px;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 2;
+    overflow-x: auto;
+    color: var(--color-lead);
+  }
+  .fs-sel { color: light-dark(#6f42c1, #b392f0); }
+  .fs-fn { color: light-dark(#005cc5, #79b8ff); }
+  .fs-op { color: light-dark(#b91c1c, #f97583); }
+  .fs-num { color: light-dark(#005cc5, #79b8ff); }
+  .fs-punc { color: var(--color-meta); }
+
+  .fs-tok {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: opacity 160ms ease, box-shadow 160ms ease;
+  }
+  .fs-tok:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .fs-tok--outer {
+    color: var(--tv-outer-fg);
+    background: var(--tv-outer-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-outer-ring);
+  }
+  .fs-tok--pad {
+    color: var(--tv-pad-fg);
+    background: var(--tv-pad-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-pad-ring);
+  }
+  .fs-tok--inner {
+    color: var(--tv-inner-fg);
+    background: var(--tv-inner-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-inner-ring);
+  }
+
+  .fs-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .fs-part {
+    cursor: pointer;
+    transition: opacity 160ms ease;
+  }
+
+  [data-formula-sync][data-active="outer"] .fs-part:not([data-part="outer"]),
+  [data-formula-sync][data-active="pad"] .fs-part:not([data-part="pad"]),
+  [data-formula-sync][data-active="inner"] .fs-part:not([data-part="inner"]) {
+    opacity: 0.24;
+  }
+
+  /* Keep inactive interactive buttons >= 4.5:1 WCAG 2.2 AA contrast instead of opacity dimming */
+  [data-formula-sync][data-active="outer"] .fs-tok:not([data-part="outer"]),
+  [data-formula-sync][data-active="pad"] .fs-tok:not([data-part="pad"]),
+  [data-formula-sync][data-active="inner"] .fs-tok:not([data-part="inner"]) {
+    color: var(--color-meta);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-hairline);
+  }
+
+  [data-formula-sync][data-active="outer"] .fs-tok[data-part="outer"],
+  [data-formula-sync][data-active="pad"] .fs-tok[data-part="pad"],
+  [data-formula-sync][data-active="inner"] .fs-tok[data-part="inner"] {
+    box-shadow: 0 0 0 2px currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fs-tok,
+    .fs-part {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initFormulaSync() {
+    document.querySelectorAll<HTMLElement>("[data-formula-sync]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const hint = root.querySelector<HTMLElement>("[data-fs-hint]");
+      const hints: Record<string, string> = {
+        none: root.dataset.hintIdle ?? "",
+        outer: root.dataset.hintOuter ?? "",
+        pad: root.dataset.hintPad ?? "",
+        inner: root.dataset.hintInner ?? "",
+      };
+
+      const targets = root.querySelectorAll<HTMLElement | SVGElement>("[data-part]");
+      let pinned = "none";
+
+      function apply(part: string) {
+        root.dataset.active = part;
+        if (hint) hint.textContent = hints[part] ?? hints.none;
+        targets.forEach((el) => {
+          if (el.hasAttribute("aria-pressed")) {
+            el.setAttribute(
+              "aria-pressed",
+              String(pinned !== "none" && el.getAttribute("data-part") === pinned),
+            );
+          }
+        });
+      }
+
+      targets.forEach((el) => {
+        const part = el.getAttribute("data-part") ?? "none";
+        el.addEventListener("pointerenter", () => apply(part));
+        el.addEventListener("pointerleave", () => apply(pinned));
+        el.addEventListener("focus", () => apply(part));
+        el.addEventListener("blur", () => apply(pinned));
+        el.addEventListener("click", () => {
+          pinned = pinned === part ? "none" : part;
+          apply(pinned);
+        });
+        el.addEventListener("keydown", (e) => {
+          if ((e as KeyboardEvent).key === "Enter" || (e as KeyboardEvent).key === " ") {
+            e.preventDefault();
+            pinned = pinned === part ? "none" : part;
+            apply(pinned);
+          } else if ((e as KeyboardEvent).key === "Escape" && pinned !== "none") {
+            pinned = "none";
+            apply("none");
+          }
+        });
+      });
+    });
+  }
+
+  initFormulaSync();
+  document.addEventListener("astro:page-load", initFormulaSync);
+</script>

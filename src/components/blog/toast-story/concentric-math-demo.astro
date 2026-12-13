@@ -1,0 +1,680 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        groupLabel: "Modo de demonstração",
+        modeSame: "Mesmo raio",
+        modeConcentric: "R − p",
+        modeOptical: "Óptico",
+        outerLabel: "Raio externo",
+        paddingLabel: "Folga (p)",
+        straightTag: "reto",
+        diagonalTag: "curva",
+        cardTitle: "Alterações salvas",
+        cardDesc: "Sincronizado agora mesmo.",
+        captionSame:
+          "Com o mesmo raio (r = R), a distância na diagonal abre para além de p e o canto parece desencaixado.",
+        captionConcentric:
+          "Com r = max(R − p, min(8, R / 2)), a folga na curva acompanha a folga reta enquanto não bate no piso.",
+        captionOptical:
+          "No modo óptico (R = p + 8px), o raio externo acompanha o padding e mantém o ícone em 8px concêntricos. Funciona bem em cards, mas fica mais redondo do que botões padrão de 8px.",
+      }
+    : {
+        groupLabel: "Demonstration mode",
+        modeSame: "Same radius",
+        modeConcentric: "R − p",
+        modeOptical: "Optical",
+        outerLabel: "Outer radius",
+        paddingLabel: "Gap (p)",
+        straightTag: "edge",
+        diagonalTag: "bend",
+        cardTitle: "Changes saved",
+        cardDesc: "Synced just now.",
+        captionSame:
+          "With the same radius (r = R), the diagonal gap widens past p and the corner looks subtly off.",
+        captionConcentric:
+          "With r = max(R − p, min(8, R / 2)), the gap around the bend matches the straight edge until it hits the floor.",
+        captionOptical:
+          "In optical mode (R = p + 8px), the outer radius follows the padding and keeps the icon at a concentric 8px. Great on cards, noticeably rounder than standard 8px buttons.",
+      };
+---
+
+<figure
+  class="not-prose my-8 sm:-mx-6"
+  data-concentric-demo
+  data-caption-same={copy.captionSame}
+  data-caption-concentric={copy.captionConcentric}
+  data-caption-optical={copy.captionOptical}
+  data-straight-tag={copy.straightTag}
+  data-diagonal-tag={copy.diagonalTag}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Minimal segmented bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+      <div
+        data-segmented
+        class="relative inline-flex flex-wrap items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        role="group"
+        aria-label={copy.groupLabel}
+      >
+        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-mode="same"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.modeSame}
+        </button>
+        <button
+          type="button"
+          aria-pressed="true"
+          data-mode="concentric"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.modeConcentric}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-mode="optical"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.modeOptical}
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean editorial stage: zoomed corner specimen + real 1:1 card -->
+    <div class="grid gap-5 bg-canvas p-5 sm:grid-cols-[1.1fr_0.9fr] sm:items-center sm:p-6">
+      <!-- Left: clean zoomed corner (NO noisy grid, NO overflowing 360° circles) -->
+      <div class="flex items-center justify-center">
+        <svg
+          viewBox="0 0 260 190"
+          class="w-full max-w-[280px]"
+          aria-hidden="true"
+        >
+          <!-- Outer physical card corner (scale 3x, origin 16, 14; straight edges extending past viewport) -->
+          <path
+            data-outer-rect
+            d="M 16 200 L 16 68 A 54 54 0 0 1 70 14 L 270 14 L 270 200 Z"
+            fill="var(--cm-card-bg)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+
+          <!-- Inner icon tile -->
+          <rect
+            data-inner-rect
+            x="46"
+            y="44"
+            width="114"
+            height="114"
+            rx="24"
+            fill="var(--color-live-surface)"
+            stroke="var(--color-live)"
+            stroke-width="1.5"
+          />
+
+          <!-- Subtle 1px quarter-arc helper for the center -->
+          <line
+            data-vec-top
+            x1="70"
+            y1="68"
+            x2="70"
+            y2="14"
+            stroke="var(--color-line)"
+            stroke-width="1"
+            stroke-dasharray="2 3"
+          />
+
+          <!-- Straight edge gap measurement (top) -->
+          <line
+            data-edge-line
+            x1="128"
+            y1="14"
+            x2="128"
+            y2="44"
+            stroke="var(--color-heading)"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+          <text
+            data-edge-label
+            x="136"
+            y="33"
+            fill="var(--color-heading)"
+            font-family="var(--font-mono)"
+            font-size="11"
+            font-weight="500"
+          >
+            10px
+          </text>
+
+          <!-- 45° diagonal gap measurement right across the bend -->
+          <line
+            data-diag-line
+            x1="31.8"
+            y1="29.8"
+            x2="53.0"
+            y2="51.0"
+            stroke="var(--color-note-accent)"
+            stroke-width="2.25"
+            stroke-linecap="round"
+          />
+          <text
+            data-diag-label
+            x="22"
+            y="22"
+            fill="var(--color-note-accent)"
+            font-family="var(--font-mono)"
+            font-size="11"
+            font-weight="600"
+          >
+            10px
+          </text>
+
+          <!-- Outer center point -->
+          <circle
+            data-outer-dot
+            cx="70"
+            cy="68"
+            r="3.2"
+            fill="var(--color-heading)"
+          />
+
+          <!-- Inner center point (only visible when centers diverge!) -->
+          <circle
+            data-inner-dot
+            cx="70"
+            cy="68"
+            r="3.2"
+            fill="var(--color-warn-accent)"
+            opacity="0"
+          />
+        </svg>
+      </div>
+
+      <!-- Right: 1:1 real-scale card + two quiet sliders -->
+      <div class="flex flex-col gap-5">
+        <div class="flex h-[88px] items-center justify-center">
+          <div
+            data-live-card
+            class="cm-card flex w-full max-w-[252px] items-start gap-2.5 ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20"
+            style="border-radius: 18px; padding: 10px;"
+          >
+            <div
+              data-live-tile
+              class="flex shrink-0 items-center justify-center bg-live-surface text-live ring-1 ring-edge/50"
+              style="width: 38px; height: 38px; border-radius: 8px;"
+            >
+              <ToastIcon name="check" />
+            </div>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="truncate text-[13px]/[20px] font-medium text-heading">
+                {copy.cardTitle}
+              </span>
+              <span data-live-desc class="truncate text-xs/[16px] text-meta">
+                {copy.cardDesc}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-hairline pt-4">
+          <label class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium" style="color: var(--tv-outer-fg)">{copy.outerLabel}</span>
+              <span class="font-mono tabular-nums text-heading" data-val-r>18px</span>
+            </div>
+            <input
+              type="range"
+              min="8"
+              max="24"
+              step="1"
+              value="18"
+              autocomplete="off"
+              data-slider-r
+              class="cm-range"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium" style="color: var(--tv-pad-fg)">{copy.paddingLabel}</span>
+              <span class="font-mono tabular-nums text-heading" data-val-p>10px</span>
+            </div>
+            <input
+              type="range"
+              min="4"
+              max="16"
+              step="1"
+              value="10"
+              autocomplete="off"
+              data-slider-p
+              class="cm-range"
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live CSS code strip with inline pixel badges (Direction 3) -->
+    <div class="border-t border-hairline bg-surface px-5 py-3.5">
+      <pre class="cm-code" tabindex="0"><code data-code-tile><span class="cm-c-sel">.tile</span> <span class="cm-c-punc">{"{"}</span>
+  <span class="cm-pill cm-pill--inner">--inner-radius<span class="cm-pill-val" data-code-inner>8px</span></span><span class="cm-c-punc">:</span> <span data-code-expr-concentric><span class="cm-c-fn">max</span><span class="cm-c-punc">(</span>
+    <span class="cm-c-fn">var</span><span class="cm-c-punc">(</span><span class="cm-pill cm-pill--outer">--outer-radius<span class="cm-pill-val" data-code-outer>18px</span></span><span class="cm-c-punc">)</span> <span class="cm-c-op">-</span> <span class="cm-c-fn">var</span><span class="cm-c-punc">(</span><span class="cm-pill cm-pill--pad">--padding<span class="cm-pill-val" data-code-pad>10px</span></span><span class="cm-c-punc">),</span>
+    <span class="cm-c-fn">min</span><span class="cm-c-punc">(</span><span class="cm-c-num">8px</span><span class="cm-c-punc">,</span> <span class="cm-c-fn">var</span><span class="cm-c-punc">(</span><span class="cm-pill cm-pill--outer">--outer-radius</span><span class="cm-c-punc">)</span> <span class="cm-c-op">/</span> <span class="cm-c-num">2</span><span class="cm-c-punc">)</span>
+  <span class="cm-c-punc">)</span></span><span data-code-expr-same hidden><span class="cm-c-fn">min</span><span class="cm-c-punc">(</span><span class="cm-c-fn">var</span><span class="cm-c-punc">(</span><span class="cm-pill cm-pill--outer">--outer-radius<span class="cm-pill-val" data-code-outer-same>18px</span></span><span class="cm-c-punc">),</span> <span class="cm-c-num">19px</span><span class="cm-c-punc">)</span></span><span class="cm-c-punc">;</span>
+<span class="cm-c-punc">{"}"}</span></code><code data-code-optical hidden><span class="cm-c-sel">.card</span> <span class="cm-c-punc">{"{"}</span>
+  <span class="cm-pill cm-pill--outer">--outer-radius<span class="cm-pill-val" data-code-opt-outer>18px</span></span><span class="cm-c-punc">:</span> <span class="cm-c-fn">calc</span><span class="cm-c-punc">(</span><span class="cm-c-fn">var</span><span class="cm-c-punc">(</span><span class="cm-pill cm-pill--pad">--padding<span class="cm-pill-val" data-code-opt-pad>10px</span></span><span class="cm-c-punc">)</span> <span class="cm-c-op">+</span> <span class="cm-c-num">8px</span><span class="cm-c-punc">);</span>
+  <span class="cm-pill cm-pill--inner">--inner-radius<span class="cm-pill-val">8px</span></span><span class="cm-c-punc">:</span> <span class="cm-c-num">8px</span><span class="cm-c-punc">;</span>
+<span class="cm-c-punc">{"}"}</span></code></pre>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-caption>
+    {copy.captionConcentric}
+  </figcaption>
+</figure>
+
+<style>
+  [data-concentric-demo] {
+    --cm-card-bg: light-dark(white, var(--color-surface));
+  }
+
+  .cm-card {
+    background: var(--cm-card-bg);
+  }
+  .cm-card,
+  .cm-card *,
+  .cm-code,
+  .cm-code * {
+    text-box-trim: none;
+  }
+
+  .cm-code {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-x: auto;
+    color: var(--color-lead);
+  }
+  .cm-c-sel { color: light-dark(#6f42c1, #b392f0); }
+  .cm-c-fn { color: light-dark(#005cc5, #79b8ff); }
+  .cm-c-op { color: light-dark(#b91c1c, #f97583); }
+  .cm-c-num { color: light-dark(#005cc5, #79b8ff); }
+  .cm-c-punc { color: var(--color-meta); }
+
+  .cm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px;
+    border-radius: 5px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .cm-pill--outer {
+    color: var(--tv-outer-fg);
+    background: var(--tv-outer-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-outer-ring);
+  }
+  .cm-pill--pad {
+    color: var(--tv-pad-fg);
+    background: var(--tv-pad-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-pad-ring);
+  }
+  .cm-pill--inner {
+    color: var(--tv-inner-fg);
+    background: var(--tv-inner-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-inner-ring);
+  }
+  .cm-pill-val {
+    font-size: 10.5px;
+    padding-left: 4px;
+    border-left: 1px solid currentColor;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cm-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .cm-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .cm-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .cm-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 999px;
+    background: var(--color-heading);
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 1px 3px var(--color-shade);
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cm-range::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+  }
+  .cm-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--color-heading);
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 1px 3px var(--color-shade);
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cm-range::-moz-range-thumb:hover {
+    transform: scale(1.14);
+  }
+
+  .cm-range:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cm-range::-webkit-slider-thumb {
+      transition: none !important;
+    }
+    .cm-range::-moz-range-thumb {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { bindSegmentedPills } from "@/lib/segmented-pill";
+
+  type Mode = "same" | "concentric" | "optical";
+
+  type GeomState = {
+    R: number;
+    p: number;
+    insetY: number;
+    innerR: number;
+    tile: number;
+    my: number;
+  };
+
+  function initConcentricDemos() {
+    document
+      .querySelectorAll<HTMLElement>("[data-concentric-demo]")
+      .forEach((root) => {
+        if (root.dataset.ready === "true") return;
+        root.dataset.ready = "true";
+
+        const sliderR = root.querySelector<HTMLInputElement>("[data-slider-r]")!;
+        const sliderP = root.querySelector<HTMLInputElement>("[data-slider-p]")!;
+        const valR = root.querySelector<HTMLElement>("[data-val-r]")!;
+        const valP = root.querySelector<HTMLElement>("[data-val-p]")!;
+        const caption = root.querySelector<HTMLElement>("[data-caption]")!;
+        const modeBtns = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+
+        const outerRect = root.querySelector<SVGPathElement>("[data-outer-rect]")!;
+        const innerRect = root.querySelector<SVGRectElement>("[data-inner-rect]")!;
+        const vecTop = root.querySelector<SVGLineElement>("[data-vec-top]")!;
+        const edgeLine = root.querySelector<SVGLineElement>("[data-edge-line]")!;
+        const edgeLabel = root.querySelector<SVGTextElement>("[data-edge-label]")!;
+        const diagLine = root.querySelector<SVGLineElement>("[data-diag-line]")!;
+        const diagLabel = root.querySelector<SVGTextElement>("[data-diag-label]")!;
+        const outerDot = root.querySelector<SVGCircleElement>("[data-outer-dot]")!;
+        const innerDot = root.querySelector<SVGCircleElement>("[data-inner-dot]")!;
+
+        const liveCard = root.querySelector<HTMLElement>("[data-live-card]")!;
+        const liveTile = root.querySelector<HTMLElement>("[data-live-tile]")!;
+        const liveDesc = root.querySelector<HTMLElement>("[data-live-desc]")!;
+
+        const prefersReduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        let mode: Mode = "concentric";
+        let rafId = 0;
+
+        function fmt(n: number) {
+          return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+        }
+
+        function computeTarget(): { g: GeomState; showDesc: boolean } {
+          const R = Number(sliderR.value);
+          const p = Number(sliderP.value);
+
+          if (mode === "same") {
+            const tile = 38;
+            return {
+              g: { R, p, insetY: p, innerR: Math.min(R, tile / 2), tile, my: 0 },
+              showDesc: true,
+            };
+          }
+          if (mode === "optical") {
+            const tile = 38;
+            const optR = p + 8;
+            return {
+              g: { R: optR, p, insetY: p, innerR: 8, tile, my: 0 },
+              showDesc: true,
+            };
+          }
+          // concentric
+          const tile = 38;
+          const floor = Math.min(8, R / 2);
+          const innerR = Math.min(Math.max(R - p, floor), tile / 2);
+          return {
+            g: { R, p, insetY: p, innerR, tile, my: 0 },
+            showDesc: true,
+          };
+        }
+
+        let current: GeomState = computeTarget().g;
+
+        function paint(g: GeomState, showDesc: boolean) {
+          const scale = 3;
+          const ox = 16;
+          const oy = 14;
+          const sR = g.R * scale;
+          const sP = g.p * scale;
+          const sInsetY = g.insetY * scale;
+          const sInnerR = g.innerR * scale;
+          const sTile = g.tile * scale;
+
+          outerRect.setAttribute(
+            "d",
+            `M ${ox} 200 L ${ox} ${(oy + sR).toFixed(2)} A ${sR.toFixed(2)} ${sR.toFixed(2)} 0 0 1 ${(ox + sR).toFixed(2)} ${oy} L 270 ${oy} L 270 200 Z`,
+          );
+
+          innerRect.setAttribute("x", (ox + sP).toFixed(2));
+          innerRect.setAttribute("y", (oy + sInsetY).toFixed(2));
+          innerRect.setAttribute("width", sTile.toFixed(2));
+          innerRect.setAttribute("height", sTile.toFixed(2));
+          innerRect.setAttribute("rx", sInnerR.toFixed(2));
+
+          const outerCx = ox + sR;
+          const outerCy = oy + sR;
+          const innerCx = ox + sP + sInnerR;
+          const innerCy = oy + sInsetY + sInnerR;
+
+          outerDot.setAttribute("cx", outerCx.toFixed(2));
+          outerDot.setAttribute("cy", outerCy.toFixed(2));
+          vecTop.setAttribute("x1", outerCx.toFixed(2));
+          vecTop.setAttribute("x2", outerCx.toFixed(2));
+          vecTop.setAttribute("y1", outerCy.toFixed(2));
+          vecTop.setAttribute("y2", String(oy));
+
+          const split =
+            Math.hypot(innerCx - outerCx, innerCy - outerCy) > 1.2;
+          innerDot.setAttribute("cx", innerCx.toFixed(2));
+          innerDot.setAttribute("cy", innerCy.toFixed(2));
+          innerDot.setAttribute("opacity", split ? "1" : "0");
+
+          // Straight top edge gap indicator
+          const ex = Math.min(206, ox + sP + sTile * 0.65);
+          edgeLine.setAttribute("x1", ex.toFixed(1));
+          edgeLine.setAttribute("x2", ex.toFixed(1));
+          edgeLine.setAttribute("y1", String(oy));
+          edgeLine.setAttribute("y2", (oy + sInsetY).toFixed(1));
+          edgeLabel.setAttribute("x", (ex + 7).toFixed(1));
+          edgeLabel.setAttribute("y", (oy + Math.max(12, sInsetY / 2 + 4)).toFixed(1));
+          edgeLabel.textContent = `${fmt(g.insetY)}px`;
+
+          // 45° diagonal gap right across the corner bend
+          const invSqrt2 = Math.SQRT1_2;
+          const oxArc = outerCx - sR * invSqrt2;
+          const oyArc = outerCy - sR * invSqrt2;
+          const ixArc = innerCx - sInnerR * invSqrt2;
+          const iyArc = innerCy - sInnerR * invSqrt2;
+          const diagPx = Math.hypot(ixArc - oxArc, iyArc - oyArc) / scale;
+
+          diagLine.setAttribute("x1", oxArc.toFixed(2));
+          diagLine.setAttribute("y1", oyArc.toFixed(2));
+          diagLine.setAttribute("x2", ixArc.toFixed(2));
+          diagLine.setAttribute("y2", iyArc.toFixed(2));
+
+          const off = Math.abs(diagPx - g.insetY) > 0.6;
+          const diagColor = off
+            ? "var(--color-warn-accent)"
+            : "var(--color-note-accent)";
+          diagLine.setAttribute("stroke", diagColor);
+          diagLabel.setAttribute("fill", diagColor);
+          diagLabel.setAttribute("x", (oxArc - 6).toFixed(1));
+          diagLabel.setAttribute("y", (oyArc - 6).toFixed(1));
+          diagLabel.textContent = `${fmt(diagPx)}px`;
+
+          // 1:1 live preview
+          liveCard.style.borderRadius = `${g.R}px`;
+          liveCard.style.padding = `${g.p}px`;
+          liveCard.style.alignItems = showDesc ? "flex-start" : "center";
+
+          liveTile.style.width = `${g.tile}px`;
+          liveTile.style.height = `${g.tile}px`;
+          liveTile.style.borderRadius = `${g.innerR}px`;
+          liveTile.style.marginBlock = `${g.my}px`;
+          liveDesc.style.display = showDesc ? "block" : "none";
+        }
+
+        function update(animate: boolean) {
+          const { g: target, showDesc } = computeTarget();
+
+          sliderR.disabled = mode === "optical";
+          if (mode === "optical") {
+            sliderR.value = String(target.R);
+          }
+
+          valR.textContent = `${target.R}px`;
+          valP.textContent = `${target.p}px`;
+
+          const codeTile = root.querySelector<HTMLElement>("[data-code-tile]");
+          const codeOptical = root.querySelector<HTMLElement>("[data-code-optical]");
+          const codeInner = root.querySelector<HTMLElement>("[data-code-inner]");
+          const codeOuter = root.querySelector<HTMLElement>("[data-code-outer]");
+          const codeOuterSame = root.querySelector<HTMLElement>("[data-code-outer-same]");
+          const codePad = root.querySelector<HTMLElement>("[data-code-pad]");
+          const codeOptOuter = root.querySelector<HTMLElement>("[data-code-opt-outer]");
+          const codeOptPad = root.querySelector<HTMLElement>("[data-code-opt-pad]");
+          const exprConc = root.querySelector<HTMLElement>("[data-code-expr-concentric]");
+          const exprSame = root.querySelector<HTMLElement>("[data-code-expr-same]");
+
+          if (codeTile) codeTile.hidden = mode === "optical";
+          if (codeOptical) codeOptical.hidden = mode !== "optical";
+          if (codeInner) codeInner.textContent = `${fmt(target.innerR)}px`;
+          if (codeOuter) codeOuter.textContent = `${target.R}px`;
+          if (codeOuterSame) codeOuterSame.textContent = `${target.R}px`;
+          if (codePad) codePad.textContent = `${fmt(target.insetY)}px`;
+          if (codeOptOuter) codeOptOuter.textContent = `${target.R}px`;
+          if (codeOptPad) codeOptPad.textContent = `${fmt(target.insetY)}px`;
+          if (exprConc) exprConc.hidden = mode !== "concentric";
+          if (exprSame) exprSame.hidden = mode !== "same";
+
+          if (mode === "same") {
+            caption.textContent = root.dataset.captionSame || "";
+          } else if (mode === "optical") {
+            caption.textContent = root.dataset.captionOptical || "";
+          } else {
+            caption.textContent = root.dataset.captionConcentric || "";
+          }
+
+          window.cancelAnimationFrame(rafId);
+          if (!animate || prefersReduced) {
+            current = { ...target };
+            paint(current, showDesc);
+            return;
+          }
+
+          const from = { ...current };
+          const start = performance.now();
+          const duration = 380;
+          const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+          function tick(now: number) {
+            const raw = Math.min(1, (now - start) / duration);
+            const k = easeOutCubic(raw);
+            current = {
+              R: from.R + (target.R - from.R) * k,
+              p: from.p + (target.p - from.p) * k,
+              insetY: from.insetY + (target.insetY - from.insetY) * k,
+              innerR: from.innerR + (target.innerR - from.innerR) * k,
+              tile: from.tile + (target.tile - from.tile) * k,
+              my: from.my + (target.my - from.my) * k,
+            };
+            paint(current, showDesc);
+            if (raw < 1) {
+              rafId = window.requestAnimationFrame(tick);
+            }
+          }
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        modeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            mode = (btn.dataset.mode as Mode) || "concentric";
+            modeBtns.forEach((b) =>
+              b.setAttribute("aria-pressed", String(b === btn)),
+            );
+            update(true);
+          });
+        });
+
+        sliderR.addEventListener("input", () => update(false));
+        sliderP.addEventListener("input", () => update(false));
+        update(false);
+      });
+  }
+
+  initConcentricDemos();
+  bindSegmentedPills();
+  document.addEventListener("astro:page-load", () => {
+    initConcentricDemos();
+    bindSegmentedPills();
+  });
+</script>

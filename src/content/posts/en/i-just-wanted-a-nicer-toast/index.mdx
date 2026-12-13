@@ -1,0 +1,239 @@
+---
+id: i-just-wanted-a-nicer-toast
+title: "I just wanted a nicer toast"
+description: "A quick polish on a notification in my desktop app turned into rewriting layout primitives, fighting concentric corner math, and testing the app against itself in Chromium."
+date: "2026-12-12"
+tags:
+  - Design Systems
+  - CSS
+  - UX
+  - Animations
+  - AI
+thumbnail:
+  src: ./thumbnail.png
+  alt: Pixel art of a developer holding a magnifying glass over a tiny notification card surrounded by glowing grid lines, compass arcs, and geometric guides
+---
+
+import ReferenceVideos from "@/components/blog/toast-story/reference-videos.astro";
+import Var from "@/components/blog/toast-story/var-token.astro";
+import ConcentricRuler from "@/components/blog/toast-story/concentric-ruler.astro";
+import CssFormulaSync from "@/components/blog/toast-story/css-formula-sync.astro";
+import ConcentricMathDemo from "@/components/blog/toast-story/concentric-math-demo.astro";
+import NegativeMarginBugDemo from "@/components/blog/toast-story/negative-margin-bug-demo.astro";
+import SlotLayoutDemo from "@/components/blog/toast-story/slot-layout-demo.astro";
+import ClearAllAlignmentDemo from "@/components/blog/toast-story/clear-all-alignment-demo.astro";
+import ToastStackDemo from "@/components/blog/toast-story/toast-stack-demo.astro";
+import PrimitiveApiDemo from "@/components/blog/toast-story/primitive-api-demo.astro";
+import DescriptionPaddingDemo from "@/components/blog/toast-story/description-padding-demo.astro";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/tooltip";
+
+On a Tuesday with plenty of real work in the queue, I glanced at a notification in my own app and thought: "this toast looks kind of sad, I'll give it a quick polish." Thirty minutes, tops.
+
+I'm building an Electron desktop app with its own design system, using [Base UI](https://base-ui.com/) underneath and leaning heavily on Diego Haz's work in [Ariakit](https://ariakit.org/). The old toast worked fine, it just looked slapped together next to the rest of the UI.
+
+I had two references stuck in my head: the [Rare UI Toast](https://www.rareui.com/components/toast), for its animated icon and clean card layout, and [this study by BuninUX](https://x.com/buninux/status/2131364671446024498), for its close button with an animated countdown ring. Hardly anyone invents good proportions from a blank screen; you look at something that works, figure out why your eye rests there, and translate it into your own system.
+
+<ReferenceVideos locale="en" />
+
+Before touching code, I opened [Paper](https://app.paper.design) with an agent to explore a few layouts side by side on a design canvas. Early on, I tried putting a vertical divider between the text and the action button. I looked at the screen, saw it chopping a small card into two clumsy boxes, and killed my own idea on the next prompt.
+
+From the remaining variations, I kept the clean two-line layout from one option and the lighter chrome from another, with no divider or heavy border.
+
+## When a rounded corner turns into math
+
+Once I moved into code, I started with the rounded corners. My codebase already used the concentric corner math from [`ariakit-ui`](https://github.com/ariakit/ariakit/tree/main/packages/ariakit-ui) and [`ariakit-tailwind`](https://github.com/ariakit/ariakit/tree/main/packages/ariakit-tailwind), and polishing the toast exposed bugs in my own implementation.
+
+Picture sticking a rounded square sticker inside a larger rounded card. Give both shapes the same curve, and the gap looks even along the straight edges before widening right across the bend.
+
+A rounded corner is just a quarter-circle of radius <Var kind="outer">R</Var>, with its center sitting <Var kind="outer">R</Var> away from the top and left edges. Now put another shape inside it, inset by a gap <Var kind="pad">p</Var> on both sides.
+
+If you want that gap to stay equal to <Var kind="pad">p</Var> around the bend, both arcs have to share that center. Because the inner shape already starts <Var kind="pad">p</Var> closer to it, its radius <Var kind="inner">r</Var> has to be <Var kind="pad">p</Var> smaller <span class="whitespace-nowrap">(<Var kind="outer">R</Var> − <Var kind="pad">p</Var>)</span>.
+
+<ConcentricRuler locale="en" />
+
+In CSS, Ariakit derives the inner radius the exact same way. An <Var kind="outer">18px</Var> card with <Var kind="pad">10px</Var> of padding gives the icon tile an <Var kind="inner">8px</Var> radius:
+
+```css
+.tile {
+  --inner-radius: calc(var(--outer-radius) - var(--padding));
+}
+```
+
+Plain subtraction breaks in two cases. First, even a `1px` border counts toward the gap between the two edges <span class="whitespace-nowrap">(<Var kind="outer">R</Var> − `border` − <Var kind="pad">p</Var>)</span>; leave it out and the centers drift apart again.
+
+Second, once padding reaches or exceeds the outer radius <span class="whitespace-nowrap">(<Var kind="outer">8px</Var> − <Var kind="pad">10px</Var> = `-2px`)</span>, the inner corner flattens to zero and turns sharp. Setting a floor like half the outer radius, capped at `8px`, fixes that (the interactive snippet omits `border` to keep the formula readable):
+
+<CssFormulaSync locale="en" />
+
+Whenever subtraction wins, both arcs share one center. Once it hits the floor, you give up exact concentricity so the inner corner doesn't collapse into a hard point.
+
+Then I ran into another tradeoff: consistent rounding (fixed `8px`) or optical rounding (`padding + 8px`). In optical mode the outer radius grows with the padding so the inner corner stays concentric, which looks great on its own, but leaves a button much rounder than standard `8px` buttons beside it.
+
+I kept consistent rounding as the default on buttons and interactive controls. Optical rounding stays the default on content cards (which later became `SlotFrame`) and is an explicit `radius="optical"` opt-in for controls that want it, like the "Clear all" pill above the toast stack.
+
+Drag <Var kind="outer">R</Var> and <Var kind="pad">p</Var> to compare Same radius, `R − p`, and Optical mode:
+
+<ConcentricMathDemo locale="en" />
+
+### The −5px that rounded the icon
+
+That formula worked on the first try for a two-line toast. When I rendered a single-line toast (title only, no description), the square icon tile turned into a near-circle hugging the edge.
+
+The culprit was vertical alignment. Centering a `30px` tile against one line of text (`1lh`, or `20px`) produced a negative vertical margin <Var kind="offset">--_my</Var>:
+
+```css
+.toast-icon {
+  --_my: calc((1lh - var(--_tile-size)) / 2); /* (20px - 30px) / 2 = -5px */
+}
+```
+
+That <Var kind="offset">−5px</Var> pulled the tile into the <Var kind="pad">10px</Var> padding and cut the real gap in half to <Var kind="pad">5px</Var>. Because the radius formula subtracts that offset, the inner radius jumped from <Var kind="inner">8px</Var> to <Var kind="inner">13px</Var> on a `30px` square, two pixels shy of a full circle.
+
+The real fix was sizing the single-line tile down to `24px` with zero negative margin. The `10px` padding stays intact and the corner settles back to `8px`:
+
+<NegativeMarginBugDemo locale="en" />
+
+## Grid and invisible hitboxes
+
+On a two-line toast with an action button, Flexbox feels natural until real copy hits it. The button claims the full column height on the right and squeezes the description into a narrow strip, forcing awkward wraps even with empty space sitting right below the button.
+
+Moving the toast layout to CSS Grid solved that. The icon tile spans both rows, title and control share the top row (with the trailing control anchored to `1lh` so it tracks the heading instead of floating in the middle), and the description runs full width.
+
+For the title-only variant, I trimmed vertical padding to `8px` and landed on a compact `40px` bar that keeps the same alignment. At that height the close button looks tiny, so an invisible hitbox extends its target well past the `×` icon.
+
+<SlotLayoutDemo locale="en" />
+
+That round showed me how much vocabulary matters when working with AI. Models today are good enough to iterate with lazy prompts ("this feels cramped", "drop that line"), but asking for concentric radii, `1lh` alignment, a wider hitbox, or lined-up edges saves a lot of back-and-forth. Half the time I didn't even type: I recorded my screen while talking through what looked off and let the agent watch before taking another swing.
+
+## The toast stack and the `interpolate-size` bug
+
+Back in 2024 I wrote [a post on web animation usability](/blog/guide-web-animations-usability/) arguing that motion should do real work instead of putting on a show. Building a toast stack forced me to live by that and walk back a few of my own calls.
+
+For the icon tile, I tried turning off its mount animation so it would only move on state changes like pending to success. I looked back at my component workbench and changed my mind: a plain fade felt dead. I tried a subtle spring scale-in, then combined fade and scale, falling back to a quick fade under `prefers-reduced-motion`.
+
+In the stack, dismissing the front toast slides the next one up instead of snapping it into place. Expand the stack and a "Clear all" pill appears at the top. My favorite little detail was lining its `×` up on the same vertical axis as every toast's close button beneath it: your cursor barely has to move to clear the stack.
+
+<ClearAllAlignmentDemo locale="en" />
+
+The countdown ring from the BuninUX study had to become more flexible too. At first it lived hardcoded on the close button. As soon as an Undo button replaced `×`, the timer vanished right when you actually needed to know how much time was left. I decoupled the timer from the close button so it wraps whichever control sits on the toast, whether that's `×` or an action like Undo.
+
+The worst bug of the week was on me. Because the app ships on Electron (guaranteed Chromium), I had enabled `interpolate-size: allow-keywords` on `:root` to animate heights without hacks. When I expanded the stack, the cards ended up overlapping each other.
+
+When a compact toast sits in front of a taller one, rear toasts are clamped to that shorter height while collapsed. To expand and compute offsets, Base UI measures each toast synchronously (`height = "auto"` then `offsetHeight`). With `interpolate-size` on globally, setting `auto` kicked off a transition from that collapsed height: the measurement caught a `60px` toast mid-flight at `46px` and stacked everything on top of that wrong number.
+
+The fix was locking `interpolate-size: numeric-only` on the toast root while keeping `allow-keywords` enabled everywhere else. On the open web `interpolate-size` still isn't [Baseline](https://web.dev/baseline), unlike `1lh` and CSS Grid, so the demo simulates the bug with plain `transform` to behave the same in every browser:
+
+<ToastStackDemo locale="en" />
+
+## When everything turned into one primitive
+
+I only noticed the pattern after the toast was done. I keep a local component workbench with every piece of the design system rendered side by side. Looking at all of them on one screen made it obvious that `Toast`, `Alert`, `Dialog` headers, and even `Button` with content shared the same structure: a leading icon slot, a text block, a trailing control, and the same concentric corner math.
+
+My first pass started with a small annoyance: to build a wrapping card, I had to remember to pass `className="ds-slot-panel"` onto a container. I turned that into a `SlotPanel` component and a `layout="panel"` prop on controls. Then I stopped and asked myself what "panel" even meant here: a plain title can wrap on its own with no description, and tying text wrapping to a component type mixed layout with interactivity.
+
+I checked how Ariakit handles it and tested a few competing API drafts against real call sites. Turned out `SlotPanel` carried no behavior of its own, just a bundle of styles.
+
+So I threw away `SlotPanel`, `layout="panel"`, and `ds-slot-panel`. Static `SlotFrame` now wraps by default and powers `Alert`, `Toast` (which composes `Alert` and keeps its own timer), and `Dialog` headers.
+
+On the interactive side, <Tooltip><TooltipTrigger variant="code">Control</TooltipTrigger><TooltipContent>Even <code>Input</code>, <code>Select</code>, and <code>TextArea</code> sit on this same <code>Control</code>, sharing the same frame recipe and spacing.</TooltipContent></Tooltip> and `Button` extend the same recipe. They stay single-line (`regular`) by default and opt into wrapping with `size="auto"` without giving up control corners or press feedback.
+
+`ds-slot-frame` stays on Flexbox by default and switches to CSS Grid only where alignment calls for it. And since you can't nest one button inside another, two independent actions on one row (like selecting and removing) sit side by side as `Button` and `IconButton` inside a `ButtonGroup`.
+
+<PrimitiveApiDemo locale="en" />
+
+The base primitives stay short. `SlotFrame` renders through `useSlotHost` (a thin wrapper around Base UI's `useRender`) and applies `slotFrameRecipe` via `tailwind-variants`, which `Control` and `Button` extend. One factory generates `Content`, `Label` (or `Title`), and `Description` for each:
+
+```tsx
+export const SlotFrame = ({ size, ...props }: SlotFrameProps) => {
+  const { host, appearance } = splitFrame(props);
+  return useSlotHost({
+    "data-slot": "slot-frame",
+    ...host,
+    className: slotFrameRecipe({ ...appearance, size }),
+  });
+};
+
+export const slotFrameRecipe = tv({
+  extend: frameRecipe,
+  base: "ds-slot-frame px-(--slot-px) py-(--slot-py)",
+  variants: {
+    size: {
+      auto: "",
+      regular: "ds-control-spacing",
+      small: [controlSizeVariants.small, "ds-control-spacing"],
+    },
+  },
+});
+```
+
+In CSS, the internal `ds-slot-frame` utility uses `1lh`, `1cap` (capital-letter height), and `:has()` to adjust the icon tile whenever a description mounts or unmounts, with no JavaScript:
+
+```css
+@utility ds-slot-frame {
+  --frame-p: round(0.5lh, 1px);
+  --slot-py: var(--frame-p);
+  --slot-px: var(--frame-p);
+
+  /* Wrapping buttons align painted tiles to 1cap when there is no description */
+  &.ds-action:not(.ds-control-spacing):has(> [data-slot-painted]:first-child) {
+    display: grid;
+    grid-template: 1fr auto 1fr / auto minmax(0, 1fr);
+    &:not(:has(> .ds-slot-content > .ds-slot-description)) {
+      --_anchor: 1cap;
+    }
+  }
+
+  /* With a description, the tile grows to two lines and text keeps full 1lh */
+  &:has(> .ds-slot-content > .ds-slot-description) {
+    --_tile-size: var(--content-two-lines);
+    align-items: flex-start;
+  }
+}
+```
+
+That `:not(:has(> .ds-slot-content > .ds-slot-description))` guard wasn't there at first. It went in after a pixel diff caught buttons with a description losing nearly `5px` of vertical padding (more on how that diff caught it below).
+
+Good primitives take three times longer than a local patch. I've never nailed a component API on the first try; you usually find the right shape only after using the wrong version and throwing it away.
+
+## How not to fool yourself when AI refactors your CSS
+
+Even before the `SlotFrame` migration, days of tweaking geometry and states had left the CSS bloated. I asked the agent to simplify it, moving component rules into Tailwind utilities and `tv()` recipes while keeping the shared slot utilities as the base.
+
+The catch with AI UI refactors is how tidy the diff looks. An agent can delete hundreds of lines and swear nothing changed on screen.
+
+On the first pass it deleted 510 lines of authored CSS and looked great, except the built stylesheet had actually **grown** from `138.2 kB` to `149.1 kB` because of repeated selectors. Only after measuring and trimming those selectors did the bundle drop to `137.9 kB`.
+
+I stopped trusting "looks identical" and started asking the agent to "prove empirically" right in my prompts, borrowing [Lauren Tan's tip](https://x.com/poteto/status/2127183911050690606).
+
+Besides comparing the refactored branch against a frozen baseline in Chromium and Electron, I compared that same baseline against a second identical copy of itself. That measured how much drift came purely from browser rendering noise. Anything above that floor was a real regression, with no hiding behind antialiasing.
+
+```text
+CSS simplification (refactored vs. frozen baseline vs. identical control copy)
+
+Authored CSS            −510 lines (15 files)
+Built CSS               138.2 kB → 149.1 kB → 137.9 kB
+App checkpoints         58 flows · 33/33 e2e · 14,454 element bounds
+Real regressions        0 differences above browser noise floor
+```
+
+What saved me most was watching full-flow recordings inside Electron instead of staring at still screenshots. That's how I spotted `Escape` hijacking keyboard focus up to the page heading when dismissing dialogs (fighting Base UI, which already returned focus to the trigger). In the same recording I also caught a dismissible notice making the whole screen jump in one frame when closed.
+
+### The bug the green test suite missed
+
+During the `SlotFrame` migration, TypeScript passed without a warning while 132 out of 444 examples in the component workbench shifted silently. After fixing those and running pixel diffs across the app, a wrapping button with a description at `328px` still showed up in one of the changed screenshots. It passed my initial alignment check, but side by side the "before" looked noticeably more balanced.
+
+Measuring it made the bug obvious: the `1cap` trim that aligned the tinted icon tile with capital letters on a standalone title was also running when a description was present. Text padding dropped from `11px` to `6.31px` at top and bottom while the icon tile stayed at `11px`:
+
+<DescriptionPaddingDemo locale="en" />
+
+I scoped that `1cap` trick strictly to title-only buttons. Once a description is there, the text keeps its full `1lh` line box and gets its `11px` of padding back top and bottom, matching the icon tile.
+
+Before touching CSS, I reproduced the failure in the test suite. Across a Chromium sweep of widths, scales, and alignments, more than two-thirds of combinations with a description had been losing padding; afterward, zero did, without affecting any title-only case.
+
+In the end, 200 stabilized screenshot pairs (92 from the app in light and dark mode and 108 from the component workbench) matched with zero differing pixels. All 43 end-to-end tests passed too (the original 33 plus 10 added for the migration). Static captures under reduced motion obviously don't check frame-by-frame animation, but pairing pixel diffs with watching the real app covered both ends.
+
+## The detail nobody compliments
+
+Nobody using the app will ever message me praising the concentric floor on an icon tile or noticing that the `×` on "Clear all" shares a vertical axis with the toasts below it. Even without pointing at any single pixel, people quickly sense the difference between an interface someone cared about and one thrown together in a rush.
+
+I fell behind on half the features I planned to ship that week over a toast. At least the next banner, popover, or dialog starts on this base, and the design system now has one primitive that handles almost any row or card layout.

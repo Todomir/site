@@ -1,0 +1,239 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        groupLabel: "Alinhamento do botão Limpar tudo",
+        misaligned: "Sem ajuste",
+        aligned: "Mesmo eixo",
+        clearAll: "Limpar tudo",
+        t1Title: "Conexão instável",
+        t1Desc: "Tentaremos reenviar em instantes.",
+        t2Title: "Backup concluído",
+        t2Desc: "3 arquivos atualizados sem conflito.",
+        readoutOff: "desvio: 8px fora do eixo",
+        readoutOn: "desvio: 0px · mesmo eixo vertical",
+        captionOff:
+          "Com padding padrão na pílula, o × do \"Limpar tudo\" fica deslocado em relação aos toasts abaixo.",
+        captionOn:
+          "Ajustando o recuo lateral da pílula para bater com o padding do card, todos os × caem no mesmo eixo vertical.",
+      }
+    : {
+        groupLabel: "Clear all button alignment",
+        misaligned: "Unaligned",
+        aligned: "Shared rail",
+        clearAll: "Clear all",
+        t1Title: "Unstable connection",
+        t1Desc: "We will retry sending in a moment.",
+        t2Title: "Backup complete",
+        t2Desc: "3 files updated without conflicts.",
+        readoutOff: "offset: 8px off-axis",
+        readoutOn: "offset: 0px · shared vertical rail",
+        captionOff:
+          "With default pill padding, the \"Clear all\" × drifts away from the close buttons beneath it.",
+        captionOn:
+          "Matching the pill's trailing inset to the card padding drops every × onto the exact same vertical axis.",
+      };
+---
+
+<figure
+  class="not-prose my-7 sm:-mx-6"
+  data-align-demo
+  data-aligned="true"
+  data-readout-off={copy.readoutOff}
+  data-readout-on={copy.readoutOn}
+  data-caption-off={copy.captionOff}
+  data-caption-on={copy.captionOn}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-3">
+      <div
+        data-segmented
+        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        role="group"
+        aria-label={copy.groupLabel}
+      >
+        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-mode="off"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.misaligned}
+        </button>
+        <button
+          type="button"
+          aria-pressed="true"
+          data-mode="on"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.aligned}
+        </button>
+      </div>
+
+      <output
+        data-ca-readout
+        class="font-mono text-xs tabular-nums"
+        style="color: var(--tv-inner-fg)"
+      >
+        {copy.readoutOn}
+      </output>
+    </div>
+
+    <!-- Stage -->
+    <div class="bg-canvas px-4 py-7 sm:px-8">
+      <div class="ca-stack relative mx-auto flex w-full max-w-[340px] flex-col gap-2.5">
+        <!-- Vertical guide line locked to the toasts' × center (20px from right edge) -->
+        <div class="ca-rail ca-rail--target" aria-hidden="true"></div>
+        <!-- Secondary guide line tracking the Clear all × when misaligned -->
+        <div class="ca-rail ca-rail--pill" aria-hidden="true"></div>
+
+        <!-- Clear all pill row -->
+        <div class="ca-clear-row flex justify-end">
+          <span class="ca-clear-pill inline-flex items-center gap-1.5 rounded-[16px] py-1 ps-3 pe-[6px] text-xs font-medium text-heading ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+            <span>{copy.clearAll}</span>
+            <span class="inline-flex size-5 items-center justify-center rounded-full">
+              <ToastIcon name="close" />
+            </span>
+          </span>
+        </div>
+
+        <!-- Toast 1 (solid surface, 10px padding + 20px close btn => × center at 20px from right) -->
+        <div class="ca-card flex items-start gap-2.5 rounded-[18px] p-[10px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+          <div class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-warn text-warn-accent">
+            <ToastIcon name="warn" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px]/[20px] font-medium text-heading">{copy.t1Title}</div>
+            <div class="truncate text-xs/[16px] text-meta">{copy.t1Desc}</div>
+          </div>
+          <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-heading" aria-hidden="true">
+            <ToastIcon name="close" />
+          </span>
+        </div>
+
+        <!-- Toast 2 -->
+        <div class="ca-card flex items-start gap-2.5 rounded-[18px] p-[10px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+          <div class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-note text-note-accent">
+            <ToastIcon name="info" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px]/[20px] font-medium text-heading">{copy.t2Title}</div>
+            <div class="truncate text-xs/[16px] text-meta">{copy.t2Desc}</div>
+          </div>
+          <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-heading" aria-hidden="true">
+            <ToastIcon name="close" />
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-ca-caption>
+    {copy.captionOn}
+  </figcaption>
+</figure>
+
+<style>
+  [data-align-demo] {
+    --ca-card-bg: light-dark(white, var(--color-surface));
+  }
+  [data-align-demo] * {
+    text-box-trim: none;
+  }
+
+  .ca-card,
+  .ca-clear-pill {
+    position: relative;
+    z-index: 1;
+    background: var(--ca-card-bg);
+  }
+
+  /* Aligned: 4px trailing inset + 6px pill pe + 10px half-icon = 20px from right edge.
+     Misaligned: shifts +8px to the right (no inset adjustment) so × misses the 20px rail. */
+  .ca-clear-pill {
+    margin-inline-end: 4px;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-align-demo][data-aligned="false"] .ca-clear-pill {
+    transform: translateX(8px);
+  }
+
+  /* Alignment rails spanning top to bottom behind/over the × icons */
+  .ca-rail {
+    position: absolute;
+    top: -10px;
+    bottom: -10px;
+    width: 0;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 220ms ease, border-color 220ms ease;
+  }
+  .ca-rail--target {
+    right: 19.5px;
+    border-right: 1.5px dashed var(--tv-inner-stroke);
+  }
+  [data-align-demo][data-aligned="false"] .ca-rail--target {
+    border-right-color: var(--color-line);
+  }
+  .ca-rail--pill {
+    right: 11.5px;
+    border-right: 1.5px dashed var(--tv-offset-stroke);
+    opacity: 0;
+  }
+  [data-align-demo][data-aligned="false"] .ca-rail--pill {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-clear-pill,
+    .ca-rail {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindSegmentedPills } from "@/lib/segmented-pill";
+
+  function initAlignDemos() {
+    bindSegmentedPills();
+    document.querySelectorAll<HTMLElement>("[data-align-demo]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const btns = root.querySelectorAll<HTMLButtonElement>("[data-mode]");
+      const readout = root.querySelector<HTMLElement>("[data-ca-readout]")!;
+      const caption = root.querySelector<HTMLElement>("[data-ca-caption]")!;
+
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const aligned = btn.dataset.mode === "on";
+          root.dataset.aligned = String(aligned);
+          btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          readout.textContent = aligned
+            ? root.dataset.readoutOn || ""
+            : root.dataset.readoutOff || "";
+          readout.style.color = aligned ? "var(--tv-inner-fg)" : "var(--tv-offset-fg)";
+          caption.textContent = aligned
+            ? root.dataset.captionOn || ""
+            : root.dataset.captionOff || "";
+        });
+      });
+    });
+  }
+
+  initAlignDemos();
+  document.addEventListener("astro:page-load", initAlignDemos);
+</script>

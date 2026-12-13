@@ -1,0 +1,424 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        groupLabel: "Estado do bug de margem negativa",
+        bugBtn: "Bug (−5px)",
+        fixedBtn: "Corrigido (24px)",
+        cardTitle: "Preferências salvas",
+        lineTag: "1lh = 20px",
+        tileTagBug: "tile 30px",
+        tileTagFixed: "tile 24px",
+        readoutBug: "--_my −5px · folga 5px → r 13px",
+        readoutFixed: "--_my 0px · folga 10px → r 8px",
+        captionBug:
+          "Repare no card de 40px: o bloco invade metade do padding e arredonda até 13px.",
+        captionFixed:
+          "Repare na altura subindo de 40px para 44px: sem margem negativa, a folga de 10px volta a respirar.",
+      }
+    : {
+        groupLabel: "Negative-margin bug state",
+        bugBtn: "Bug (−5px)",
+        fixedBtn: "Fixed (24px)",
+        cardTitle: "Preferences saved",
+        lineTag: "1lh = 20px",
+        tileTagBug: "30px tile",
+        tileTagFixed: "24px tile",
+        readoutBug: "--_my −5px · gap 5px → r 13px",
+        readoutFixed: "--_my 0px · gap 10px → r 8px",
+        captionBug:
+          "Watch the 40px card: the tile eats half the padding and rounds out to 13px.",
+        captionFixed:
+          "Notice the card grow from 40px to 44px: with zero negative margin, the 10px gap opens back up.",
+      };
+---
+
+<figure
+  class="not-prose my-8 sm:-mx-6"
+  data-neg-margin-demo
+  data-caption-bug={copy.captionBug}
+  data-caption-fixed={copy.captionFixed}
+  data-readout-bug={copy.readoutBug}
+  data-readout-fixed={copy.readoutFixed}
+  data-tile-bug={copy.tileTagBug}
+  data-tile-fixed={copy.tileTagFixed}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Top bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+      <div
+        data-segmented
+        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        role="group"
+        aria-label={copy.groupLabel}
+      >
+        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-pressed="true"
+          data-nm-mode="bug"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.bugBtn}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-nm-mode="fixed"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.fixedBtn}
+        </button>
+      </div>
+
+      <output
+        data-nm-readout
+        class="font-mono text-xs tabular-nums text-warn-accent"
+      >
+        {copy.readoutBug}
+      </output>
+    </div>
+
+    <!-- Stage: zoomed cross-section on left, 1:1 single-line card on right -->
+    <div class="grid gap-5 bg-canvas p-5 sm:grid-cols-[1.15fr_0.85fr] sm:items-center sm:p-6">
+      <!-- Left: zoomed single-line cross-section -->
+      <div class="flex items-center justify-center">
+        <svg viewBox="0 0 280 164" class="w-full max-w-[300px]" aria-hidden="true">
+          <!-- Outer card left cross-section (origin 16, 16; scale 3x => R=18 is 54, p=10 is 30, 1lh=20 is 60; extends straight off the right edge) -->
+          <path
+            data-nm-outer
+            d="M 290 16 L 70 16 A 54 54 0 0 0 16 70 L 16 82 A 54 54 0 0 0 70 136 L 290 136 Z"
+            fill="var(--nm-card-bg)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+
+          <!-- Top of 1lh band -->
+          <line
+            data-nm-band-top
+            x1="16"
+            y1="46"
+            x2="280"
+            y2="46"
+            stroke="var(--color-line)"
+            stroke-width="1"
+            stroke-dasharray="3 3"
+          />
+          <!-- Bottom of 1lh band -->
+          <line
+            data-nm-band-bot
+            x1="16"
+            y1="106"
+            x2="280"
+            y2="106"
+            stroke="var(--color-line)"
+            stroke-width="1"
+            stroke-dasharray="3 3"
+          />
+
+          <!-- 1lh (20px -> 60) title band on the right -->
+          <g data-nm-title-band transform="translate(0, 0)">
+            <rect
+              x="156"
+              y="46"
+              width="98"
+              height="60"
+              rx="6"
+              fill="var(--color-surface)"
+              stroke="var(--color-hairline)"
+              stroke-width="1"
+            />
+            <rect x="168" y="68" width="68" height="10" rx="5" fill="var(--color-heading)" opacity="0.28" />
+            <text
+              x="168"
+              y="95"
+              fill="var(--color-meta)"
+              font-family="var(--font-mono)"
+              font-size="10"
+            >
+              {copy.lineTag}
+            </text>
+          </g>
+
+          <!-- Icon tile: bug (30px -> 90, y=31, rx=39) vs fixed (24px -> 72, y=40, rx=24) -->
+          <rect
+            data-nm-tile
+            x="46"
+            y="31"
+            width="90"
+            height="90"
+            rx="39"
+            fill="var(--color-warn)"
+            stroke="var(--color-warn-accent)"
+            stroke-width="1.75"
+          />
+          <text
+            data-nm-tile-label
+            x="91"
+            y="80"
+            text-anchor="middle"
+            fill="var(--color-warn-accent)"
+            font-family="var(--font-mono)"
+            font-size="10"
+            font-weight="600"
+          >
+            {copy.tileTagBug}
+          </text>
+
+          <!-- Top gap remaining measurement (y=16 to tile top) -->
+          <line
+            data-nm-gap-line
+            x1="91"
+            y1="16"
+            x2="91"
+            y2="31"
+            stroke="var(--color-heading)"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+          <text
+            data-nm-gap-text
+            x="99"
+            y="27"
+            fill="var(--color-heading)"
+            font-family="var(--font-mono)"
+            font-size="10.5"
+            font-weight="600"
+          >
+            5px
+          </text>
+
+          <!-- -5px intrusion highlight (y=31 to y=46) -->
+          <g data-nm-intrusion opacity="1">
+            <line
+              x1="142"
+              y1="31"
+              x2="142"
+              y2="46"
+              stroke="var(--color-warn-accent)"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <text
+              x="149"
+              y="42"
+              fill="var(--color-warn-accent)"
+              font-family="var(--font-mono)"
+              font-size="10"
+              font-weight="600"
+            >
+              −5px
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Right: 1:1 single-line card -->
+      <div class="flex flex-col items-center justify-center gap-3">
+        <div
+          data-nm-card
+          class="nm-card flex w-full max-w-[236px] items-center gap-2.5 ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20"
+          style="border-radius: 18px; padding: 10px;"
+        >
+          <div
+            data-nm-live-tile
+            class="flex shrink-0 items-center justify-center bg-live-surface text-live ring-1 ring-edge/50"
+            style="width: 30px; height: 30px; border-radius: 13px; margin-block: -5px;"
+          >
+            <ToastIcon name="check" class="size-3.5" />
+          </div>
+          <span class="truncate text-[13px]/[20px] font-medium text-heading">
+            {copy.cardTitle}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-nm-caption>
+    {copy.captionBug}
+  </figcaption>
+</figure>
+
+<style>
+  [data-neg-margin-demo] {
+    --nm-card-bg: light-dark(white, var(--color-surface));
+  }
+  .nm-card {
+    background: var(--nm-card-bg);
+  }
+  .nm-card,
+  .nm-card * {
+    text-box-trim: none;
+  }
+</style>
+
+<script>
+  import { bindSegmentedPills } from "@/lib/segmented-pill";
+
+  function initNegMarginDemos() {
+    document
+      .querySelectorAll<HTMLElement>("[data-neg-margin-demo]")
+      .forEach((root) => {
+        if (root.dataset.ready === "true") return;
+        root.dataset.ready = "true";
+
+        const btns = root.querySelectorAll<HTMLButtonElement>("[data-nm-mode]");
+        const readout = root.querySelector<HTMLElement>("[data-nm-readout]")!;
+        const caption = root.querySelector<HTMLElement>("[data-nm-caption]")!;
+        const outerPath = root.querySelector<SVGPathElement>("[data-nm-outer]")!;
+        const bandTop = root.querySelector<SVGLineElement>("[data-nm-band-top]")!;
+        const bandBot = root.querySelector<SVGLineElement>("[data-nm-band-bot]")!;
+        const titleBand = root.querySelector<SVGGElement>("[data-nm-title-band]")!;
+        const tile = root.querySelector<SVGRectElement>("[data-nm-tile]")!;
+        const tileLabel = root.querySelector<SVGTextElement>("[data-nm-tile-label]")!;
+        const gapLine = root.querySelector<SVGLineElement>("[data-nm-gap-line]")!;
+        const gapText = root.querySelector<SVGTextElement>("[data-nm-gap-text]")!;
+        const intrusion = root.querySelector<SVGGElement>("[data-nm-intrusion]")!;
+        const liveTile = root.querySelector<HTMLElement>("[data-nm-live-tile]")!;
+
+        const prefersReduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        type State = {
+          cardBot: number;
+          bandDy: number;
+          y: number;
+          size: number;
+          rx: number;
+          liveSize: number;
+          liveR: number;
+          liveMy: number;
+          gapPx: number;
+        };
+
+        // Scale 3x: Bug = 40px card (y 16..136), 1lh 20px centered (46..106), tile 30px (31..121 => 5px top/bottom inset).
+        // Fixed = 44px card (y 16..148), tile 24px (46..118 => 10px top/bottom inset), 1lh 20px centered (52..112).
+        const BUG: State = { cardBot: 136, bandDy: 0, y: 31, size: 90, rx: 39, liveSize: 30, liveR: 13, liveMy: -5, gapPx: 5 };
+        const FIXED: State = { cardBot: 148, bandDy: 6, y: 46, size: 72, rx: 24, liveSize: 24, liveR: 8, liveMy: 0, gapPx: 10 };
+
+        let cur: State = { ...BUG };
+        let raf = 0;
+
+        function paint(s: State, isBug: boolean) {
+          const arcBotY = s.cardBot - 54;
+          outerPath.setAttribute(
+            "d",
+            `M 290 16 L 70 16 A 54 54 0 0 0 16 70 L 16 ${arcBotY.toFixed(1)} A 54 54 0 0 0 70 ${s.cardBot.toFixed(1)} L 290 ${s.cardBot.toFixed(1)} Z`,
+          );
+          const byTop = 46 + s.bandDy;
+          const byBot = 106 + s.bandDy;
+          bandTop.setAttribute("y1", byTop.toFixed(1));
+          bandTop.setAttribute("y2", byTop.toFixed(1));
+          bandBot.setAttribute("y1", byBot.toFixed(1));
+          bandBot.setAttribute("y2", byBot.toFixed(1));
+          titleBand.setAttribute("transform", `translate(0, ${s.bandDy.toFixed(1)})`);
+
+          tile.setAttribute("y", s.y.toFixed(1));
+          tile.setAttribute("width", s.size.toFixed(1));
+          tile.setAttribute("height", s.size.toFixed(1));
+          tile.setAttribute("rx", s.rx.toFixed(1));
+          tile.setAttribute("fill", isBug ? "var(--tv-offset-bg)" : "var(--tv-inner-bg)");
+          tile.setAttribute("stroke", isBug ? "var(--tv-offset-stroke)" : "var(--tv-inner-stroke)");
+
+          const cx = 46 + s.size / 2;
+          const cy = s.y + s.size / 2;
+          tileLabel.setAttribute("x", cx.toFixed(1));
+          tileLabel.setAttribute("y", (cy + 3.5).toFixed(1));
+          tileLabel.setAttribute("fill", isBug ? "var(--tv-offset-fg)" : "var(--tv-inner-fg)");
+          tileLabel.textContent = isBug
+            ? root.dataset.tileBug || ""
+            : root.dataset.tileFixed || "";
+
+          gapLine.setAttribute("x1", cx.toFixed(1));
+          gapLine.setAttribute("x2", cx.toFixed(1));
+          gapLine.setAttribute("y2", s.y.toFixed(1));
+          gapText.setAttribute("x", (cx + 8).toFixed(1));
+          gapText.setAttribute("y", (16 + (s.y - 16) / 2 + 3.5).toFixed(1));
+          gapText.textContent = `${Math.round(s.gapPx)}px`;
+
+          intrusion.setAttribute("opacity", isBug ? "1" : "0");
+
+          liveTile.style.width = `${s.liveSize.toFixed(1)}px`;
+          liveTile.style.height = `${s.liveSize.toFixed(1)}px`;
+          liveTile.style.borderRadius = `${s.liveR.toFixed(1)}px`;
+          liveTile.style.marginBlock = `${s.liveMy.toFixed(1)}px`;
+        }
+
+        function setMode(mode: "bug" | "fixed", animate: boolean) {
+          const isBug = mode === "bug";
+          const target = isBug ? BUG : FIXED;
+
+          btns.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.nmMode === mode)),
+          );
+          readout.textContent = isBug
+            ? root.dataset.readoutBug || ""
+            : root.dataset.readoutFixed || "";
+          readout.style.color = isBug
+            ? "var(--color-warn-accent)"
+            : "var(--color-note-accent)";
+          caption.textContent = isBug
+            ? root.dataset.captionBug || ""
+            : root.dataset.captionFixed || "";
+
+          window.cancelAnimationFrame(raf);
+          if (!animate || prefersReduced) {
+            cur = { ...target };
+            paint(cur, isBug);
+            return;
+          }
+
+          const from = { ...cur };
+          const start = performance.now();
+          const duration = 380;
+          const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+          function tick(now: number) {
+            const raw = Math.min(1, (now - start) / duration);
+            const k = ease(raw);
+            cur = {
+              cardBot: from.cardBot + (target.cardBot - from.cardBot) * k,
+              bandDy: from.bandDy + (target.bandDy - from.bandDy) * k,
+              y: from.y + (target.y - from.y) * k,
+              size: from.size + (target.size - from.size) * k,
+              rx: from.rx + (target.rx - from.rx) * k,
+              liveSize: from.liveSize + (target.liveSize - from.liveSize) * k,
+              liveR: from.liveR + (target.liveR - from.liveR) * k,
+              liveMy: from.liveMy + (target.liveMy - from.liveMy) * k,
+              gapPx: from.gapPx + (target.gapPx - from.gapPx) * k,
+            };
+            paint(cur, isBug);
+            if (raw < 1) raf = window.requestAnimationFrame(tick);
+          }
+          raf = window.requestAnimationFrame(tick);
+        }
+
+        btns.forEach((b) => {
+          b.addEventListener("click", () => {
+            setMode((b.dataset.nmMode as "bug" | "fixed") || "bug", true);
+          });
+        });
+
+        setMode("bug", false);
+      });
+  }
+
+  initNegMarginDemos();
+  bindSegmentedPills();
+  document.addEventListener("astro:page-load", () => {
+    initNegMarginDemos();
+    bindSegmentedPills();
+  });
+</script>

@@ -1,0 +1,663 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        expand: "Expandir",
+        collapse: "Recolher",
+        bugLabel: "Simular bug interpolate-size",
+        timerOnAction: "Timer na ação",
+        reset: "Resetar",
+        clearAll: "Limpar tudo",
+        closeLabel: "Fechar",
+        empty: "Pilha vazia. Use Resetar.",
+        statusCollapsed: "Pilha recolhida · {n} toasts (use Expandir)",
+        statusSingle: "1 toast ativo · pilha não precisa expandir",
+        statusEmpty: "0 toasts ativos",
+        statusExpandedOk: "Simulação · offsetHeight: 60px + 10px de folga = 70px",
+        statusExpandedBug:
+          "Simulação (bug) · offsetHeight no meio da transição: 46px + 10px = 56px (−14px, cards se sobrepõem)",
+        caption:
+          "Dispense o primeiro toast para ver o próximo subir, ative o timer no botão de ação ou simule o bug de interpolate-size.",
+        toasts: [
+          {
+            id: 1,
+            title: "Rascunho salvo",
+            desc: "Sincronizado no armazenamento local.",
+            action: "Desfazer",
+            tone: "success",
+          },
+          {
+            id: 2,
+            title: "Backup concluído",
+            desc: "3 arquivos atualizados sem conflito.",
+            action: null,
+            tone: "info",
+          },
+          {
+            id: 3,
+            title: "Conexão instável",
+            desc: "Tentaremos reenviar em instantes.",
+            action: null,
+            tone: "warn",
+          },
+        ],
+      }
+    : {
+        expand: "Expand",
+        collapse: "Collapse",
+        bugLabel: "Simulate interpolate-size bug",
+        timerOnAction: "Timer on action",
+        reset: "Reset",
+        clearAll: "Clear all",
+        closeLabel: "Close",
+        empty: "Stack empty. Use Reset.",
+        statusCollapsed: "Stack collapsed · {n} toasts (use Expand)",
+        statusSingle: "1 active toast · nothing to expand",
+        statusEmpty: "0 active toasts",
+        statusExpandedOk: "Simulation · offsetHeight: 60px + 10px gap = 70px",
+        statusExpandedBug:
+          "Simulation (bug) · mid-transition offsetHeight: 46px + 10px = 56px (−14px, cards overlap)",
+        caption:
+          "Dismiss the front toast to watch the next one slide up, turn on the timer around the action button, or simulate the interpolate-size bug.",
+        toasts: [
+          {
+            id: 1,
+            title: "Draft saved",
+            desc: "Synced to local storage just now.",
+            action: "Undo",
+            tone: "success",
+          },
+          {
+            id: 2,
+            title: "Backup complete",
+            desc: "3 files updated with no conflicts.",
+            action: null,
+            tone: "info",
+          },
+          {
+            id: 3,
+            title: "Flaky connection",
+            desc: "We will retry sending in a moment.",
+            action: null,
+            tone: "warn",
+          },
+        ],
+      };
+---
+
+<figure
+  class="not-prose my-8 sm:-mx-6"
+  data-toast-demo
+  data-label-expand={copy.expand}
+  data-label-collapse={copy.collapse}
+  data-status-collapsed={copy.statusCollapsed}
+  data-status-single={copy.statusSingle}
+  data-status-empty={copy.statusEmpty}
+  data-status-expanded-ok={copy.statusExpandedOk}
+  data-status-expanded-bug={copy.statusExpandedBug}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          aria-expanded="false"
+          data-btn-expand
+          class="ts-btn rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-heading ring-1 ring-edge transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {copy.expand}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-btn-timer-action
+          class="ts-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {copy.timerOnAction}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-btn-bug
+          class="ts-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {copy.bugLabel}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        data-btn-reset
+        class="ts-btn rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
+      >
+        {copy.reset}
+      </button>
+    </div>
+
+    <!-- Stage (fixed min-h prevents 26px page layout shift on expand) -->
+    <div class="relative flex min-h-[304px] flex-col items-center justify-end bg-canvas px-4 pt-6 pb-6 sm:px-8">
+      <div class="relative w-full max-w-[372px]">
+        <!-- Clear all pill: 4px wrap padding + 6px button right padding + 10px half icon = 20px, matching card's 10px + 10px -->
+        <div
+          data-clear-wrap
+          inert
+          class="ts-clear-wrap mb-2.5 flex justify-end pe-[4px]"
+        >
+          <button
+            type="button"
+            data-btn-clear-all
+            class="ts-clear-btn inline-flex cursor-pointer items-center gap-1.5 rounded-[16px] py-1 ps-3 pe-[6px] text-xs font-medium text-heading ring-1 ring-edge shadow-sm shadow-black/5 transition-colors hover:bg-surface-hover dark:shadow-black/20"
+          >
+            <span>{copy.clearAll}</span>
+            <span class="inline-flex size-5 items-center justify-center">
+              <ToastIcon name="close" />
+            </span>
+          </button>
+        </div>
+
+        <!-- Persistent toast cards -->
+        <div
+          data-stack-list
+          class="ts-stack-list relative w-full"
+          style="height: 88px;"
+        >
+          <div
+            data-empty-msg
+            aria-hidden="true"
+            class="ts-empty-msg pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-meta opacity-0"
+          >
+            {copy.empty}
+          </div>
+
+          {copy.toasts.map((toast) => (
+            <div
+              data-toast-card
+              data-toast-id={toast.id}
+              data-depth="0"
+              class="ts-card"
+            >
+              <div data-card-inner class="ts-card-inner">
+                <div
+                  class:list={[
+                    "ts-icon",
+                    toast.tone === "success" && "bg-live-surface text-live",
+                    toast.tone === "info" && "bg-note text-note-accent",
+                    toast.tone === "warn" && "bg-warn text-warn-accent",
+                  ]}
+                >
+                  {toast.tone === "success" && <ToastIcon name="check" />}
+                  {toast.tone === "info" && <ToastIcon name="info" />}
+                  {toast.tone === "warn" && <ToastIcon name="warn" />}
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-0.5">
+                  <span class="truncate text-[13px]/[20px] font-medium text-heading">
+                    {toast.title}
+                  </span>
+                  <span class="truncate text-xs/[16px] text-meta">
+                    {toast.desc}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-end">
+                  {toast.action ? (
+                    <button
+                      type="button"
+                      data-dismiss={toast.id}
+                      class="relative inline-flex h-6 cursor-pointer items-center justify-center rounded-[6px] bg-surface-hover px-2.5 text-xs font-medium text-heading ring-1 ring-edge transition-colors hover:bg-canvas"
+                    >
+                      <svg
+                        data-action-ring
+                        aria-hidden="true"
+                        class="pointer-events-none absolute hidden overflow-visible text-heading"
+                        style="inset: 0.75px; width: calc(100% - 1.5px); height: calc(100% - 1.5px);"
+                      >
+                        <rect
+                          x="0"
+                          y="0"
+                          width="100%"
+                          height="100%"
+                          rx="5.5"
+                          ry="5.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          opacity="0.16"
+                        />
+                        <rect
+                          x="0"
+                          y="0"
+                          width="100%"
+                          height="100%"
+                          rx="5.5"
+                          ry="5.5"
+                          pathLength="100"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          class="ts-ring-arc"
+                        />
+                      </svg>
+                      <span>{toast.action}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      data-dismiss={toast.id}
+                      data-close-btn
+                      aria-label={copy.closeLabel}
+                      class="ts-close-btn relative inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-heading hover:bg-surface-hover"
+                    >
+                      <svg
+                        data-close-ring
+                        viewBox="0 0 22 22"
+                        aria-hidden="true"
+                        class="ts-close-ring pointer-events-none absolute -inset-0.5 size-6 -rotate-90 text-meta"
+                      >
+                        <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.2" />
+                        <circle cx="11" cy="11" r="9.5" pathLength="100" fill="none" stroke="currentColor" stroke-width="1.5" class="ts-ring-arc" />
+                      </svg>
+                      <ToastIcon name="close" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom measurement readout -->
+    <div
+      data-status-bar
+      class="border-t border-hairline px-4 py-2.5 font-mono text-[11px] tabular-nums text-meta"
+    >
+      {copy.statusCollapsed}
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta">
+    {copy.caption}
+  </figcaption>
+</figure>
+
+<style>
+  .ts-btn,
+  .ts-toggle {
+    cursor: pointer;
+    text-box-trim: none;
+  }
+  .ts-toggle[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: var(--color-primary-label);
+    --tw-ring-color: var(--color-edge);
+  }
+
+  .ts-clear-btn {
+    background: light-dark(white, var(--color-surface));
+    text-box-trim: none;
+  }
+
+  .ts-clear-wrap {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity 180ms ease-out,
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ts-clear-wrap[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .ts-stack-list {
+    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ts-empty-msg {
+    transition: opacity 200ms ease-out;
+  }
+
+  /* Solid opaque toast cards with subtle solid depth steps */
+  .ts-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    padding: 10px;
+    border-radius: 16px;
+    background: light-dark(white, var(--color-surface));
+    box-shadow:
+      0 0 0 1px var(--color-edge),
+      0 4px 12px -2px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.2));
+    transform-origin: top center;
+    will-change: transform, opacity;
+    transition:
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease-out,
+      background-color 220ms ease-out;
+  }
+  .ts-card[data-depth="1"] {
+    background: light-dark(var(--color-stone-50), var(--color-surface));
+  }
+  .ts-card[data-depth="2"] {
+    background: light-dark(var(--color-stone-100), var(--color-surface));
+  }
+
+  .ts-card,
+  .ts-card * {
+    text-box-trim: none;
+  }
+
+  .ts-card-inner {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: start;
+    transition: opacity 180ms ease-out;
+  }
+
+  .ts-close-btn {
+    transition:
+      opacity 180ms ease-out,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease;
+  }
+
+  .ts-close-ring {
+    transition: opacity 180ms ease-out;
+  }
+
+  .ts-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ts-card[data-entering="true"] .ts-icon {
+    animation: ts-tile-enter 380ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  }
+
+  @keyframes ts-tile-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Normalized via pathLength="100" so every ring radius animates smoothly without stalling */
+  .ts-ring-arc {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    animation: ts-countdown 7s linear infinite;
+  }
+
+  @keyframes ts-countdown {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ts-card,
+    .ts-card-inner,
+    .ts-stack-list,
+    .ts-clear-wrap,
+    .ts-empty-msg,
+    .ts-close-btn,
+    .ts-close-ring {
+      transition: none !important;
+    }
+    .ts-card[data-entering="true"] .ts-icon,
+    .ts-ring-arc {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  function initToastDemos() {
+    document.querySelectorAll<HTMLElement>("[data-toast-demo]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const listEl = root.querySelector<HTMLElement>("[data-stack-list]")!;
+      const clearWrap = root.querySelector<HTMLElement>("[data-clear-wrap]")!;
+      const emptyMsg = root.querySelector<HTMLElement>("[data-empty-msg]")!;
+      const statusBar = root.querySelector<HTMLElement>("[data-status-bar]")!;
+
+      const btnExpand = root.querySelector<HTMLButtonElement>("[data-btn-expand]")!;
+      const btnBug = root.querySelector<HTMLButtonElement>("[data-btn-bug]")!;
+      const btnTimerAction = root.querySelector<HTMLButtonElement>("[data-btn-timer-action]")!;
+      const btnReset = root.querySelector<HTMLButtonElement>("[data-btn-reset]")!;
+      const btnClearAll = root.querySelector<HTMLButtonElement>("[data-btn-clear-all]")!;
+
+      const cards = Array.from(
+        root.querySelectorAll<HTMLElement>("[data-toast-card]"),
+      );
+      let activeIds = cards.map((c) => Number(c.dataset.toastId));
+      let expanded = false;
+      let bugOn = false;
+      let timerOnAction = false;
+
+      cards.forEach((card) => {
+        const icon = card.querySelector<HTMLElement>(".ts-icon");
+        icon?.addEventListener("animationend", () => {
+          card.dataset.entering = "false";
+        });
+      });
+
+      function sync(pulseEnter = false) {
+        const count = activeIds.length;
+        const canExpand = count > 1;
+        if (!canExpand) expanded = false;
+
+        btnExpand.disabled = !canExpand;
+        btnExpand.setAttribute("aria-expanded", String(expanded));
+        btnExpand.textContent = expanded
+          ? root.dataset.labelCollapse || ""
+          : root.dataset.labelExpand || "";
+
+        btnBug.disabled = !canExpand;
+        btnBug.setAttribute("aria-pressed", String(bugOn && canExpand));
+
+        const hasActionToast = activeIds.includes(1);
+        btnTimerAction.disabled = !hasActionToast;
+        btnTimerAction.setAttribute("aria-pressed", String(timerOnAction && hasActionToast));
+
+        // Accurate status bar per state
+        if (count === 0) {
+          statusBar.textContent = root.dataset.statusEmpty || "";
+          statusBar.style.color = "var(--color-meta)";
+        } else if (count === 1) {
+          statusBar.textContent = root.dataset.statusSingle || "";
+          statusBar.style.color = "var(--color-meta)";
+        } else if (!expanded) {
+          statusBar.textContent = (root.dataset.statusCollapsed || "").replace(
+            "{n}",
+            String(count),
+          );
+          statusBar.style.color = "var(--color-meta)";
+        } else if (bugOn) {
+          statusBar.textContent = root.dataset.statusExpandedBug || "";
+          statusBar.style.color = "var(--color-warn-accent)";
+        } else {
+          statusBar.textContent = root.dataset.statusExpandedOk || "";
+          statusBar.style.color = "var(--color-meta)";
+        }
+
+        const showClear = expanded && count > 1;
+        clearWrap.dataset.visible = String(showClear);
+        clearWrap.inert = !showClear;
+
+        emptyMsg.style.opacity = count === 0 ? "1" : "0";
+        emptyMsg.setAttribute("aria-hidden", String(count > 0));
+
+        const cardH = 60;
+        // Normal: 60px card + 10px gap = 70px; Bug: 46px measured + 10px gap = 56px (-14px, 4px overlap)
+        const expandedStep = bugOn ? 56 : 70;
+        const collapsedStep = 14;
+        const totalH =
+          count === 0
+            ? cardH
+            : expanded
+              ? cardH + (count - 1) * expandedStep
+              : cardH + (count - 1) * collapsedStep;
+        listEl.style.height = `${totalH}px`;
+
+        cards.forEach((card) => {
+          const id = Number(card.dataset.toastId);
+          const idx = activeIds.indexOf(id);
+          const inner = card.querySelector<HTMLElement>("[data-card-inner]")!;
+
+          const actionRing = card.querySelector<SVGElement>("[data-action-ring]");
+          if (actionRing) {
+            actionRing.classList.toggle("hidden", !timerOnAction);
+          }
+
+          if (idx === -1) {
+            card.inert = true;
+            card.style.opacity = "0";
+            card.style.transform = "translateY(16px) scale(0.95)";
+            card.style.pointerEvents = "none";
+            card.style.zIndex = "0";
+            return;
+          }
+
+          const isFront = idx === 0;
+          const interactive = isFront || expanded;
+          card.inert = !interactive;
+          card.dataset.depth = expanded ? "0" : String(Math.min(idx, 2));
+          card.style.opacity = "1";
+          card.style.pointerEvents = interactive ? "auto" : "none";
+          card.style.zIndex = String(count - idx);
+
+          // Hide inner text/icons on collapsed rear cards so no slivers peek through
+          inner.style.opacity = interactive ? "1" : "0";
+
+          if (expanded) {
+            const y = -(idx * expandedStep);
+            card.style.transform = `translateY(${y}px) scale(1)`;
+          } else {
+            const y = -(idx * collapsedStep);
+            const scale = 1 - idx * 0.05;
+            card.style.transform = `translateY(${y}px) scale(${scale})`;
+          }
+
+          const closeBtn = card.querySelector<HTMLButtonElement>("[data-close-btn]");
+          const closeRing = card.querySelector<SVGElement>("[data-close-ring]");
+          if (closeBtn) {
+            closeBtn.style.opacity = interactive ? "1" : "0";
+            closeBtn.style.transform = interactive ? "scale(1)" : "scale(0.8)";
+            closeBtn.style.pointerEvents = interactive ? "auto" : "none";
+          }
+          if (closeRing) {
+            closeRing.style.opacity = isFront ? "1" : "0";
+          }
+
+          if (pulseEnter) {
+            card.dataset.entering = "false";
+            void card.offsetWidth;
+            card.dataset.entering = "true";
+          }
+        });
+      }
+
+      function restartFrontRings() {
+        const frontId = activeIds[0];
+        if (frontId === undefined) return;
+        const frontCard = root.querySelector<HTMLElement>(`[data-toast-id="${frontId}"]`);
+        if (!frontCard) return;
+        frontCard.querySelectorAll<SVGGeometryElement>(".ts-ring-arc").forEach((el) => {
+          el.style.animation = "none";
+          void el.getBoundingClientRect();
+          el.style.animation = "";
+        });
+      }
+
+      root.querySelectorAll<HTMLButtonElement>("[data-dismiss]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.dismiss);
+          const wasFront = activeIds[0] === id;
+          activeIds = activeIds.filter((item) => item !== id);
+          sync(false);
+          if (wasFront) restartFrontRings();
+
+          // Move focus cleanly to the newly promoted front toast button or Reset
+          const nextId = activeIds[0];
+          if (nextId !== undefined) {
+            const nextBtn = root.querySelector<HTMLButtonElement>(
+              `[data-dismiss="${nextId}"]`,
+            );
+            nextBtn?.focus();
+          } else {
+            btnReset.focus();
+          }
+        });
+      });
+
+      btnExpand.addEventListener("click", () => {
+        expanded = !expanded;
+        sync(false);
+      });
+
+      btnBug.addEventListener("click", () => {
+        bugOn = !bugOn;
+        if (bugOn && activeIds.length > 1) expanded = true;
+        sync(false);
+      });
+
+      btnTimerAction.addEventListener("click", () => {
+        timerOnAction = !timerOnAction;
+        sync(false);
+      });
+
+      btnClearAll.addEventListener("click", () => {
+        activeIds = [];
+        expanded = false;
+        sync(false);
+        btnReset.focus();
+      });
+
+      btnReset.addEventListener("click", () => {
+        activeIds = cards.map((c) => Number(c.dataset.toastId));
+        expanded = false;
+        bugOn = false;
+        timerOnAction = false;
+        sync(true);
+        restartFrontRings();
+      });
+
+      sync(true);
+    });
+  }
+
+  initToastDemos();
+  document.addEventListener("astro:page-load", initToastDemos);
+</script>

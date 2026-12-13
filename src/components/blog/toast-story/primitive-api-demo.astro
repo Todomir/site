@@ -1,0 +1,862 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        groupLabel: "Componentes construídos sobre a mesma receita de moldura",
+        rootTitle: "ds-slot-frame (slotFrameRecipe)",
+        rootSub: "bordas concêntricas · espaçamento · alinhamento",
+        hostFrameTitle: "SlotFrame",
+        hostFrameSub: "quebra por padrão",
+        hostControlTitle: "Control",
+        hostControlSub: "size=\"auto\"",
+        nodes: {
+          alert: { name: "Alert", owns: "status + tom" },
+          toast: { name: "Toast", owns: "timer + pilha" },
+          dialog: { name: "DialogHeader", owns: "título + foco" },
+          button: { name: "Button", owns: "ação + grupo" },
+        },
+        toastTitle: "Rascunho salvo",
+        toastDesc: "Sincronizado no armazenamento local.",
+        toastAction: "Desfazer",
+        alertTitle: "Conexão instável",
+        alertDesc: "Algumas alterações serão reenviadas ao reconectar.",
+        closeLabel: "Fechar",
+        dialogTitle: "Exportar preferências",
+        dialogDesc: "Inclui atalhos, tema e layout do workspace.",
+        dialogFile: "workspace-config.json",
+        dialogMeta: "12 kB · JSON",
+        dialogCancel: "Cancelar",
+        dialogConfirm: "Exportar",
+        buttonTitle: "Sincronizar agora",
+        buttonDesc: "Última cópia há 2 minutos",
+        buttonTag: "⌘S",
+        caption: "Selecione um nó para ver o preview e o JSX real.",
+      }
+    : {
+        groupLabel: "Components built on the shared frame recipe",
+        rootTitle: "ds-slot-frame (slotFrameRecipe)",
+        rootSub: "concentric corners · spacing · alignment",
+        hostFrameTitle: "SlotFrame",
+        hostFrameSub: "wraps by default",
+        hostControlTitle: "Control",
+        hostControlSub: "size=\"auto\"",
+        nodes: {
+          alert: { name: "Alert", owns: "status + tone" },
+          toast: { name: "Toast", owns: "timer + stack" },
+          dialog: { name: "DialogHeader", owns: "title + focus" },
+          button: { name: "Button", owns: "action + group" },
+        },
+        toastTitle: "Draft saved",
+        toastDesc: "Synced to local storage.",
+        toastAction: "Undo",
+        alertTitle: "Unstable connection",
+        alertDesc: "Pending changes will retry once you reconnect.",
+        closeLabel: "Close",
+        dialogTitle: "Export preferences",
+        dialogDesc: "Includes shortcuts, theme, and workspace layout.",
+        dialogFile: "workspace-config.json",
+        dialogMeta: "12 kB · JSON",
+        dialogCancel: "Cancel",
+        dialogConfirm: "Export",
+        buttonTitle: "Sync now",
+        buttonDesc: "Last backup 2 minutes ago",
+        buttonTag: "⌘S",
+        caption: "Select any node to inspect its preview and real JSX.",
+      };
+---
+
+<figure
+  class="not-prose my-7 sm:-mx-6"
+  data-primitive-demo
+  data-tab="toast"
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Interactive 3-tier architecture tree matching commit 8763ff4 -->
+    <div class="border-b border-hairline bg-canvas px-3 pt-6 pb-5 sm:px-6">
+      <div class="mx-auto w-full max-w-[540px]">
+        <!-- Tier 0: Root shared recipe -->
+        <div class="flex flex-col items-center">
+          <div class="pa-root-pill rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold text-heading sm:px-5 sm:text-xs">
+            {copy.rootTitle}
+          </div>
+          <p class="mt-2 text-center text-[11px] leading-snug text-meta">
+            {copy.rootSub}
+          </p>
+        </div>
+
+        <!-- Connector 0 -> 1: Root (270) -> SlotFrame (178) & Control (454) -->
+        <svg
+          viewBox="0 0 540 30"
+          class="mt-1 block h-7 w-full"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+            <path
+              data-flow-tier="frame"
+              class="pa-rail"
+              d="M 270 1 L 270 11 Q 270 16 260 16 L 188 16 Q 178 16 178 21 L 178 29"
+            />
+            <path
+              data-flow-tier="control"
+              class="pa-rail"
+              d="M 270 1 L 270 11 Q 270 16 280 16 L 444 16 Q 454 16 454 21 L 454 29"
+            />
+          </g>
+        </svg>
+
+        <!-- Tier 1: Mid-tier hosts (crisp HTML so labels stay legible on 360px mobile) -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="col-span-2 flex justify-center">
+            <div data-host-pill="frame" class="pa-host-pill w-full max-w-[164px]">
+              <span class="pa-host-title">{copy.hostFrameTitle}</span>
+              <span class="pa-host-sub">{copy.hostFrameSub}</span>
+            </div>
+          </div>
+          <div class="flex justify-center">
+            <div data-host-pill="control" class="pa-host-pill w-full max-w-[144px]">
+              <span class="pa-host-title">{copy.hostControlTitle}</span>
+              <span class="pa-host-sub">{copy.hostControlSub}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector 1 -> 2: SlotFrame (178) -> Alert (86) & DialogHeader (270); Control (454) -> Button (454) -->
+        <svg
+          viewBox="0 0 540 34"
+          class="block h-8 w-full"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+            <path
+              data-flow-path="alert"
+              class="pa-rail"
+              d="M 178 1 L 178 10 Q 178 15 168 15 L 96 15 Q 86 15 86 20 L 86 27"
+            />
+            <path
+              data-flow-path="dialog"
+              class="pa-rail"
+              d="M 178 1 L 178 10 Q 178 15 188 15 L 260 15 Q 270 15 270 20 L 270 27"
+            />
+            <path
+              data-flow-path="button"
+              class="pa-rail"
+              d="M 454 1 L 454 27"
+            />
+          </g>
+        </svg>
+
+        <!-- Crisp arrowheads aligned 1:1 to the 3 column centers without horizontal stretching -->
+        <div class="-mt-1.5 grid grid-cols-3 gap-2 sm:gap-3" aria-hidden="true">
+          <div class="flex justify-center">
+            <svg width="10" height="8" viewBox="0 0 10 8" class="block">
+              <polygon data-flow-arrow="alert" class="pa-arrow" points="5,8 0,0 10,0" />
+            </svg>
+          </div>
+          <div class="flex justify-center">
+            <svg width="10" height="8" viewBox="0 0 10 8" class="block">
+              <polygon data-flow-arrow="dialog" class="pa-arrow" points="5,8 0,0 10,0" />
+            </svg>
+          </div>
+          <div class="flex justify-center">
+            <svg width="10" height="8" viewBox="0 0 10 8" class="block">
+              <polygon data-flow-arrow="button" class="pa-arrow" points="5,8 0,0 10,0" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tier 2 + Tier 3 interactive component buttons (Toast hangs directly below Alert in col 1) -->
+        <div
+          class="mt-1 grid grid-cols-3 items-start gap-2 sm:gap-3"
+          role="group"
+          aria-label={copy.groupLabel}
+        >
+          <!-- Column 1: Alert -> Toast -->
+          <div class="flex min-w-0 flex-col items-stretch">
+            <button type="button" aria-pressed="false" data-node="alert" class="pa-node">
+              <span class="pa-node-dot" aria-hidden="true"></span>
+              <span class="pa-node-title">{copy.nodes.alert.name}</span>
+              <span class="pa-node-owns">{copy.nodes.alert.owns}</span>
+            </button>
+
+            <div class="flex flex-col items-center py-0.5" aria-hidden="true">
+              <svg width="12" height="24" viewBox="0 0 12 24" class="block">
+                <path data-flow-path="toast" class="pa-rail" fill="none" stroke-linecap="round" d="M 6 0 L 6 16" />
+                <polygon data-flow-arrow="toast" class="pa-arrow" points="6,23 1,15 11,15" />
+              </svg>
+            </div>
+
+            <button type="button" aria-pressed="true" data-node="toast" class="pa-node">
+              <span class="pa-node-dot" aria-hidden="true"></span>
+              <span class="pa-node-title">{copy.nodes.toast.name}</span>
+              <span class="pa-node-owns">{copy.nodes.toast.owns}</span>
+            </button>
+          </div>
+
+          <!-- Column 2: DialogHeader -->
+          <button type="button" aria-pressed="false" data-node="dialog" class="pa-node">
+            <span class="pa-node-dot" aria-hidden="true"></span>
+            <span class="pa-node-title">{copy.nodes.dialog.name}</span>
+            <span class="pa-node-owns">{copy.nodes.dialog.owns}</span>
+          </button>
+
+          <!-- Column 3: Button -->
+          <button type="button" aria-pressed="false" data-node="button" class="pa-node">
+            <span class="pa-node-dot" aria-hidden="true"></span>
+            <span class="pa-node-title">{copy.nodes.button.name}</span>
+            <span class="pa-node-owns">{copy.nodes.button.owns}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live preview stage (fixed height to prevent layout shift across tabs) -->
+    <div class="pa-stage flex h-[220px] items-center justify-center border-b border-hairline bg-canvas px-4 sm:px-8">
+      <!-- 1. Alert (real alert.tsx soft warning surface + solid warning icon tile + interactive close button) -->
+      <div
+        data-pa-preview="alert"
+        hidden
+        class="pa-ds-alert flex w-full max-w-[364px] items-start gap-[11px] rounded-[18px] p-[11px]"
+      >
+        <div class="pa-ds-alert-icon flex size-[38px] shrink-0 items-center justify-center rounded-[8px]">
+          <ToastIcon name="warn" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="pa-ds-alert-title text-[13.5px]/[20px] font-medium tracking-[-0.01em]">{copy.alertTitle}</p>
+          <p class="pa-ds-alert-desc mt-[2px] text-[12px]/[16px]">{copy.alertDesc}</p>
+        </div>
+        <button
+          type="button"
+          aria-label={copy.closeLabel}
+          class="pa-press pa-ds-alert-close inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px]"
+        >
+          <ToastIcon name="close" />
+        </button>
+      </div>
+
+      <!-- 2. Toast (real toast.tsx surface Alert + solid success icon tile + floating shadow + interactive action button) -->
+      <div
+        data-pa-preview="toast"
+        class="pa-ds-toast flex w-full max-w-[364px] items-start gap-[11px] rounded-[19px] p-[11px]"
+      >
+        <div class="pa-ds-toast-icon flex size-[38px] shrink-0 items-center justify-center rounded-[8px]">
+          <ToastIcon name="check" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="pa-ds-ink text-[13.5px]/[20px] font-medium tracking-[-0.01em]">{copy.toastTitle}</p>
+          <p class="pa-ds-muted mt-[2px] truncate text-[12px]/[16px]">{copy.toastDesc}</p>
+        </div>
+        <button
+          type="button"
+          class="pa-press pa-ds-neutral-btn relative inline-flex h-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] px-2.5 text-[12px] font-semibold"
+        >
+          <svg
+            aria-hidden="true"
+            class="pa-ds-ink pointer-events-none absolute overflow-visible"
+            style="inset: 0.75px; width: calc(100% - 1.5px); height: calc(100% - 1.5px);"
+          >
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              rx="7.25"
+              ry="7.25"
+              pathLength="100"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-dasharray="68 100"
+              stroke-linecap="round"
+            />
+          </svg>
+          {copy.toastAction}
+        </button>
+      </div>
+
+      <!-- 3. Complete Tray-style Dialog (outer sunken tray shell 16px + raised concentric DialogCard 12px + recessed footer) -->
+      <section
+        data-pa-preview="dialog"
+        hidden
+        class="pa-ds-dialog-tray w-full max-w-[372px] rounded-[16px] p-[3px]"
+      >
+        <div class="pa-ds-dialog-card overflow-hidden rounded-[12px]">
+          <header class="pa-ds-dialog-header flex items-start gap-3 px-3.5 py-2.5">
+            <div class="pa-ds-dialog-icon flex size-[36px] shrink-0 items-center justify-center rounded-[8px]">
+              <ToastIcon name="info" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="pa-ds-ink text-[13.5px]/[19px] font-semibold tracking-[-0.01em]">{copy.dialogTitle}</h3>
+              <p class="pa-ds-muted mt-[2px] text-[12px]/[16px]">{copy.dialogDesc}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={copy.closeLabel}
+              class="pa-press pa-ds-quiet-btn inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px]"
+            >
+              <ToastIcon name="close" />
+            </button>
+          </header>
+
+          <div class="px-3.5 py-2.5">
+            <div class="pa-ds-field flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[11.5px]">
+              <span class="pa-ds-ink font-mono font-medium">{copy.dialogFile}</span>
+              <span class="pa-ds-muted font-mono">{copy.dialogMeta}</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-end gap-2 px-3 pt-2.5 pb-2">
+          <button
+            type="button"
+            class="pa-press pa-ds-tray-neutral-btn inline-flex h-[30px] cursor-pointer items-center justify-center rounded-[8px] px-3 text-[12px] font-semibold"
+          >
+            {copy.dialogCancel}
+          </button>
+          <button
+            type="button"
+            class="pa-press pa-ds-primary-btn inline-flex h-[30px] cursor-pointer items-center justify-center rounded-[8px] px-3.5 text-[12px] font-semibold"
+          >
+            {copy.dialogConfirm}
+          </button>
+        </footer>
+      </section>
+
+      <!-- 4. Real <button> (real button.tsx emphasis="primary" size="auto" align="start" + .press + <kbd>) -->
+      <button
+        type="button"
+        data-pa-preview="button"
+        hidden
+        class="pa-press pa-ds-primary-btn pa-ds-auto-btn flex w-full max-w-[348px] cursor-pointer items-start gap-[11px] rounded-[8px] p-[11px] text-start"
+      >
+        <span class="pa-ds-primary-tile flex size-[38px] shrink-0 items-center justify-center rounded-[6px]" aria-hidden="true">
+          <ToastIcon name="sync" />
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <span class="text-[13.5px]/[20px] font-semibold tracking-[-0.01em]">{copy.buttonTitle}</span>
+          <span class="pa-ds-on-primary-muted truncate text-[12px]/[16px] font-normal">{copy.buttonDesc}</span>
+        </span>
+        <kbd class="pa-ds-primary-kbd self-center rounded-[5px] px-1.5 py-0.5 font-mono text-[11px] font-medium">
+          {copy.buttonTag}
+        </kbd>
+      </button>
+    </div>
+
+    <!-- Code panel (real 8763ff4 JSX) -->
+    <div class="min-w-0 bg-surface px-5 py-4">
+      <pre data-pa-code="alert" hidden class="pa-pre" tabindex="0"><code><span class="pa-tag">&lt;Alert</span> <span class="pa-attr">tone</span>=<span class="pa-str">"warning"</span> <span class="pa-attr">role</span>=<span class="pa-str">"status"</span><span class="pa-tag">&gt;</span>
+  <span class="pa-tag">&lt;AlertIcon /&gt;</span>
+  <span class="pa-tag">&lt;AlertContent&gt;</span>
+    <span class="pa-tag">&lt;AlertTitle&gt;</span>{copy.alertTitle}<span class="pa-tag">&lt;/AlertTitle&gt;</span>
+    <span class="pa-tag">&lt;AlertDescription&gt;</span>{copy.alertDesc}<span class="pa-tag">&lt;/AlertDescription&gt;</span>
+  <span class="pa-tag">&lt;/AlertContent&gt;</span>
+  <span class="pa-tag">&lt;AlertClose</span> <span class="pa-attr">onClick</span>=<span class="pa-num">{"{dismiss}"}</span> <span class="pa-tag">/&gt;</span>
+<span class="pa-tag">&lt;/Alert&gt;</span></code></pre>
+
+      <pre data-pa-code="toast" class="pa-pre" tabindex="0"><code><span class="pa-fn">manager</span>.<span class="pa-fn">add</span>({"{"}
+  <span class="pa-attr">type</span>: <span class="pa-str">"success"</span>,
+  <span class="pa-attr">title</span>: <span class="pa-str">"{copy.toastTitle}"</span>,
+  <span class="pa-attr">description</span>: <span class="pa-str">"{copy.toastDesc}"</span>,
+  <span class="pa-attr">timeout</span>: <span class="pa-num">5000</span>,
+  <span class="pa-attr">data</span>: {"{"} <span class="pa-attr">showActionTimer</span>: <span class="pa-num">true</span> {"}"},
+  <span class="pa-attr">actionProps</span>: {"{"} <span class="pa-attr">children</span>: <span class="pa-str">"{copy.toastAction}"</span>, <span class="pa-attr">onClick</span>: undo {"}"},
+{"}"})</code></pre>
+
+      <pre data-pa-code="dialog" hidden class="pa-pre" tabindex="0"><code><span class="pa-tag">&lt;DialogPopup&gt;</span>
+  <span class="pa-tag">&lt;DialogCard&gt;</span>
+    <span class="pa-tag">&lt;DialogHeader</span> <span class="pa-attr">render</span>=<span class="pa-num">{"{"}</span><span class="pa-tag">&lt;header /&gt;</span><span class="pa-num">{"}"}</span><span class="pa-tag">&gt;</span>
+      <span class="pa-tag">&lt;DialogSlot</span> <span class="pa-attr">tone</span>=<span class="pa-str">"accent"</span> <span class="pa-attr">aria-hidden</span>=<span class="pa-str">"true"</span><span class="pa-tag">&gt;&lt;Icon</span> <span class="pa-attr">name</span>=<span class="pa-str">"info"</span> <span class="pa-tag">/&gt;&lt;/DialogSlot&gt;</span>
+      <span class="pa-tag">&lt;DialogContent&gt;</span>
+        <span class="pa-tag">&lt;DialogTitle&gt;</span>{copy.dialogTitle}<span class="pa-tag">&lt;/DialogTitle&gt;</span>
+        <span class="pa-tag">&lt;DialogDescription&gt;</span>{copy.dialogDesc}<span class="pa-tag">&lt;/DialogDescription&gt;</span>
+      <span class="pa-tag">&lt;/DialogContent&gt;</span>
+      <span class="pa-tag">&lt;DialogClose /&gt;</span>
+    <span class="pa-tag">&lt;/DialogHeader&gt;</span>
+    <span class="pa-tag">&lt;DialogBody&gt;</span>...<span class="pa-tag">&lt;/DialogBody&gt;</span>
+  <span class="pa-tag">&lt;/DialogCard&gt;</span>
+  <span class="pa-tag">&lt;DialogFooter&gt;</span>...<span class="pa-tag">&lt;/DialogFooter&gt;</span>
+<span class="pa-tag">&lt;/DialogPopup&gt;</span></code></pre>
+
+      <pre data-pa-code="button" hidden class="pa-pre" tabindex="0"><code><span class="pa-tag">&lt;Button</span> <span class="pa-attr">emphasis</span>=<span class="pa-str">"primary"</span> <span class="pa-attr">size</span>=<span class="pa-str">"auto"</span> <span class="pa-attr">align</span>=<span class="pa-str">"start"</span> <span class="pa-attr">onClick</span>=<span class="pa-num">{"{sync}"}</span><span class="pa-tag">&gt;</span>
+  <span class="pa-tag">&lt;ButtonSlot</span> <span class="pa-attr">tone</span>=<span class="pa-str">"accent"</span> <span class="pa-attr">aria-hidden</span>=<span class="pa-str">"true"</span><span class="pa-tag">&gt;&lt;Icon</span> <span class="pa-attr">name</span>=<span class="pa-str">"cycle"</span> <span class="pa-tag">/&gt;&lt;/ButtonSlot&gt;</span>
+  <span class="pa-tag">&lt;ButtonContent</span> <span class="pa-attr">className</span>=<span class="pa-str">"wrap-anywhere"</span><span class="pa-tag">&gt;</span>
+    <span class="pa-tag">&lt;ButtonLabel&gt;</span>{copy.buttonTitle}<span class="pa-tag">&lt;/ButtonLabel&gt;</span>
+    <span class="pa-tag">&lt;ButtonDescription&gt;</span>{copy.buttonDesc}<span class="pa-tag">&lt;/ButtonDescription&gt;</span>
+  <span class="pa-tag">&lt;/ButtonContent&gt;</span>
+  <span class="pa-tag">&lt;ButtonSlot</span> <span class="pa-attr">kind</span>=<span class="pa-str">"text"</span> <span class="pa-attr">className</span>=<span class="pa-str">"self-center"</span><span class="pa-tag">&gt;&lt;kbd</span> <span class="pa-attr">aria-hidden</span>=<span class="pa-str">"true"</span><span class="pa-tag">&gt;</span>{copy.buttonTag}<span class="pa-tag">&lt;/kbd&gt;&lt;/ButtonSlot&gt;</span>
+<span class="pa-tag">&lt;/Button&gt;</span></code></pre>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta">
+    {copy.caption}
+  </figcaption>
+</figure>
+
+<style>
+  [data-primitive-demo] {
+    --pa-card-bg: light-dark(white, var(--color-surface));
+    --pa-rail-idle: light-dark(#b5afa7, #57534e);
+  }
+  [data-primitive-demo] * {
+    text-box-trim: none;
+  }
+
+  /* Non-clickable structural layers: flat, muted surface, dashed border */
+  .pa-root-pill {
+    background: var(--color-surface);
+    border: 1px dashed var(--color-line);
+    color: var(--color-meta);
+  }
+
+  .pa-rail {
+    stroke: var(--pa-rail-idle);
+    stroke-width: 1.75;
+    transition: stroke 200ms ease, stroke-width 200ms ease;
+  }
+  .pa-arrow {
+    fill: var(--pa-rail-idle);
+    transition: fill 200ms ease;
+  }
+
+  .pa-host-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border-radius: 10px;
+    padding: 5px 8px;
+    background: var(--color-surface);
+    border: 1px dashed var(--color-line);
+    text-align: center;
+    transition: border-color 200ms ease, color 200ms ease;
+  }
+  .pa-host-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--color-lead);
+  }
+  .pa-host-sub {
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    line-height: 1.25;
+    color: var(--color-meta);
+  }
+
+  /* Clickable component buttons: raised tactile surface, solid border, radio dot */
+  .pa-node {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 12px;
+    padding: 13px 6px 9px;
+    background: var(--pa-card-bg);
+    border: 1.25px solid var(--color-edge);
+    box-shadow:
+      0 1px 2px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.25)),
+      0 2px 6px -2px light-dark(oklch(0 0 0 / 0.05), oklch(0 0 0 / 0.2));
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 120ms ease;
+  }
+  .pa-node:hover {
+    border-color: var(--tv-pad-stroke);
+    background: light-dark(var(--color-canvas), var(--color-surface-hover));
+  }
+  .pa-node:active {
+    transform: translateY(0.5px);
+  }
+  .pa-node:focus-visible {
+    outline: 2px solid var(--tv-pad-stroke);
+    outline-offset: 2px;
+  }
+  .pa-node[aria-pressed="true"] {
+    background: var(--tv-pad-bg);
+    border-color: var(--tv-pad-stroke);
+    box-shadow:
+      inset 0 0 0 0.5px var(--tv-pad-stroke),
+      0 2px 8px -3px color-mix(in oklch, var(--tv-pad-stroke) 32%, transparent);
+  }
+  .pa-node-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    border: 1.25px solid var(--color-line);
+    background: transparent;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .pa-node:hover .pa-node-dot {
+    border-color: var(--tv-pad-stroke);
+  }
+  .pa-node[aria-pressed="true"] .pa-node-dot {
+    border-color: var(--tv-pad-stroke);
+    background: var(--tv-pad-stroke);
+  }
+  .pa-node-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+    transition: color 180ms ease;
+  }
+  .pa-node[aria-pressed="true"] .pa-node-title {
+    color: var(--tv-pad-fg);
+  }
+  .pa-node-owns {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    line-height: 1.25;
+    color: var(--color-meta);
+  }
+  @media (min-width: 640px) {
+    .pa-host-title {
+      font-size: 11px;
+    }
+    .pa-node {
+      padding: 10px 10px;
+    }
+    .pa-node-title {
+      font-size: 12px;
+      letter-spacing: normal;
+    }
+    .pa-node-owns {
+      font-size: 10.5px;
+    }
+  }
+
+  /* Active branch highlighting across all three tiers (Toast lights up SlotFrame -> Alert -> Toast) */
+  [data-primitive-demo][data-tab="alert"] [data-flow-tier="frame"],
+  [data-primitive-demo][data-tab="toast"] [data-flow-tier="frame"],
+  [data-primitive-demo][data-tab="dialog"] [data-flow-tier="frame"],
+  [data-primitive-demo][data-tab="button"] [data-flow-tier="control"],
+  [data-primitive-demo][data-tab="alert"] [data-flow-path="alert"],
+  [data-primitive-demo][data-tab="toast"] [data-flow-path="alert"],
+  [data-primitive-demo][data-tab="toast"] [data-flow-path="toast"],
+  [data-primitive-demo][data-tab="dialog"] [data-flow-path="dialog"],
+  [data-primitive-demo][data-tab="button"] [data-flow-path="button"] {
+    stroke: var(--tv-pad-stroke);
+    stroke-width: 2.25;
+  }
+  [data-primitive-demo][data-tab="alert"] [data-host-pill="frame"],
+  [data-primitive-demo][data-tab="toast"] [data-host-pill="frame"],
+  [data-primitive-demo][data-tab="dialog"] [data-host-pill="frame"],
+  [data-primitive-demo][data-tab="button"] [data-host-pill="control"] {
+    border-color: var(--tv-pad-stroke);
+  }
+  [data-primitive-demo][data-tab="toast"] [data-node="alert"] {
+    border-color: color-mix(in srgb, var(--tv-pad-stroke) 55%, var(--color-edge));
+  }
+  [data-primitive-demo][data-tab="alert"] [data-flow-arrow="alert"],
+  [data-primitive-demo][data-tab="toast"] [data-flow-arrow="alert"],
+  [data-primitive-demo][data-tab="toast"] [data-flow-arrow="toast"],
+  [data-primitive-demo][data-tab="dialog"] [data-flow-arrow="dialog"],
+  [data-primitive-demo][data-tab="button"] [data-flow-arrow="button"] {
+    fill: var(--tv-pad-stroke);
+    opacity: 1;
+  }
+
+  /* Site's own warm stone + Harmony palette applied to the real-app component layouts */
+  .pa-stage {
+    --ds-layer: light-dark(white, var(--color-surface));
+    --ds-field: light-dark(var(--color-stone-100), var(--color-stone-900));
+    --ds-ink: var(--color-heading);
+    --ds-muted: var(--color-meta);
+    --ds-edge: var(--color-edge);
+    --ds-neutral-bg: light-dark(var(--color-stone-100), var(--color-stone-800));
+    --ds-neutral-hover: light-dark(var(--color-stone-200), var(--color-stone-700));
+    --ds-neutral-active: light-dark(var(--color-stone-300), var(--color-stone-600));
+    --ds-quiet-hover: var(--color-surface-hover);
+    --ds-quiet-active: var(--color-line);
+    --ds-primary: light-dark(var(--color-orange-700), var(--color-orange-400));
+    --ds-primary-hover: light-dark(var(--color-orange-800), var(--color-orange-300));
+    --ds-primary-press: light-dark(var(--color-orange-900), var(--color-orange-200));
+    --ds-on-primary: light-dark(var(--color-stone-50), var(--color-stone-950));
+    --ds-primary-soft: var(--color-note);
+    --ds-primary-ink: var(--color-note-accent);
+    --ds-success-solid: light-dark(var(--color-green-600), var(--color-green-400));
+    --ds-on-success: light-dark(var(--color-stone-50), var(--color-stone-950));
+    --ds-warning-soft: var(--color-warn);
+    --ds-warning-soft-2: var(--color-warn-selection);
+    --ds-warning-solid: light-dark(var(--color-amber-600), var(--color-amber-400));
+    --ds-on-warning: light-dark(var(--color-stone-50), var(--color-stone-950));
+    --ds-warning-ink: var(--color-warn-accent);
+    --ds-floating-shadow:
+      0 1px 2px light-dark(oklch(0.14 0.004 60 / 0.05), oklch(0.04 0 0 / 0.28)),
+      0 12px 28px -6px light-dark(oklch(0.14 0.004 60 / 0.12), oklch(0 0 0 / 0.44)),
+      0 2px 8px -2px light-dark(oklch(0.14 0.004 60 / 0.07), oklch(0 0 0 / 0.28));
+  }
+
+  /* Real-app .press feedback (styles.css:250) */
+  .pa-press {
+    --press-x: 0.99;
+    --press-y: 0.96;
+    transform-origin: bottom;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      scale 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .pa-press:active {
+    transition-duration: 0ms;
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.14);
+    scale: var(--press-x) var(--press-y);
+  }
+  .pa-press:focus-visible {
+    outline: 2px solid var(--ds-primary-ink);
+    outline-offset: 2px;
+  }
+
+  .pa-ds-ink { color: var(--ds-ink); }
+  .pa-ds-muted { color: var(--ds-muted); }
+
+  /* Reset any blog prose typography bleed while keeping real <h3> / <p> / <kbd> tags */
+  .pa-stage h3,
+  .pa-stage p {
+    margin: 0;
+  }
+  .pa-stage h3 {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .pa-stage p + p,
+  .pa-stage h3 + p {
+    margin-top: 2px;
+  }
+
+  /* 1. Alert (soft warning callout + solid warning tile) */
+  .pa-ds-alert {
+    background: var(--ds-warning-soft);
+    border: 1px solid color-mix(in oklab, var(--ds-warning-solid) 24%, transparent);
+  }
+  .pa-ds-alert-icon {
+    background: var(--ds-warning-solid);
+    color: var(--ds-on-warning);
+  }
+  .pa-ds-alert-title {
+    color: color-mix(in oklab, var(--ds-ink) 78%, var(--ds-warning-ink));
+  }
+  .pa-ds-alert-desc {
+    color: color-mix(in oklab, var(--ds-ink) 58%, var(--ds-warning-ink));
+  }
+  .pa-ds-alert-close {
+    --press-x: 0.94;
+    --press-y: 0.94;
+    transform-origin: center;
+    color: color-mix(in oklab, var(--ds-ink) 78%, var(--ds-warning-ink));
+    background: transparent;
+  }
+  .pa-ds-alert-close:hover {
+    background: var(--ds-warning-soft-2);
+  }
+  .pa-ds-alert-close:active {
+    background: color-mix(in oklab, var(--ds-warning-soft-2) 86%, var(--ds-warning-ink));
+  }
+
+  /* 2. Toast (raised surface card + solid success tile + floating shadow) */
+  .pa-ds-toast {
+    background: var(--ds-layer);
+    border: 1px solid var(--ds-edge);
+    box-shadow: var(--ds-floating-shadow);
+  }
+  .pa-ds-toast-icon {
+    background: var(--ds-success-solid);
+    color: var(--ds-on-success);
+  }
+
+  /* 3. Complete Tray-style Dialog (sunken carved tray + raised bevel inner card + recessed footer) */
+  .pa-ds-dialog-tray {
+    background: light-dark(var(--color-stone-100), var(--color-stone-900));
+    border: 1px solid light-dark(oklch(0.14 0.004 60 / 0.16), oklch(1 0 0 / 0.14));
+    box-shadow:
+      inset 0 1px 2px light-dark(oklch(0.14 0.004 60 / 0.06), oklch(0 0 0 / 0.45)),
+      var(--ds-floating-shadow);
+  }
+  .pa-ds-dialog-card {
+    background: var(--ds-layer);
+    border: 1px solid light-dark(oklch(0.14 0.004 60 / 0.13), oklch(1 0 0 / 0.11));
+    box-shadow:
+      0 1px 2px light-dark(oklch(0.14 0.004 60 / 0.08), oklch(0 0 0 / 0.45)),
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.08));
+  }
+  .pa-ds-dialog-header {
+    border-bottom: 1px solid var(--ds-edge);
+  }
+  .pa-ds-dialog-icon {
+    background: var(--ds-primary-soft);
+    color: var(--ds-primary-ink);
+  }
+  .pa-ds-field {
+    background: var(--ds-field);
+    border: 1px solid var(--ds-edge);
+  }
+  .pa-ds-tray-neutral-btn {
+    background: light-dark(var(--color-stone-200), var(--color-stone-800));
+    color: var(--ds-ink);
+  }
+  .pa-ds-tray-neutral-btn:hover {
+    background: light-dark(var(--color-stone-300), var(--color-stone-700));
+  }
+  .pa-ds-tray-neutral-btn:active {
+    background: light-dark(var(--color-stone-400), var(--color-stone-600));
+  }
+
+  /* Real-app buttons: quiet close, neutral, and primary */
+  .pa-ds-quiet-btn {
+    --press-x: 0.94;
+    --press-y: 0.94;
+    transform-origin: center;
+    color: var(--ds-muted);
+    background: transparent;
+  }
+  .pa-ds-quiet-btn:hover {
+    color: var(--ds-ink);
+    background: var(--ds-quiet-hover);
+  }
+  .pa-ds-quiet-btn:active {
+    color: var(--ds-ink);
+    background: var(--ds-quiet-active);
+  }
+
+  .pa-ds-neutral-btn {
+    background: var(--ds-neutral-bg);
+    color: var(--ds-ink);
+  }
+  .pa-ds-neutral-btn:hover {
+    background: var(--ds-neutral-hover);
+  }
+  .pa-ds-neutral-btn:active {
+    background: var(--ds-neutral-active);
+  }
+
+  .pa-ds-primary-btn {
+    background: var(--ds-primary);
+    color: var(--ds-on-primary);
+  }
+  .pa-ds-primary-btn:hover {
+    background: var(--ds-primary-hover);
+  }
+  .pa-ds-primary-btn:active {
+    background: var(--ds-primary-press);
+  }
+  .pa-ds-auto-btn {
+    --press-x: 0.992;
+    --press-y: 0.97;
+    box-shadow: 0 1px 2px light-dark(oklch(0.14 0.004 250 / 0.12), oklch(0 0 0 / 0.3));
+  }
+  .pa-ds-primary-tile {
+    background: color-mix(in srgb, var(--ds-on-primary) 16%, transparent);
+    color: var(--ds-on-primary);
+  }
+  .pa-ds-on-primary-muted {
+    color: color-mix(in srgb, var(--ds-on-primary) 80%, transparent);
+  }
+  .pa-ds-primary-kbd {
+    background: color-mix(in srgb, var(--ds-on-primary) 16%, transparent);
+    color: var(--ds-on-primary);
+  }
+
+  .pa-pre {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-x: auto;
+    color: var(--color-lead);
+  }
+  .pa-tag { color: light-dark(#116329, #7ee787); }
+  .pa-fn { color: light-dark(#005cc5, #79b8ff); }
+  .pa-attr { color: light-dark(#6f42c1, #d2a8ff); }
+  .pa-str { color: light-dark(#0a3069, #a5d6ff); }
+  .pa-num { color: light-dark(#005cc5, #79b8ff); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pa-rail,
+    .pa-arrow,
+    .pa-host-pill,
+    .pa-node,
+    .pa-node-dot,
+    .pa-node-title,
+    .pa-press {
+      transition: none;
+    }
+    .pa-node:active,
+    .pa-press:active {
+      transform: none;
+      scale: none;
+    }
+  }
+</style>
+
+<script>
+  function initPrimitiveDemos() {
+    document.querySelectorAll<HTMLElement>("[data-primitive-demo]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const nodes = root.querySelectorAll<HTMLButtonElement>("[data-node]");
+      const previews = root.querySelectorAll<HTMLElement>("[data-pa-preview]");
+      const codes = root.querySelectorAll<HTMLElement>("[data-pa-code]");
+
+      function selectTab(tab: string) {
+        root.dataset.tab = tab;
+        nodes.forEach((n) => n.setAttribute("aria-pressed", String(n.dataset.node === tab)));
+        previews.forEach((p) => {
+          p.hidden = p.dataset.paPreview !== tab;
+        });
+        codes.forEach((c) => {
+          c.hidden = c.dataset.paCode !== tab;
+        });
+        const tierKey = tab === "button" ? "control" : "frame";
+        const activeTier = root.querySelector<SVGPathElement>(`[data-flow-tier="${tierKey}"]`);
+        activeTier?.parentElement?.appendChild(activeTier);
+        const pathKey = tab === "toast" ? "alert" : tab;
+        const activePath = root.querySelector<SVGPathElement>(`[data-flow-path="${pathKey}"]`);
+        activePath?.parentElement?.appendChild(activePath);
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener("click", () => selectTab(node.dataset.node || "toast"));
+      });
+
+      selectTab("toast");
+    });
+  }
+
+  initPrimitiveDemos();
+  document.addEventListener("astro:page-load", initPrimitiveDemos);
+</script>

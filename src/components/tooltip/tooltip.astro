@@ -1,0 +1,522 @@
+---
+export type TooltipSide = "top" | "bottom" | "start" | "end";
+
+type Props = {
+  /** Preferred side relative to the anchor. Flips automatically if clipped by the viewport. */
+  side?: TooltipSide;
+  /** Optional open delay in milliseconds on pointer hover (keyboard focus opens immediately). */
+  delay?: number;
+};
+
+const { side = "top", delay = 0 } = Astro.props;
+---
+
+<ab-tooltip data-side={side} data-delay={delay > 0 ? String(delay) : undefined}>
+  <slot />
+</ab-tooltip>
+
+<style is:global>
+  ab-tooltip {
+    display: contents;
+  }
+
+  /* Built-in inline trigger styles (used by <TooltipTrigger>) */
+  [data-tooltip-trigger] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    border: 0;
+    margin: 0;
+    vertical-align: baseline;
+    cursor: help;
+    text-box-trim: none;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-meta);
+    transition:
+      background-color 140ms ease,
+      text-decoration-color 140ms ease;
+  }
+  [data-tooltip-trigger="prose"] {
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 0 2px;
+    border-radius: var(--radius-sm);
+  }
+  [data-tooltip-trigger="code"] {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    line-height: 1.35;
+    color: var(--color-lead);
+    background-color: var(--color-hairline);
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+  [data-tooltip-trigger]:hover,
+  [data-tooltip-trigger][data-tooltip-open="true"] {
+    background-color: var(--color-surface-hover);
+    text-decoration-color: var(--color-heading);
+  }
+  [data-tooltip-trigger]:focus-visible {
+    outline: 2px solid var(--color-heading);
+    outline-offset: 2px;
+  }
+
+  /* Tooltip surface (top layer via popover="manual" + CSS Anchor Positioning) */
+  [data-tooltip-content] {
+    --tt-gap: 8px;
+    --tt-shift-x: 0px;
+    --tt-shift-y: 4px;
+
+    margin: 0;
+    padding: 8px 11px;
+    border: 1px solid light-dark(#8b857c, #78716c);
+    border-radius: 10px;
+    background: light-dark(#ffffff, #23201e);
+    color: var(--color-heading);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: normal;
+    text-align: start;
+    text-wrap: pretty;
+    text-box-trim: none;
+    max-width: min(288px, calc(100vw - 24px));
+    width: max-content;
+    box-shadow:
+      0 6px 20px -4px light-dark(rgba(28, 25, 23, 0.14), rgba(0, 0, 0, 0.45)),
+      0 2px 6px -2px light-dark(rgba(28, 25, 23, 0.08), rgba(0, 0, 0, 0.3));
+    overflow: visible;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translate(var(--tt-shift-x), var(--tt-shift-y));
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+  }
+
+  /* Consistent inline code & kbd styling inside rich tooltips, inside or outside .prose */
+  [data-tooltip-content] code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-heading);
+    background-color: var(--color-hairline);
+    padding: 0.08em 0.32em;
+    border-radius: 4px;
+  }
+  [data-tooltip-content] kbd {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    color: var(--color-heading);
+    background-color: var(--color-surface-hover);
+    border: 1px solid var(--color-edge);
+    padding: 0.05em 0.32em;
+    border-radius: 4px;
+  }
+
+  /* Transparent hover bridge on all sides so crossing the 8px gap never drops hover (WCAG 1.4.13) */
+  [data-tooltip-content]::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    z-index: -1;
+  }
+
+  ab-tooltip[data-side="bottom"] > [data-tooltip-content] {
+    --tt-shift-y: -4px;
+  }
+  ab-tooltip[data-side="start"] > [data-tooltip-content] {
+    --tt-shift-x: 4px;
+    --tt-shift-y: 0px;
+  }
+  ab-tooltip[data-side="end"] > [data-tooltip-content] {
+    --tt-shift-x: -4px;
+    --tt-shift-y: 0px;
+  }
+
+  [data-tooltip-content]:popover-open {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  @starting-style {
+    [data-tooltip-content]:popover-open {
+      opacity: 0;
+      transform: translate(var(--tt-shift-x), var(--tt-shift-y));
+    }
+  }
+
+  /* Native CSS Anchor Positioning (Baseline Newly Available: Chrome 125+, Safari 26+, Firefox 147+) */
+  @supports (anchor-name: --a) and (position-area: top) {
+    [data-tooltip-content] {
+      position: fixed;
+      inset: auto;
+      position-area: top span-all;
+      justify-self: anchor-center;
+      position-try-fallbacks: flip-block;
+      margin-block: var(--tt-gap);
+      margin-inline: 12px;
+    }
+
+    ab-tooltip[data-side="bottom"] > [data-tooltip-content] {
+      position-area: bottom span-all;
+      justify-self: anchor-center;
+      position-try-fallbacks: flip-block;
+    }
+
+    ab-tooltip[data-side="start"] > [data-tooltip-content] {
+      position-area: inline-start span-all;
+      align-self: anchor-center;
+      position-try-fallbacks: flip-inline, flip-block;
+      margin-inline: var(--tt-gap);
+      margin-block: 12px;
+    }
+
+    ab-tooltip[data-side="end"] > [data-tooltip-content] {
+      position-area: inline-end span-all;
+      align-self: anchor-center;
+      position-try-fallbacks: flip-inline, flip-block;
+      margin-inline: var(--tt-gap);
+      margin-block: 12px;
+    }
+  }
+
+  /* Pre-Baseline fallback positioned via JS coordinates inside top layer */
+  @supports not ((anchor-name: --a) and (position-area: top)) {
+    [data-tooltip-content] {
+      position: fixed;
+      inset: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-tooltip-trigger],
+    [data-tooltip-content] {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const INTERACTIVE_SELECTOR = [
+    "[data-tooltip-trigger]",
+    "button:not([disabled])",
+    "a[href]",
+    "input:not([disabled])",
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    "summary",
+    "[tabindex]:not([tabindex='-1'])",
+  ].join(",");
+
+  let uidCounter = 0;
+  let activeInstance: AbTooltip | null = null;
+
+  const supportsAnchor =
+    typeof CSS !== "undefined" &&
+    CSS.supports("anchor-name", "--a") &&
+    CSS.supports("position-area", "top");
+
+  class AbTooltip extends HTMLElement {
+    private ac: AbortController | null = null;
+    private triggerEl: HTMLElement | null = null;
+    private contentEl: HTMLElement | null = null;
+    private isOpen = false;
+    private hoverTrigger = false;
+    private hoverContent = false;
+    private focused = false;
+    private dismissedByEscape = false;
+    private openTimer = 0;
+    private closeTimer = 0;
+    private touchWasOpen = false;
+
+    connectedCallback() {
+      this.setup();
+    }
+
+    private setup(retried = false) {
+      this.cleanup();
+
+      const content = this.querySelector<HTMLElement>(":scope > [data-tooltip-content]");
+      const trigger = this.findTrigger(content);
+      if (!trigger || !content) {
+        if (!retried) queueMicrotask(() => this.setup(true));
+        return;
+      }
+
+      this.triggerEl = trigger;
+      this.contentEl = content;
+
+      // Wire unique ID, aria-describedby (non-destructive), and CSS Anchor pair
+      const tipId = content.id || `ab-tip-${++uidCounter}`;
+      content.id = tipId;
+
+      const existingDesc = (trigger.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!existingDesc.includes(tipId)) {
+        trigger.setAttribute("aria-describedby", [...existingDesc, tipId].join(" "));
+      }
+
+      const anchorName = `--${tipId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+      trigger.style.setProperty("anchor-name", anchorName);
+      content.style.setProperty("position-anchor", anchorName);
+
+      const isInlineTrigger = trigger.hasAttribute("data-tooltip-trigger");
+      const hoverDelay = Math.max(0, Number(this.dataset.delay ?? 0) || 0);
+
+      this.ac = new AbortController();
+      const { signal } = this.ac;
+
+      trigger.addEventListener(
+        "pointerenter",
+        (e) => {
+          if (e.pointerType === "touch") return;
+          this.hoverTrigger = true;
+          window.clearTimeout(this.closeTimer);
+          if (hoverDelay > 0 && !this.isOpen) {
+            window.clearTimeout(this.openTimer);
+            this.openTimer = window.setTimeout(() => {
+              if (this.hoverTrigger) this.open();
+            }, hoverDelay);
+          } else {
+            this.open();
+          }
+        },
+        { signal },
+      );
+
+      trigger.addEventListener(
+        "pointerleave",
+        (e) => {
+          if (e.pointerType === "touch") return;
+          this.hoverTrigger = false;
+          window.clearTimeout(this.openTimer);
+          if (!this.hoverContent && !this.focused) {
+            this.dismissedByEscape = false;
+            this.scheduleClose();
+          }
+        },
+        { signal },
+      );
+
+      content.addEventListener(
+        "pointerenter",
+        (e) => {
+          if (e.pointerType === "touch") return;
+          this.hoverContent = true;
+          window.clearTimeout(this.closeTimer);
+        },
+        { signal },
+      );
+
+      content.addEventListener(
+        "pointerleave",
+        (e) => {
+          if (e.pointerType === "touch") return;
+          this.hoverContent = false;
+          if (!this.hoverTrigger && !this.focused) {
+            this.dismissedByEscape = false;
+            this.scheduleClose();
+          }
+        },
+        { signal },
+      );
+
+      trigger.addEventListener(
+        "focus",
+        () => {
+          this.focused = true;
+          this.open();
+        },
+        { signal },
+      );
+
+      trigger.addEventListener(
+        "blur",
+        () => {
+          this.focused = false;
+          this.dismissedByEscape = false;
+          if (!this.hoverTrigger && !this.hoverContent) {
+            this.closeNow();
+          }
+        },
+        { signal },
+      );
+
+      if (isInlineTrigger) {
+        trigger.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.pointerType === "touch") {
+              this.touchWasOpen = this.isOpen;
+            }
+          },
+          { signal },
+        );
+
+        trigger.addEventListener(
+          "click",
+          (e) => {
+            const isTouch =
+              (e as PointerEvent).pointerType === "touch" ||
+              window.matchMedia("(hover: none)").matches;
+            this.dismissedByEscape = false;
+            if (isTouch && this.touchWasOpen) {
+              this.closeNow();
+            } else {
+              this.open();
+            }
+          },
+          { signal },
+        );
+      } else {
+        // Real action triggers (buttons, links) keep their native click; close tooltip cleanly
+        trigger.addEventListener(
+          "click",
+          () => {
+            this.closeNow();
+          },
+          { signal },
+        );
+      }
+
+      // WCAG 1.4.13 Dismissible: Escape closes without moving pointer or keyboard focus
+      document.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key === "Escape" && this.isOpen) {
+            this.dismissedByEscape = true;
+            this.closeNow();
+          }
+        },
+        { signal },
+      );
+
+      // Dismiss on outside tap/click (essential for touch devices)
+      document.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (!this.isOpen) return;
+          const target = e.target as Node | null;
+          if (target && !trigger.contains(target) && !content.contains(target)) {
+            this.hoverTrigger = false;
+            this.hoverContent = false;
+            this.dismissedByEscape = false;
+            this.closeNow();
+          }
+        },
+        { signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.cleanup();
+    }
+
+    private findTrigger(content: HTMLElement | null): HTMLElement | null {
+      for (const child of Array.from(this.children)) {
+        if (child === content) continue;
+        if (child.matches(INTERACTIVE_SELECTOR)) return child as HTMLElement;
+        const nested = child.querySelector<HTMLElement>(INTERACTIVE_SELECTOR);
+        if (nested) return nested;
+      }
+      return null;
+    }
+
+    private positionFallback() {
+      if (supportsAnchor || !this.triggerEl || !this.contentEl) return;
+      const t = this.triggerEl.getBoundingClientRect();
+      const b = this.contentEl.getBoundingClientRect();
+      const side = this.dataset.side ?? "top";
+      const gap = 8;
+      const margin = 12;
+      const rtl = getComputedStyle(this.triggerEl).direction === "rtl";
+
+      let top = t.top - b.height - gap;
+      let left = t.left + t.width / 2 - b.width / 2;
+
+      if (side === "bottom") {
+        top = t.bottom + gap;
+        if (top + b.height > window.innerHeight - margin) top = t.top - b.height - gap;
+      } else if (side === "start" || side === "end") {
+        const placeRight = (side === "end" && !rtl) || (side === "start" && rtl);
+        top = t.top + t.height / 2 - b.height / 2;
+        left = placeRight ? t.right + gap : t.left - b.width - gap;
+        if (left < margin || left + b.width > window.innerWidth - margin) {
+          left = placeRight ? t.left - b.width - gap : t.right + gap;
+        }
+      } else if (top < margin) {
+        top = t.bottom + gap;
+      }
+
+      top = Math.max(margin, Math.min(top, window.innerHeight - b.height - margin));
+      left = Math.max(margin, Math.min(left, window.innerWidth - b.width - margin));
+      this.contentEl.style.top = `${top}px`;
+      this.contentEl.style.left = `${left}px`;
+    }
+
+    open() {
+      window.clearTimeout(this.closeTimer);
+      window.clearTimeout(this.openTimer);
+      if (this.dismissedByEscape || !this.triggerEl || !this.contentEl) return;
+
+      // Mutual exclusion: close any other open tooltip immediately
+      if (activeInstance && activeInstance !== this) {
+        activeInstance.closeNow();
+      }
+      activeInstance = this;
+
+      if (!this.isOpen) {
+        try {
+          this.contentEl.showPopover();
+        } catch {
+          // Already open
+        }
+        this.isOpen = true;
+        this.triggerEl.dataset.tooltipOpen = "true";
+      }
+      if (!supportsAnchor) this.positionFallback();
+    }
+
+    closeNow() {
+      window.clearTimeout(this.closeTimer);
+      window.clearTimeout(this.openTimer);
+      if (!this.isOpen || !this.triggerEl || !this.contentEl) return;
+      try {
+        this.contentEl.hidePopover();
+      } catch {
+        // Already closed
+      }
+      this.isOpen = false;
+      delete this.triggerEl.dataset.tooltipOpen;
+      if (activeInstance === this) activeInstance = null;
+    }
+
+    private scheduleClose() {
+      window.clearTimeout(this.closeTimer);
+      this.closeTimer = window.setTimeout(() => {
+        if (!this.hoverTrigger && !this.hoverContent && !this.focused) {
+          this.closeNow();
+        }
+      }, 150);
+    }
+
+    private cleanup() {
+      this.closeNow();
+      this.ac?.abort();
+      this.ac = null;
+    }
+  }
+
+  if (!customElements.get("ab-tooltip")) {
+    customElements.define("ab-tooltip", AbTooltip);
+  }
+</script>

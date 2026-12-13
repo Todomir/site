@@ -1,0 +1,570 @@
+---
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        sameLabel: "Mesmo raio",
+        concLabel: "Concêntrico (R − p)",
+        toolbarLabel: "Geometria do canto",
+        showCircles: "Mostrar círculos",
+        pause: "Pausar",
+        play: "Retomar",
+        caption:
+          "Uma régua percorrendo os dois cantos em sincronia. Com raios iguais, a distância na diagonal passa de 14 px; descontando a folga (R − p), o traço fica reto em 10,0 px.",
+      }
+    : {
+        sameLabel: "Same radius",
+        concLabel: "Concentric (R − p)",
+        toolbarLabel: "Corner geometry",
+        showCircles: "Show circles",
+        pause: "Pause",
+        play: "Play",
+        caption:
+          "One ruler sweeping both corners in sync. Equal radii push the diagonal gap past 14 px; subtracting the gap (R − p) holds the trace flat at 10.0 px.",
+      };
+---
+
+<figure
+  class="not-prose my-8 sm:-mx-6"
+  data-concentric-ruler
+  data-locale={locale}
+  data-circles="false"
+  data-label-pause={copy.pause}
+  data-label-play={copy.play}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-2.5">
+      <span class="text-xs font-medium text-meta">{copy.toolbarLabel}</span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          aria-pressed="false"
+          data-toggle-pause
+          class="cr-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
+        >
+          {copy.pause}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-toggle-circles
+          class="cr-toggle rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-meta ring-1 ring-edge transition-colors hover:text-heading"
+        >
+          {copy.showCircles}
+        </button>
+      </div>
+    </div>
+
+    <div class="grid divide-y divide-hairline sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+      <!-- Left: Same radius -->
+      <div class="flex flex-col gap-3 bg-canvas p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-heading">{copy.sameLabel}</span>
+          <span
+            data-r-val-same
+            class="font-mono text-xs tabular-nums text-warn-accent"
+          >
+            {locale === "pt-BR" ? "10,0 px" : "10.0 px"}
+          </span>
+        </div>
+
+        <svg viewBox="0 0 210 150" class="w-full" aria-hidden="true">
+          <!-- Outer corner (origin 20,16, R=48, straight edges extending past viewport) -->
+          <path
+            d="M 20 160 L 20 64 A 48 48 0 0 1 68 16 L 220 16 L 220 160 Z"
+            fill="var(--cr-card)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+          <!-- Inner corner (inset p=26, same r=48) -->
+          <path
+            d="M 46 160 L 46 90 A 48 48 0 0 1 94 42 L 220 42 L 220 160 Z"
+            fill="var(--color-surface)"
+            stroke="var(--color-meta)"
+            stroke-width="1.25"
+          />
+          <!-- Optional full circles + two offset centers -->
+          <g class="cr-circles">
+            <circle
+              class="cr-c-outer"
+              cx="68"
+              cy="64"
+              r="48"
+              fill="none"
+              stroke="var(--color-meta)"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+              opacity="0.55"
+            />
+            <circle
+              class="cr-c-inner"
+              cx="94"
+              cy="90"
+              r="48"
+              fill="none"
+              stroke="var(--color-warn-accent)"
+              stroke-width="1.15"
+              stroke-dasharray="3 3"
+              opacity="0.7"
+            />
+            <line
+              class="cr-c-inner"
+              x1="68"
+              y1="64"
+              x2="94"
+              y2="90"
+              stroke="var(--color-warn-accent)"
+              stroke-width="1"
+              stroke-dasharray="2 2"
+              opacity="0.65"
+            />
+            <circle class="cr-c-dot" cx="68" cy="64" r="2.6" fill="var(--color-meta)" />
+            <circle class="cr-c-dot" cx="94" cy="90" r="2.6" fill="var(--color-warn-accent)" />
+          </g>
+          <!-- Measuring segment -->
+          <line
+            data-r-seg-same
+            x1="20"
+            y1="96"
+            x2="46"
+            y2="96"
+            stroke="var(--color-warn-accent)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <circle data-r-out-same cx="20" cy="96" r="3.2" fill="var(--color-warn-accent)" />
+          <circle data-r-in-same cx="46" cy="96" r="3.2" fill="var(--color-warn-accent)" />
+        </svg>
+
+        <!-- Real-time distance sparkline -->
+        <svg viewBox="0 0 200 30" class="h-7 w-full" aria-hidden="true">
+          <line
+            x1="0"
+            y1="22"
+            x2="200"
+            y2="22"
+            stroke="var(--color-hairline)"
+            stroke-width="1"
+            stroke-dasharray="2 3"
+          />
+          <path
+            data-r-spark-same
+            fill="none"
+            stroke="var(--color-warn-accent)"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+          <circle data-r-spark-dot-same cx="100" cy="11" r="3" fill="var(--color-warn-accent)" />
+        </svg>
+      </div>
+
+      <!-- Right: Concentric -->
+      <div class="flex flex-col gap-3 bg-canvas p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-heading">{copy.concLabel}</span>
+          <span
+            data-r-val-conc
+            class="font-mono text-xs tabular-nums text-note-accent"
+          >
+            {locale === "pt-BR" ? "10,0 px" : "10.0 px"}
+          </span>
+        </div>
+
+        <svg viewBox="0 0 210 150" class="w-full" aria-hidden="true">
+          <!-- Outer corner (origin 20,16, R=48, straight edges extending past viewport) -->
+          <path
+            d="M 20 160 L 20 64 A 48 48 0 0 1 68 16 L 220 16 L 220 160 Z"
+            fill="var(--cr-card)"
+            stroke="var(--color-line)"
+            stroke-width="1.25"
+          />
+          <!-- Inner corner (inset p=26, r=48-26=22) -->
+          <path
+            d="M 46 160 L 46 64 A 22 22 0 0 1 68 42 L 220 42 L 220 160 Z"
+            fill="var(--color-surface)"
+            stroke="var(--color-meta)"
+            stroke-width="1.25"
+          />
+          <!-- Optional full circles + one shared center -->
+          <g class="cr-circles">
+            <circle
+              class="cr-c-outer"
+              cx="68"
+              cy="64"
+              r="48"
+              fill="none"
+              stroke="var(--color-meta)"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+              opacity="0.55"
+            />
+            <circle
+              class="cr-c-inner"
+              cx="68"
+              cy="64"
+              r="22"
+              fill="none"
+              stroke="var(--color-note-accent)"
+              stroke-width="1.15"
+              stroke-dasharray="3 3"
+              opacity="0.75"
+            />
+            <circle
+              class="cr-c-dot"
+              cx="68"
+              cy="64"
+              r="5.5"
+              fill="none"
+              stroke="var(--color-note-accent)"
+              stroke-width="1"
+              opacity="0.4"
+            />
+            <circle class="cr-c-dot" cx="68" cy="64" r="2.6" fill="var(--color-note-accent)" />
+          </g>
+          <line
+            data-r-seg-conc
+            x1="20"
+            y1="96"
+            x2="46"
+            y2="96"
+            stroke="var(--color-note-accent)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <circle data-r-out-conc cx="20" cy="96" r="3.2" fill="var(--color-note-accent)" />
+          <circle data-r-in-conc cx="46" cy="96" r="3.2" fill="var(--color-note-accent)" />
+        </svg>
+
+        <svg viewBox="0 0 200 30" class="h-7 w-full" aria-hidden="true">
+          <line
+            x1="0"
+            y1="22"
+            x2="200"
+            y2="22"
+            stroke="var(--color-hairline)"
+            stroke-width="1"
+            stroke-dasharray="2 3"
+          />
+          <path
+            data-r-spark-conc
+            fill="none"
+            stroke="var(--color-note-accent)"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+          <circle data-r-spark-dot-conc cx="100" cy="22" r="3" fill="var(--color-note-accent)" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta">
+    {copy.caption}
+  </figcaption>
+</figure>
+
+<style>
+  [data-concentric-ruler] {
+    --cr-card: light-dark(white, var(--color-surface));
+  }
+  [data-concentric-ruler] span,
+  [data-concentric-ruler] button {
+    text-box-trim: none;
+  }
+
+  .cr-toggle {
+    cursor: pointer;
+  }
+  .cr-toggle[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: var(--color-primary-label);
+    --tw-ring-color: var(--color-edge);
+  }
+
+  .cr-circles {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cr-c-outer,
+  .cr-c-inner,
+  .cr-c-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.92);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cr-c-inner {
+    transition-delay: 35ms;
+  }
+  .cr-c-dot {
+    transform: scale(0.65);
+    transition-delay: 60ms;
+  }
+
+  [data-concentric-ruler][data-circles="true"] .cr-circles {
+    opacity: 1;
+  }
+  [data-concentric-ruler][data-circles="true"] .cr-c-outer,
+  [data-concentric-ruler][data-circles="true"] .cr-c-inner,
+  [data-concentric-ruler][data-circles="true"] .cr-c-dot {
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cr-circles,
+    .cr-c-outer,
+    .cr-c-inner,
+    .cr-c-dot {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // Exact ray intersection from outer point (x1, y1) along unit normal (dx, dy)
+  // onto the inner rounded rectangle starting at (ix, iy) with corner radius innerR.
+  function intersectInnerRoundedRect(
+    x1: number,
+    y1: number,
+    dx: number,
+    dy: number,
+    ix: number,
+    iy: number,
+    innerR: number,
+  ) {
+    const icx = ix + innerR;
+    const icy = iy + innerR;
+    const eps = 1e-4;
+    let best = Infinity;
+
+    // 1. Straight left edge: x = ix, valid for y >= icy
+    if (Math.abs(dx) > 1e-6) {
+      const t = (ix - x1) / dx;
+      if (t >= 0) {
+        const hy = y1 + dy * t;
+        if (hy >= icy - eps && t < best) best = t;
+      }
+    }
+
+    // 2. Straight top edge: y = iy, valid for x >= icx
+    if (Math.abs(dy) > 1e-6) {
+      const t = (iy - y1) / dy;
+      if (t >= 0) {
+        const hx = x1 + dx * t;
+        if (hx >= icx - eps && t < best) best = t;
+      }
+    }
+
+    // 3. Top-left corner quarter-circle centered at (icx, icy), radius innerR
+    const fx = x1 - icx;
+    const fy = y1 - icy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - innerR * innerR;
+    const disc = b * b - 4 * c;
+    if (disc >= 0) {
+      const sqrtD = Math.sqrt(disc);
+      for (const t of [(-b - sqrtD) / 2, (-b + sqrtD) / 2]) {
+        if (t >= 0 && t < best) {
+          const hx = x1 + dx * t;
+          const hy = y1 + dy * t;
+          if (hx <= icx + eps && hy <= icy + eps) {
+            best = t;
+          }
+        }
+      }
+    }
+
+    return { x2: x1 + dx * best, y2: y1 + dy * best };
+  }
+
+  function sampleCorner(
+    t: number,
+    ox: number,
+    oy: number,
+    R: number,
+    p: number,
+    innerR: number,
+  ) {
+    // Extend straight runs past both outer and inner arc tangency points
+    const straightLen = 68;
+    const ix = ox + p;
+    const iy = oy + p;
+    let x1: number;
+    let y1: number;
+    let dx: number;
+    let dy: number;
+
+    if (t < 0.3) {
+      const u = t / 0.3;
+      x1 = ox;
+      y1 = oy + R + straightLen * (1 - u);
+      dx = 1;
+      dy = 0;
+    } else if (t > 0.7) {
+      const u = (t - 0.7) / 0.3;
+      x1 = ox + R + straightLen * u;
+      y1 = oy;
+      dx = 0;
+      dy = 1;
+    } else {
+      const u = (t - 0.3) / 0.4;
+      const angle = Math.PI + u * (Math.PI / 2);
+      const cx = ox + R;
+      const cy = oy + R;
+      x1 = cx + R * Math.cos(angle);
+      y1 = cy + R * Math.sin(angle);
+      dx = -Math.cos(angle);
+      dy = -Math.sin(angle);
+    }
+
+    const { x2, y2 } = intersectInnerRoundedRect(x1, y1, dx, dy, ix, iy, innerR);
+    return { x1, y1, x2, y2 };
+  }
+
+  function initConcentricRulers() {
+    document
+      .querySelectorAll<HTMLElement>("[data-concentric-ruler]")
+      .forEach((root) => {
+        if (root.dataset.ready === "true") return;
+        root.dataset.ready = "true";
+
+        const segS = root.querySelector<SVGLineElement>("[data-r-seg-same]")!;
+        const outS = root.querySelector<SVGCircleElement>("[data-r-out-same]")!;
+        const inS = root.querySelector<SVGCircleElement>("[data-r-in-same]")!;
+        const valS = root.querySelector<HTMLElement>("[data-r-val-same]")!;
+        const sparkS = root.querySelector<SVGPathElement>("[data-r-spark-same]")!;
+        const sparkDotS = root.querySelector<SVGCircleElement>("[data-r-spark-dot-same]")!;
+
+        const segC = root.querySelector<SVGLineElement>("[data-r-seg-conc]")!;
+        const outC = root.querySelector<SVGCircleElement>("[data-r-out-conc]")!;
+        const inC = root.querySelector<SVGCircleElement>("[data-r-in-conc]")!;
+        const valC = root.querySelector<HTMLElement>("[data-r-val-conc]")!;
+        const sparkC = root.querySelector<SVGPathElement>("[data-r-spark-conc]")!;
+        const sparkDotC = root.querySelector<SVGCircleElement>("[data-r-spark-dot-conc]")!;
+
+        const circlesBtn = root.querySelector<HTMLButtonElement>("[data-toggle-circles]");
+        circlesBtn?.addEventListener("click", () => {
+          const next = root.dataset.circles !== "true";
+          root.dataset.circles = String(next);
+          circlesBtn.setAttribute("aria-pressed", String(next));
+        });
+
+        // Precompute both sparkline paths
+        const ptsS: string[] = [];
+        const ptsC: string[] = [];
+        for (let i = 0; i <= 64; i++) {
+          const t = i / 64;
+          const s = sampleCorner(t, 20, 16, 48, 26, 48);
+          const c = sampleCorner(t, 20, 16, 48, 26, 22);
+          const dS = (Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 26) * 10;
+          const dC = (Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / 26) * 10;
+          const x = (t * 200).toFixed(1);
+          const yS = (22 - (dS - 10) * 3.2).toFixed(1);
+          const yC = (22 - (dC - 10) * 3.2).toFixed(1);
+          ptsS.push(`${i === 0 ? "M" : "L"}${x},${yS}`);
+          ptsC.push(`${i === 0 ? "M" : "L"}${x},${yC}`);
+        }
+        sparkS.setAttribute("d", ptsS.join(" "));
+        sparkC.setAttribute("d", ptsC.join(" "));
+
+        const fmtPx = (n: number) =>
+          root.dataset.locale === "pt-BR"
+            ? `${n.toFixed(1).replace(".", ",")} px`
+            : `${n.toFixed(1)} px`;
+
+        function renderAt(t: number) {
+          const s = sampleCorner(t, 20, 16, 48, 26, 48);
+          const c = sampleCorner(t, 20, 16, 48, 26, 22);
+          const dS = (Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 26) * 10;
+          const dC = (Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / 26) * 10;
+
+          segS.setAttribute("x1", s.x1.toFixed(1));
+          segS.setAttribute("y1", s.y1.toFixed(1));
+          segS.setAttribute("x2", s.x2.toFixed(1));
+          segS.setAttribute("y2", s.y2.toFixed(1));
+          outS.setAttribute("cx", s.x1.toFixed(1));
+          outS.setAttribute("cy", s.y1.toFixed(1));
+          inS.setAttribute("cx", s.x2.toFixed(1));
+          inS.setAttribute("cy", s.y2.toFixed(1));
+          valS.textContent = fmtPx(dS);
+          sparkDotS.setAttribute("cx", (t * 200).toFixed(1));
+          sparkDotS.setAttribute("cy", (22 - (dS - 10) * 3.2).toFixed(1));
+
+          segC.setAttribute("x1", c.x1.toFixed(1));
+          segC.setAttribute("y1", c.y1.toFixed(1));
+          segC.setAttribute("x2", c.x2.toFixed(1));
+          segC.setAttribute("y2", c.y2.toFixed(1));
+          outC.setAttribute("cx", c.x1.toFixed(1));
+          outC.setAttribute("cy", c.y1.toFixed(1));
+          inC.setAttribute("cx", c.x2.toFixed(1));
+          inC.setAttribute("cy", c.y2.toFixed(1));
+          valC.textContent = fmtPx(dC);
+          sparkDotC.setAttribute("cx", (t * 200).toFixed(1));
+          sparkDotC.setAttribute("cy", (22 - (dC - 10) * 3.2).toFixed(1));
+        }
+
+        const prefersReduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        const pauseBtn = root.querySelector<HTMLButtonElement>("[data-toggle-pause]");
+        let paused = prefersReduced;
+        let elapsed = prefersReduced ? 3800 : 0;
+        let lastNow = performance.now();
+        let raf = 0;
+
+        function syncPauseBtn() {
+          if (!pauseBtn) return;
+          pauseBtn.setAttribute("aria-pressed", String(paused));
+          pauseBtn.textContent = paused
+            ? root.dataset.labelPlay || "Play"
+            : root.dataset.labelPause || "Pause";
+        }
+
+        function tick(now: number) {
+          if (!root.isConnected || paused) {
+            raf = 0;
+            return;
+          }
+          elapsed = (elapsed + (now - lastNow)) % 7600;
+          lastNow = now;
+          const cycle = elapsed / 7600;
+          const t = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
+          renderAt(t);
+          raf = window.requestAnimationFrame(tick);
+        }
+
+        pauseBtn?.addEventListener("click", () => {
+          paused = !paused;
+          syncPauseBtn();
+          if (!paused) {
+            lastNow = performance.now();
+            if (!raf) raf = window.requestAnimationFrame(tick);
+          } else if (raf) {
+            window.cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        });
+
+        syncPauseBtn();
+        if (prefersReduced) {
+          renderAt(0.5);
+        } else {
+          raf = window.requestAnimationFrame(tick);
+        }
+      });
+  }
+
+  initConcentricRulers();
+  document.addEventListener("astro:page-load", initConcentricRulers);
+</script>

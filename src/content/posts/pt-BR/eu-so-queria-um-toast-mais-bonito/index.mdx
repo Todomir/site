@@ -1,0 +1,239 @@
+---
+id: i-just-wanted-a-nicer-toast
+title: "Eu só queria um toast mais bonito"
+description: "Fui polir uma notificação no meu app desktop e acabei reescrevendo os primitivos de layout, brigando com raios concêntricos e testando o app contra ele mesmo no Chromium."
+date: "2026-12-12"
+tags:
+  - Design Systems
+  - CSS
+  - UX
+  - Animações
+  - IA
+thumbnail:
+  src: ./thumbnail.png
+  alt: Arte em pixel de um desenvolvedor com uma lupa examinando um card de notificação minúsculo cercado por linhas de grade luminosas, compassos e arcos geométricos
+---
+
+import ReferenceVideos from "@/components/blog/toast-story/reference-videos.astro";
+import Var from "@/components/blog/toast-story/var-token.astro";
+import ConcentricRuler from "@/components/blog/toast-story/concentric-ruler.astro";
+import CssFormulaSync from "@/components/blog/toast-story/css-formula-sync.astro";
+import ConcentricMathDemo from "@/components/blog/toast-story/concentric-math-demo.astro";
+import NegativeMarginBugDemo from "@/components/blog/toast-story/negative-margin-bug-demo.astro";
+import SlotLayoutDemo from "@/components/blog/toast-story/slot-layout-demo.astro";
+import ClearAllAlignmentDemo from "@/components/blog/toast-story/clear-all-alignment-demo.astro";
+import ToastStackDemo from "@/components/blog/toast-story/toast-stack-demo.astro";
+import PrimitiveApiDemo from "@/components/blog/toast-story/primitive-api-demo.astro";
+import DescriptionPaddingDemo from "@/components/blog/toast-story/description-padding-demo.astro";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/tooltip";
+
+Numa terça-feira cheia de coisa mais importante na fila, bati o olho numa notificação do meu próprio app e pensei: "esse toast está meio sem graça, vou dar uma polida rápida". Meia hora, no máximo.
+
+Estou construindo um app desktop em Electron com design system próprio, usando [Base UI](https://base-ui.com/) por baixo e muito do trabalho do Diego Haz no [Ariakit](https://ariakit.org/). O toast antigo funcionava, mas parecia improvisado perto do resto da interface.
+
+Eu tinha duas referências na cabeça: o [toast do Rare UI](https://www.rareui.com/components/toast), pelo ícone animado e pelo layout limpo do card, e [esse estudo do BuninUX](https://x.com/buninux/status/2131364671446024498), pelo botão de fechar com um anel animado de contagem regressiva. Quase ninguém tira uma boa proporção do zero; você olha para algo que funciona, tenta entender por que o olho descansa ali e traduz para o seu sistema.
+
+<ReferenceVideos locale="pt-BR" />
+
+Antes de encostar no código, abri o [Paper](https://app.paper.design) com um agente para testar algumas direções lado a lado num canvas de design. Nas primeiras rodadas eu mesmo inventei de enfiar um divisor vertical entre o texto e o botão de ação. Olhei para a tela, vi a linha picotando o card em duas caixas esquisitas e matei a minha própria ideia logo em seguida.
+
+Das opções que sobraram, fiquei com o layout limpo de duas linhas de uma e a superfície mais leve de outra, sem divisor nem borda pesada.
+
+## Quando um canto arredondado vira matemática
+
+Fui para o código do toast e comecei pelas bordas arredondadas. Meu projeto já usava a matemática de cantos concêntricos do [`ariakit-ui`](https://github.com/ariakit/ariakit/tree/main/packages/ariakit-ui) e do [`ariakit-tailwind`](https://github.com/ariakit/ariakit/tree/main/packages/ariakit-tailwind), e mexer no toast expôs bugs da minha própria implementação.
+
+Imagine colar um adesivo quadrado com cantos arredondados dentro de um cartão maior, também arredondado. Se os dois tiverem a mesma curvatura, o espaço entre eles fica certo nos lados retos, mas alarga bem no meio da curva.
+
+Um canto arredondado é só um quarto de círculo de raio <Var kind="outer">R</Var>, com o centro a <Var kind="outer">R</Var> de distância das bordas de cima e da esquerda. Agora coloque outra peça lá dentro, afastada por uma folga <Var kind="pad">p</Var> dessas duas bordas.
+
+Para essa folga continuar igual a <Var kind="pad">p</Var> na curva inteira, os dois arcos precisam dividir o mesmo centro. Como a peça interna já começa <Var kind="pad">p</Var> mais perto dele, o raio <Var kind="inner">r</Var> dela precisa ser <Var kind="pad">p</Var> menor <span class="whitespace-nowrap">(<Var kind="outer">R</Var> − <Var kind="pad">p</Var>)</span>.
+
+<ConcentricRuler locale="pt-BR" />
+
+No CSS, o Ariakit calcula o raio interno exatamente assim. Num card com <Var kind="outer">18px</Var> de raio e <Var kind="pad">10px</Var> de padding, o bloco do ícone fica com <Var kind="inner">8px</Var>:
+
+```css
+.tile {
+  --inner-radius: calc(var(--outer-radius) - var(--padding));
+}
+```
+
+A subtração pura falha em dois casos. Primeiro, até uma borda de `1px` entra na conta entre o card e o ícone <span class="whitespace-nowrap">(<Var kind="outer">R</Var> − borda − <Var kind="pad">p</Var>)</span>, senão os centros voltam a se separar.
+
+Segundo, quando o padding encosta ou passa do raio externo <span class="whitespace-nowrap">(<Var kind="outer">8px</Var> − <Var kind="pad">10px</Var> = `-2px`)</span>, o canto interno zera e fica pontudo demais. A saída é impor um piso, como metade do raio externo limitado a `8px` (o snippet interativo omite a borda para manter a fórmula legível):
+
+<CssFormulaSync locale="pt-BR" />
+
+Enquanto a subtração ganha, os dois arcos dividem o mesmo centro. Quando bate no piso, você abre mão de concentricidade exata para o canto interno não virar uma quina dura.
+
+Depois esbarrei em outra escolha: arredondamento consistente (`8px` fixo) ou óptico (`padding + 8px`). No modo óptico o raio externo cresce junto com o padding para manter o ícone concêntrico, o que fica ótimo visto isolado, mas deixa um botão bem mais redondo do que os botões comuns de `8px` ao lado dele.
+
+Mantive o arredondamento consistente como padrão nos botões e controles interativos. Já o modo óptico ficou como padrão nos cards de conteúdo (que depois viraram o `SlotFrame`) e como escolha explícita com `radius="optical"` em controles que pedem isso, como a pílula de "Limpar tudo" acima da pilha de toasts.
+
+Arraste <Var kind="outer">R</Var> e <Var kind="pad">p</Var> para comparar Mesmo raio, `R − p` e o modo Óptico:
+
+<ConcentricMathDemo locale="pt-BR" />
+
+### Os −5px que arredondaram o ícone
+
+No toast de duas linhas essa fórmula funcionou de primeira. Quando renderizei a variação de uma linha só (apenas título, sem descrição), o bloco do ícone virou quase um círculo colado na borda.
+
+O culpado era a conta de alinhamento vertical. Para centralizar um bloco de `30px` na altura de uma linha de texto (`1lh`, ou `20px`), a margem vertical <Var kind="offset">--_my</Var> ficava negativa:
+
+```css
+.toast-icon {
+  --_my: calc((1lh - var(--_tile-size)) / 2); /* (20px - 30px) / 2 = -5px */
+}
+```
+
+Esses <Var kind="offset">−5px</Var> puxavam o bloco para dentro dos <Var kind="pad">10px</Var> de padding e cortavam a folga real pela metade, para <Var kind="pad">5px</Var>. Como o cálculo do raio desconta essa margem, a fórmula jogava o raio interno de <Var kind="inner">8px</Var> para <Var kind="inner">13px</Var> num quadrado de `30px`, a dois pixels de um círculo completo.
+
+Para resolver de verdade, baixei o bloco de uma linha para `24px` sem margem negativa. Assim o padding de `10px` fica intacto e o canto volta para `8px`:
+
+<NegativeMarginBugDemo locale="pt-BR" />
+
+## Grid e hitboxes invisíveis
+
+Num toast de duas linhas com botão de ação, Flexbox parece a escolha óbvia até entrar um texto real. O botão reserva a coluna inteira à direita e espreme a descrição num corredor estreito, forçando quebras feias mesmo com espaço sobrando logo abaixo dele.
+
+Passar o toast para CSS Grid resolveu na hora. O bloco do ícone ocupa as duas linhas, título e controle dividem a de cima (com o controle da ponta ancorado em `1lh` para não boiar no meio do card) e a descrição corre na largura inteira.
+
+Na variação de uma linha só, ainda apertei o padding vertical para `8px` até fechar numa barra compacta de `40px` alinhada nos mesmos eixos. Nesse tamanho, o botão de fechar parece minúsculo, mas uma hitbox invisível estende a área clicável bem além do desenho do `×`.
+
+<SlotLayoutDemo locale="pt-BR" />
+
+Nessa parte ficou claro o quanto o vocabulário importa trabalhando com IA. Hoje dá para iterar com prompts bem preguiçosos ("tá apertado", "tira essa linha"), mas pedir raios concêntricos, alinhar em `1lh`, expandir a hitbox ou casar as bordas corta boa parte das idas e vindas. Metade das vezes eu nem digitei: gravei a tela falando o que estava estranho e deixei o agente assistir antes da próxima tentativa.
+
+## A pilha de toasts e o bug do `interpolate-size`
+
+Em 2024 escrevi [um post sobre animações web](/pt-BR/blog/guia-usabilidade-de-animacoes-web/) defendendo que movimento precisa fazer algum trabalho em vez de só dar show. Montar a pilha de toasts me obrigou a testar isso na prática e voltar atrás nas minhas próprias escolhas.
+
+Cheguei a desligar a animação de entrada do bloco do ícone para deixar movimento só nas trocas de estado (como pendente virando sucesso). Olhei de novo no meu catálogo de componentes e mudei de ideia: um fade simples parecia morto. Testei uma animação curta de escala com mola e depois juntei fade com escala, caindo para um fade rápido em `prefers-reduced-motion`.
+
+Na pilha, quando você dispensa o toast da frente, o próximo sobe suave em vez de aparecer num corte brusco. Expandindo a pilha, aparece a pílula de "Limpar tudo" no topo. Alinhar o `×` dela no mesmo eixo vertical do `×` de cada toast abaixo foi o pequeno detalhe que mais me deu satisfação: o cursor quase não precisa se mexer para varrer a pilha inteira.
+
+<ClearAllAlignmentDemo locale="pt-BR" />
+
+O anel de contagem regressiva que eu trouxe da referência do BuninUX também precisou ficar mais flexível. Primeiro ele vivia preso no botão de fechar. Bastou colocar um botão de "Desfazer" no lugar do `×` para perceber que, quando tem uma ação importante, o relógio está correndo contra ela. Desacoplei o timer do botão de fechar para ele contornar o controle que estiver no toast, seja o `×` ou uma ação como "Desfazer".
+
+O pior bug da semana foi culpa minha. Como o app roda em Electron (Chromium garantido), eu tinha ligado `interpolate-size: allow-keywords` no `:root` para animar alturas sem gambiarras. Quando eu expandia a pilha, os cards ficavam amontoados uns em cima dos outros.
+
+Quando um toast compacto fica na frente de um mais alto, os de trás ficam travados na altura menor enquanto a pilha está recolhida. Para expandir e calcular o deslocamento, o Base UI mede cada toast de forma síncrona (`height = "auto"` seguido de `offsetHeight`). Com `interpolate-size` global, mudar para `auto` disparava uma transição a partir da altura recolhida: a medição pegava um toast de `60px` no meio do caminho marcando `46px` e empilhava o resto em cima desse número errado.
+
+A correção foi travar `interpolate-size: numeric-only` na raiz do toast, mantendo `allow-keywords` livre no resto do app. Na web aberta `interpolate-size` ainda nem é [Baseline](https://web.dev/baseline), diferente de `1lh` e CSS Grid, então a demonstração simula o bug com `transform` puro para rodar igual em qualquer navegador:
+
+<ToastStackDemo locale="pt-BR" />
+
+## A hora em que tudo virou o mesmo primitivo
+
+Só depois de fechar o toast é que eu vi o padrão. Eu mantenho um catálogo local com todos os componentes do design system abertos lado a lado. Olhando tudo na mesma tela, ficou óbvio que `Toast`, `Alert`, o header do `Dialog` e até o `Button` com conteúdo tinham a mesma estrutura: ícone na frente, bloco de texto no meio, controle na ponta e a mesma conta de borda concêntrica.
+
+A primeira tentativa nasceu de uma chatice simples: para montar um card com quebra de texto, eu precisava lembrar de passar `className="ds-slot-panel"`. Coloquei isso num componente `SlotPanel` e numa prop `layout="panel"` nos controles. Só que logo parei para perguntar o que "painel" queria dizer ali: um título sozinho já pode quebrar linha sem descrição, e atrelar quebra de texto ao tipo de componente misturava layout com interatividade.
+
+Fui olhar como o Ariakit resolve isso e testei outras versões da API na prática. Ficou claro que `SlotPanel` não tinha comportamento nenhum, era só um pacote de estilos.
+
+Joguei fora `SlotPanel`, `layout="panel"` e `ds-slot-panel`. O `SlotFrame` estático agora quebra linha por padrão e alimenta `Alert`, `Toast` (que compõe `Alert` e continua dono do timer) e headers de `Dialog`.
+
+Do outro lado, <Tooltip><TooltipTrigger variant="code">Control</TooltipTrigger><TooltipContent>Até <code>Input</code>, <code>Select</code> e <code>TextArea</code> vivem sobre esse mesmo <code>Control</code>, usando a mesma receita de moldura e espaçamento.</TooltipContent></Tooltip> e `Button` estendem a mesma receita. Eles continuam em uma linha (`regular`) por padrão e usam `size="auto"` quando precisam quebrar linha sem perder os cantos nem o feedback de clique.
+
+O `ds-slot-frame` continua em Flexbox por padrão e só troca para Grid onde o alinhamento pede. E como não dá para aninhar um botão dentro de outro, quando preciso de duas ações independentes na mesma linha (como selecionar e remover), coloco `Button` e `IconButton` lado a lado num `ButtonGroup`.
+
+<PrimitiveApiDemo locale="pt-BR" />
+
+Os primitivos base ficaram curtos. O `SlotFrame` passa pelo `useSlotHost` (um wrapper fino sobre o `useRender` do Base UI) e aplica `slotFrameRecipe` com `tailwind-variants`, receita que `Control` e `Button` estendem. Uma única fábrica gera `Content`, `Label` (ou `Title`) e `Description` para todos eles:
+
+```tsx
+export const SlotFrame = ({ size, ...props }: SlotFrameProps) => {
+  const { host, appearance } = splitFrame(props);
+  return useSlotHost({
+    "data-slot": "slot-frame",
+    ...host,
+    className: slotFrameRecipe({ ...appearance, size }),
+  });
+};
+
+export const slotFrameRecipe = tv({
+  extend: frameRecipe,
+  base: "ds-slot-frame px-(--slot-px) py-(--slot-py)",
+  variants: {
+    size: {
+      auto: "",
+      regular: "ds-control-spacing",
+      small: [controlSizeVariants.small, "ds-control-spacing"],
+    },
+  },
+});
+```
+
+No CSS, o utilitário interno `ds-slot-frame` usa `1lh`, `1cap` (a altura das maiúsculas) e `:has()` para adaptar o bloco do ícone conforme a descrição aparece ou desaparece, sem JavaScript:
+
+```css
+@utility ds-slot-frame {
+  --frame-p: round(0.5lh, 1px);
+  --slot-py: var(--frame-p);
+  --slot-px: var(--frame-p);
+
+  /* Botões com quebra alinham o bloco a 1cap quando não têm descrição */
+  &.ds-action:not(.ds-control-spacing):has(> [data-slot-painted]:first-child) {
+    display: grid;
+    grid-template: 1fr auto 1fr / auto minmax(0, 1fr);
+    &:not(:has(> .ds-slot-content > .ds-slot-description)) {
+      --_anchor: 1cap;
+    }
+  }
+
+  /* Com descrição, o bloco cresce para duas linhas e o texto mantém 1lh */
+  &:has(> .ds-slot-content > .ds-slot-description) {
+    --_tile-size: var(--content-two-lines);
+    align-items: flex-start;
+  }
+}
+```
+
+Aquela condição `:not(:has(> .ds-slot-content > .ds-slot-description))` não estava ali no começo. Ela entrou depois que um diff de pixel mostrou botões com descrição perdendo quase `5px` de padding vertical (logo mais eu conto como esse diff pegou isso).
+
+Fazer um bom primitivo dá o triplo do trabalho de um remendo local. Nunca acertei a API de um componente de primeira; quase sempre você só descobre o corte certo depois de usar a versão errada e jogar fora.
+
+## Como não se enganar quando a IA refatora seu CSS
+
+Antes mesmo da migração para o `SlotFrame`, o CSS já tinha ficado inchado depois de dias ajustando geometria e estados. Pedi para o agente enxugar tudo, movendo regras de componente para utilitários Tailwind e receitas `tv()` enquanto mantinha os utilitários de slot como base.
+
+O perigo de refatorar UI com IA é que o diff sempre parece limpo. O agente apaga centenas de linhas e jura que nada mudou na tela.
+
+Na primeira rodada, ele removeu 510 linhas de CSS escrito à mão e parecia ótimo, só que o CSS gerado no build tinha **crescido** de `138,2 kB` para `149,1 kB` por causa de seletores repetidos. Só depois de medir e cortar esses seletores é que o bundle caiu para `137,9 kB`.
+
+Parei de confiar em "parece igual" e passei a cobrar "prove empiricamente" direto nos prompts, seguindo [a dica da Lauren Tan](https://x.com/poteto/status/2127183911050690606).
+
+Além de comparar o branch refatorado contra uma cópia congelada de antes no Chromium e no Electron, também comparei essa cópia congelada contra uma segunda cópia idêntica dela mesma. Assim eu medi quanto ruído vinha só da renderização do navegador. Qualquer diferença acima desse piso era regressão real, sem a desculpa do antialiasing.
+
+```text
+Simplificação de CSS (refatorado vs. base congelada vs. cópia idêntica)
+
+CSS fonte               −510 linhas (15 arquivos)
+CSS gerado              138,2 kB → 149,1 kB → 137,9 kB
+Checkpoints no app      58 fluxos · 33/33 e2e · 14.454 bounding boxes
+Regressões reais        0 diferenças acima do piso de ruído do navegador
+```
+
+O que mais me salvou foi assistir a gravações dos fluxos inteiros no Electron em vez de olhar só para capturas paradas. Foi num vídeo desses que peguei o `Escape` sequestrando o foco do teclado para o título da página ao fechar diálogos (atrapalhando o Base UI, que já devolvia o foco ao botão original). No mesmo vídeo também vi um aviso fazendo a tela dar um pulo brusco ao ser dispensado.
+
+### O bug que os testes deixaram passar
+
+Na migração para o novo `SlotFrame`, o TypeScript passou sem um aviso enquanto 132 dos 444 exemplos do catálogo mudavam de layout em silêncio. Depois de corrigir esses casos e rodar comparações de pixel no app inteiro, um botão com descrição a `328px` ainda apareceu entre as capturas que mudaram no diff. Ele passava na minha primeira checagem de alinhamento, mas olhando lado a lado o "antes" parecia bem mais equilibrado.
+
+Fui medir o porquê: o recorte de `1cap` que alinhava o fundo colorido do ícone às maiúsculas num título solto também estava rodando quando tinha descrição. O texto caía de `11px` para `6,31px` de respiro em cima e embaixo enquanto o bloco do ícone continuava em `11px`:
+
+<DescriptionPaddingDemo locale="pt-BR" />
+
+Restringi o truque de `1cap` só para botões com título sem descrição. Quando entra descrição, o texto mantém a caixa de `1lh` inteira e recupera os `11px` de respiro em cima e embaixo, no mesmo plano do bloco do ícone.
+
+Antes de mexer no CSS, reproduzi a falha na suíte de testes. Numa varredura de larguras, escalas e alinhamentos no Chromium, mais de dois terços das combinações com descrição estavam perdendo padding; depois do ajuste, zero, sem afetar nenhum caso só com título.
+
+No fim, 200 pares de capturas estabilizadas (92 do app nos temas claro e escuro e 108 do catálogo de componentes) bateram com zero pixels de diferença. Os 43 testes ponta a ponta também passaram (os 33 antigos mais 10 novos da migração). Captura parada com movimento reduzido não verifica animação quadro a quadro, claro, mas juntar diff de pixel com assistir ao app rodando cobriu os dois lados.
+
+## O detalhe que ninguém elogia
+
+Ninguém vai abrir o app e me mandar uma mensagem elogiando o piso do raio concêntrico ou o alinhamento vertical entre o `×` do "Limpar tudo" e os toasts de baixo. Mesmo sem apontar o dedo para nenhum pixel, quem usa percebe rápido quando uma interface foi cuidada e quando foi montada às pressas.
+
+Atrasei metade das features daquela semana por causa de um toast. Em compensação, o próximo banner, popover ou diálogo já sai pronto em cima dessa base, e agora o design system tem uma peça só capaz de montar quase qualquer layout de linha ou card.

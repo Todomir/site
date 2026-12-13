@@ -1,0 +1,128 @@
+---
+type Kind = "outer" | "pad" | "inner" | "offset";
+
+type Props = {
+  kind: Kind;
+};
+
+const { kind } = Astro.props;
+---
+
+<span class={`tv-var tv-var--${kind}`} data-var-kind={kind}><slot /></span>
+
+<style is:global>
+  :root {
+    /* WCAG 2.2 AA verified variable tokens (light + dark):
+       text >= 4.5:1 against pill bg, graphic strokes >= 3:1 against canvas/surface. */
+    --tv-outer-fg: light-dark(#854d0e, #fcd34d);
+    --tv-outer-bg: light-dark(#fef3c7, #3b270b);
+    --tv-outer-ring: light-dark(rgba(180, 83, 9, 0.35), rgba(252, 211, 77, 0.35));
+    --tv-outer-stroke: light-dark(#b45309, #fbbf24);
+
+    --tv-pad-fg: light-dark(#075985, #7dd3fc);
+    --tv-pad-bg: light-dark(#e0f2fe, #0c2d48);
+    --tv-pad-ring: light-dark(rgba(3, 105, 161, 0.35), rgba(125, 211, 252, 0.35));
+    --tv-pad-stroke: light-dark(#0369a1, #38bdf8);
+
+    --tv-inner-fg: light-dark(#115e59, #5eead4);
+    --tv-inner-bg: light-dark(#ccfbf1, #0b3330);
+    --tv-inner-ring: light-dark(rgba(15, 118, 110, 0.35), rgba(94, 234, 212, 0.35));
+    --tv-inner-stroke: light-dark(#0f766e, #2dd4bf);
+
+    --tv-offset-fg: light-dark(#9f1239, #fda4af);
+    --tv-offset-bg: light-dark(#ffe4e6, #421220);
+    --tv-offset-ring: light-dark(rgba(190, 18, 60, 0.35), rgba(253, 164, 175, 0.35));
+    --tv-offset-stroke: light-dark(#be123c, #fb7185);
+  }
+
+  .tv-var {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    line-height: 1.35;
+    padding: 0.08em 0.38em;
+    border-radius: 5px;
+    font-weight: 500;
+    vertical-align: baseline;
+    text-box-trim: none;
+  }
+  .tv-var--outer {
+    color: var(--tv-outer-fg);
+    background-color: var(--tv-outer-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-outer-ring);
+  }
+  .tv-var--pad {
+    color: var(--tv-pad-fg);
+    background-color: var(--tv-pad-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-pad-ring);
+  }
+  .tv-var--inner {
+    color: var(--tv-inner-fg);
+    background-color: var(--tv-inner-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-inner-ring);
+  }
+  .tv-var--offset {
+    color: var(--tv-offset-fg);
+    background-color: var(--tv-offset-bg);
+    box-shadow: inset 0 0 0 1px var(--tv-offset-ring);
+  }
+
+  /* Shared sliding segmented-control pill (matches nav.astro zero-overshoot curve) */
+  [data-segmented] > [data-pill-thumb] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    box-shadow:
+      0 0 0 1px var(--color-edge),
+      0 1px 2px var(--color-shade);
+    opacity: 0;
+    will-change: transform, width;
+    transition:
+      transform 240ms
+        linear(
+          0,
+          0.13 3.3%,
+          0.46 10.4%,
+          0.6 17.5%,
+          0.72 24.2%,
+          0.79 31.3%,
+          0.85 38.3%,
+          0.9 45%,
+          0.92 52%,
+          0.97 66%,
+          1
+        ),
+      width 240ms
+        linear(
+          0,
+          0.13 3.3%,
+          0.46 10.4%,
+          0.6 17.5%,
+          0.72 24.2%,
+          0.79 31.3%,
+          0.85 38.3%,
+          0.9 45%,
+          0.92 52%,
+          0.97 66%,
+          1
+        );
+  }
+  [data-segmented] > button {
+    position: relative;
+    z-index: 1;
+    color: var(--color-meta);
+    cursor: pointer;
+    text-box-trim: none;
+  }
+  [data-segmented] > button:hover,
+  [data-segmented] > button[aria-pressed="true"] {
+    color: var(--color-heading);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-segmented] > [data-pill-thumb] {
+      transition: none !important;
+    }
+  }
+</style>

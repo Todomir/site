@@ -1,0 +1,283 @@
+---
+import ToastIcon from "./toast-icon.astro";
+
+type Locale = "pt-BR" | "en";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
+
+const copy =
+  locale === "pt-BR"
+    ? {
+        groupLabel: "Espaçamento vertical em botão com descrição a 328px",
+        btnTrimmed: "1cap na descrição",
+        btnBalanced: "1lh inteiro (final)",
+        title: "Histórico de backups",
+        desc: "Sincronizações automáticas e pontos de restauração locais salvos nos últimos dias.",
+        readoutTrimmed: "texto 6,31px · bloco 11px",
+        readoutBalanced: "texto 11px · bloco 11px",
+        tagTrimmed: "6,31px",
+        tagBalanced: "11px",
+        captionTrimmed:
+          "Observe a diferença nas faixas sombreadas: o texto encolhe para 6,31px enquanto o bloco continua em 11px.",
+        captionBalanced:
+          "Com 1lh inteiro, as duas faixas voltam a empatar em 11px no topo e na base.",
+      }
+    : {
+        groupLabel: "Vertical spacing on a wrapping button with description at 328px",
+        btnTrimmed: "1cap with description",
+        btnBalanced: "Full 1lh (final)",
+        title: "Backup history",
+        desc: "Automatic syncs and local restore points saved over the last few days.",
+        readoutTrimmed: "text 6.31px · tile 11px",
+        readoutBalanced: "text 11px · tile 11px",
+        tagTrimmed: "6.31px",
+        tagBalanced: "11px",
+        captionTrimmed:
+          "Compare the shaded bands: text padding shrinks to 6.31px while the icon tile stays at 11px.",
+        captionBalanced:
+          "With full 1lh, both bands match at 11px top and bottom.",
+      };
+---
+
+<figure
+  class="not-prose my-7 sm:-mx-6"
+  data-desc-pad-demo
+  data-mode="trimmed"
+  data-readout-trimmed={copy.readoutTrimmed}
+  data-readout-balanced={copy.readoutBalanced}
+  data-tag-trimmed={copy.tagTrimmed}
+  data-tag-balanced={copy.tagBalanced}
+  data-caption-trimmed={copy.captionTrimmed}
+  data-caption-balanced={copy.captionBalanced}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-3">
+      <div
+        data-segmented
+        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        role="group"
+        aria-label={copy.groupLabel}
+      >
+        <span data-pill-thumb class="pointer-events-none" aria-hidden="true"></span>
+        <button
+          type="button"
+          aria-pressed="true"
+          data-dp-mode="trimmed"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.btnTrimmed}
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-dp-mode="balanced"
+          class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          {copy.btnBalanced}
+        </button>
+      </div>
+
+      <output
+        data-dp-readout
+        class="font-mono text-xs tabular-nums"
+        style="color: var(--tv-offset-fg)"
+      >
+        {copy.readoutTrimmed}
+      </output>
+    </div>
+
+    <!-- Stage (fixed height avoids layout shift when toggling between 113.7px and 123px) -->
+    <div class="flex min-h-[178px] items-center justify-center bg-canvas px-4 py-6 sm:px-8">
+      <div class="dp-card relative flex w-full max-w-[328px] items-start gap-2.5 rounded-[12px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+        <!-- Tile top inset band (stays 11px) -->
+        <div class="dp-band dp-band--tile-top" aria-hidden="true">
+          <span>11px</span>
+        </div>
+
+        <!-- Text top & bottom inset bands (toggle between 6.31px and 11px) -->
+        <div class="dp-band dp-band--text-top" aria-hidden="true">
+          <span data-dp-tag-top>{copy.tagTrimmed}</span>
+        </div>
+        <div class="dp-band dp-band--text-bot" aria-hidden="true">
+          <span data-dp-tag-bot>{copy.tagTrimmed}</span>
+        </div>
+
+        <!-- Painted leading tile (38px, aligned to first line box, keeps 11px inset) -->
+        <div class="relative z-10 flex size-[38px] shrink-0 items-center justify-center rounded-[6px] bg-note text-note-accent">
+          <ToastIcon name="sync" />
+        </div>
+
+        <!-- Wrapping title + description -->
+        <div class="dp-text relative z-10 flex min-w-0 flex-1 flex-col gap-0.5">
+          <div class="text-[13px]/[20px] font-medium text-heading">{copy.title}</div>
+          <div class="text-xs/[17px] text-meta">{copy.desc}</div>
+        </div>
+
+        <!-- Independently centered shortcut -->
+        <span class="relative z-10 self-center rounded-[6px] bg-surface-hover px-1.5 py-0.5 font-mono text-[11px] text-meta ring-1 ring-hairline">
+          ⌘S
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-dp-caption>
+    {copy.captionTrimmed}
+  </figcaption>
+</figure>
+
+<style>
+  [data-desc-pad-demo] {
+    --dp-card-bg: light-dark(white, var(--color-surface));
+    --dp-band-text-bg: var(--tv-offset-bg);
+    --dp-band-text-fg: var(--tv-offset-fg);
+    --dp-band-text-line: var(--tv-offset-stroke);
+    --dp-text-inset: 6.3125px;
+    --dp-text-pull: -4.6875px;
+  }
+  [data-desc-pad-demo][data-mode="balanced"] {
+    --dp-band-text-bg: var(--tv-inner-bg);
+    --dp-band-text-fg: var(--tv-inner-fg);
+    --dp-band-text-line: var(--tv-inner-stroke);
+    --dp-text-inset: 11px;
+    --dp-text-pull: 0px;
+  }
+  [data-desc-pad-demo] * {
+    text-box-trim: none;
+  }
+
+  .dp-card {
+    background: var(--dp-card-bg);
+  }
+  .dp-text {
+    margin-block: var(--dp-text-pull);
+    transition: margin-block 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dp-band {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+  .dp-band--tile-top {
+    top: 0;
+    left: 11px;
+    width: 38px;
+    height: 11px;
+    background: var(--tv-pad-bg);
+    border-bottom: 1px dashed var(--tv-pad-stroke);
+    color: var(--tv-pad-fg);
+  }
+  .dp-band--text-top {
+    top: 0;
+    left: 59px;
+    right: 48px;
+    height: var(--dp-text-inset);
+    background: var(--dp-band-text-bg);
+    border-bottom: 1px dashed var(--dp-band-text-line);
+    color: var(--dp-band-text-fg);
+  }
+  .dp-band--text-bot {
+    bottom: 0;
+    left: 59px;
+    right: 48px;
+    height: var(--dp-text-inset);
+    background: var(--dp-band-text-bg);
+    border-top: 1px dashed var(--dp-band-text-line);
+    color: var(--dp-band-text-fg);
+  }
+  .dp-band--text-top span,
+  .dp-band--text-bot span {
+    position: absolute;
+    right: 4px;
+    background: var(--dp-card-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .dp-band--text-top span {
+    top: -13px;
+  }
+  .dp-band--text-bot span {
+    bottom: -13px;
+  }
+  .dp-band--tile-top span {
+    position: absolute;
+    top: -13px;
+    background: var(--dp-card-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-text,
+    .dp-band {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindSegmentedPills } from "@/lib/segmented-pill";
+
+  function initDescPadDemos() {
+    bindSegmentedPills();
+    document.querySelectorAll<HTMLElement>("[data-desc-pad-demo]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const btns = root.querySelectorAll<HTMLButtonElement>("[data-dp-mode]");
+      const readout = root.querySelector<HTMLElement>("[data-dp-readout]");
+      const caption = root.querySelector<HTMLElement>("[data-dp-caption]");
+      const tagTop = root.querySelector<HTMLElement>("[data-dp-tag-top]");
+      const tagBot = root.querySelector<HTMLElement>("[data-dp-tag-bot]");
+
+      function setMode(mode: "trimmed" | "balanced") {
+        const balanced = mode === "balanced";
+        root.dataset.mode = mode;
+        btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dpMode === mode)));
+        if (readout) {
+          readout.textContent = balanced
+            ? root.dataset.readoutBalanced || ""
+            : root.dataset.readoutTrimmed || "";
+          readout.style.color = balanced ? "var(--tv-inner-fg)" : "var(--tv-offset-fg)";
+        }
+        const tag = balanced ? root.dataset.tagBalanced || "" : root.dataset.tagTrimmed || "";
+        if (tagTop) tagTop.textContent = tag;
+        if (tagBot) tagBot.textContent = tag;
+        if (caption) {
+          caption.textContent = balanced
+            ? root.dataset.captionBalanced || ""
+            : root.dataset.captionTrimmed || "";
+        }
+      }
+
+      btns.forEach((b) => {
+        b.addEventListener("click", () => {
+          setMode((b.dataset.dpMode as "trimmed" | "balanced") || "trimmed");
+        });
+      });
+
+      setMode("trimmed");
+    });
+  }
+
+  initDescPadDemos();
+  document.addEventListener("astro:page-load", initDescPadDemos);
+</script>
