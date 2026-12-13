@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "shadow-plugin/unprefixed";
 @import "@evilmartians/harmony/tailwind.css";
+@import "./page-transitions.css";
 
 /* Same two paths as `--scheme-turn` below: an explicit dark choice, or the
    system preference when light has not been forced. */

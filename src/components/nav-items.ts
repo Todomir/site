@@ -1,5 +1,5 @@
 import type { Locale, PageRoute } from "@/i18n";
-import { pagePath, ui } from "@/i18n";
+import { pagePath, pageRoutes, ui } from "@/i18n";
 
 export type NavItem = {
   id: PageRoute;
@@ -16,11 +16,9 @@ const navIcons: Record<PageRoute, string> = {
   blog: `<path d="M11.75 5.75Q15.125 9.125 18.5 12L10 20.5Q9.5 21 8.5 21.125L3.75 21.75Q2 22 2.25 20.25L2.875 15.5Q3 14.5 3.5 14ZM13.25 4.25L13.75 3.75A4.596 4.596 0 0 1 20.25 10.25L19.75 10.75Z"/>`,
 };
 
-const navOrder: PageRoute[] = ["home", "about", "projects", "blog"];
-
 export function navItemsFor(locale: Locale): NavItem[] {
   const labels = ui(locale).chrome.nav;
-  return navOrder.map((id) => ({
+  return pageRoutes.map((id) => ({
     id,
     href: pagePath(locale, id),
     label: labels[id],

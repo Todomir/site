@@ -100,6 +100,7 @@ export const en = {
       "Notes on interface craft, mostly written to stop myself forgetting.",
     intro:
       "Notes on interface craft, mostly written to stop myself forgetting. I'll post here occasionally.",
+    back: "Back to blog",
   },
   projects: {
     title: "Work & projects",

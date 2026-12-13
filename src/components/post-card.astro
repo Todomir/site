@@ -11,35 +11,24 @@ type Props = {
 const { post } = Astro.props;
 const locale = currentLocale(Astro.currentLocale);
 const { title, description, date, thumbnail } = post.data;
-const postPath = blogPath(locale, postSlug(post));
+const slug = postSlug(post);
+const postPath = blogPath(locale, slug);
 ---
 
-<article class="group relative flex w-full flex-col gap-5">
-  <div
-    class:list={[
-      "overflow-hidden rounded-xl bg-surface",
-      "ring-1 ring-edge shadow-xl shadow-shade",
-    ]}
-  >
-    <Image
-      src={thumbnail.src}
-      alt=""
-      widths={[400, 640, 960]}
-      sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
-      class="aspect-video w-full object-cover ring-1 ring-edge shadow-xl shadow-shade"
-      loading="lazy"
-    />
-  </div>
-
+<article data-vt-slug={slug} class="group relative flex w-full flex-col gap-5">
   <div class="flex flex-col gap-2">
     <time
       datetime={toISODate(date)}
-      class="text-sm tracking-tight text-meta"
+      class="inline-block w-fit text-sm tracking-tight text-meta"
+      data-vt-post="date"
     >
-          {formatFullDate(date, locale)}
+      {formatFullDate(date, locale)}
     </time>
 
-    <h3 class="text-xl/[1.2] font-bold tracking-tight text-heading">
+    <h3
+      data-vt-post="title"
+      class="w-fit text-balance text-xl/[1.2] font-bold tracking-tight text-heading"
+    >
       <a
         href={postPath}
         class:list={[
@@ -49,12 +38,32 @@ const postPath = blogPath(locale, postSlug(post));
           "after:absolute after:inset-0 after:content-['']",
         ]}
       >
-        <span class="relative text-balance">{title}</span>
+        {title}
       </a>
     </h3>
 
-    <p class="text-pretty tracking-tight text-body">
+    <p
+      class="text-pretty tracking-tight text-body"
+      data-vt-post="description"
+    >
       {description}
     </p>
+  </div>
+
+  <div
+    class:list={[
+      "overflow-hidden rounded-xl bg-surface",
+      "ring-1 ring-edge shadow-xl shadow-shade",
+    ]}
+    data-vt-post="cover"
+  >
+    <Image
+      src={thumbnail.src}
+      alt=""
+      widths={[400, 640, 960]}
+      sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
+      class="aspect-video w-full object-cover"
+      loading="lazy"
+    />
   </div>
 </article>

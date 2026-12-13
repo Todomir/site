@@ -78,6 +78,7 @@ export type UiDictionary = {
     title: string;
     metaDescription: string;
     intro: string;
+    back: string;
   };
   projects: {
     title: string;

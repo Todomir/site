@@ -99,6 +99,7 @@ export const ptBR = {
       "Notas sobre o ofício de interface, escritas sobretudo para eu não esquecer.",
     intro:
       "Notas sobre o ofício de interface, escritas sobretudo para eu não esquecer. Posto aqui de vez em quando.",
+    back: "Voltar ao blog",
   },
   projects: {
     title: "Trabalho e projetos",
