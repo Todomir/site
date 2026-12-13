@@ -9,8 +9,8 @@ tags:
   - Animações
   - Performance
 thumbnail:
-  src: ./thumbnail.png
-  alt: Arte em pixel de um homem de expressão chocada, cabelo bagunçado, roupa casual, cercado por uma espiral de janelas de site, como se estivesse com vertigem
+  src: ../../covers/vertigo.png
+  alt: Um personagem laranja com tontura levanta a mão para se proteger das janelas de navegador que giram ao seu redor.
 ---
 
 Ninguém nunca saiu de um site porque um fade foi sutil demais. As pessoas saem porque a página engasga, porque rolar parou de fazer o que rolar faz, ou porque alguma coisa deslizou na frente do parágrafo que elas estavam lendo pela terceira vez.
@@ -25,7 +25,7 @@ A primeira versão deste site abria com uma animação escalonada no carregament
 
 Uma animação travada é a que não segura um framerate estável, então ela engasga em vez de se mover. Em geral está pedindo mais trabalho do que o aparelho consegue terminar nos poucos milissegundos entre um quadro e outro: imagens em alta resolução, um `filter: blur()` pesado, paths de SVG intricados, simulações de física.
 
-![Arte digital em pixel de um personagem de desenho numa tartaruga fatigada, analogia a um site, com várias caixas pesadas no casco, no meio de uma multidão, ambiente digital vibrante](./slow-hero.png)
+![Uma pilha de elementos de interface sobre um celular esmaga o personagem laranja.](../../web-animations/overloaded-phone.png)
 
 Esse era exatamente o meu problema. Demais, tudo de uma vez, e a coisa que eu construí para puxar as pessoas estava empurrando elas para fora.
 
@@ -57,7 +57,7 @@ Irrita porque rolar é a única interação que todo mundo já aprendeu. As pess
 
 É um problema real de usabilidade também, não só uma reclamação estética. Tecnologias assistivas se apoiam num comportamento de rolagem previsível para atravessar a página, então sobrescrever isso deixa o site mais difícil exatamente para quem já tem mais dificuldade.
 
-![Ilustração em pixel de um homem tonto, com espirais nos olhos, cercado por janelas de site flutuando num arranjo caótico. Fundo de ciberespaço digital, azuis e verdes vibrantes, luz saindo das janelas e criando sombras](./dizzy-man.png)
+![O personagem arrasta a barra de rolagem para baixo, mas a página o puxa para o lado.](../../web-animations/sideways-scroll.png)
 
 Nada disso tira animação baseada em scroll da mesa. Só significa usar onde ela paga o lugar:
 
@@ -84,7 +84,7 @@ Se você quiser ir mais fundo, especialmente no lado interativo, as [notas de Ra
 
 ## Fechando
 
-![Arte em pixel de um guru de animações web, meditando no ar, manipulando código e gráficos ao redor, num templo antigo e calmo. Estátuas de pedra, entalhes, uma cachoeira suave ao fundo. Tons quentes de pôr do sol, sombras intricadas](./web-monk.png)
+![De olhos fechados, o personagem sorri ao tocar em um interruptor.](../../web-animations/purposeful-motion.png)
 
 Nada disso é um argumento contra animação. Eu _gosto_ de animação. É um argumento para gastar ela onde faz alguma coisa, e para de fato checar num celular de verdade se ainda parece bom quando você não é a pessoa que fez.
 

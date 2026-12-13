@@ -9,8 +9,8 @@ tags:
   - Animations
   - Performance
 thumbnail:
-  src: ./thumbnail.png
-  alt: Pixel art rendering of a man with a shocked face, ruffled hair, in casual attire, circled by a spiral of website windows, indicating a sense of vertigo
+  src: ../../covers/vertigo.png
+  alt: A dizzy orange character raises a hand to ward off spinning browser windows.
 ---
 
 Nobody has ever left a website because a fade was too subtle. They leave because the page stutters, because scrolling stopped doing what scrolling does, or because something slid in front of the paragraph they were reading for the third time.
@@ -25,7 +25,7 @@ The first version of this site opened with a staggered hero animation on page lo
 
 A janky animation is one that can't hold a steady framerate, so it stutters instead of moving. Usually it's asking for more work than the device can finish in the few milliseconds it has between frames: high-resolution images, a heavy `filter: blur()`, intricate SVG paths, physics simulations.
 
-![Digital pixel art showing a cartoon character on a fatigued turtle as an analogy to a website, with multiple heavy boxes on its shell, in a bustling crowd, vibrant digital environment](./slow-hero.png)
+![A stack of interface elements on a phone flattens the orange character beneath it.](../../web-animations/overloaded-phone.png)
 
 That was my problem exactly. Too much, all at once, and the thing I built to draw people in was pushing them out instead.
 
@@ -57,7 +57,7 @@ It grates because scrolling is the one interaction everybody has already learned
 
 It's a real usability problem too, not just an aesthetic complaint. Assistive technologies lean on predictable scroll behavior to move through a page, so overriding it makes the site harder to use for exactly the people who already have the hardest time with it.
 
-![A pixel art illustration of a man, appearing dizzy with spirals in his eyes, surrounded by floating website windows in a chaotic and confusing arrangement. Background of a digital cyberspace, vibrant blue and green hues, light emanating from the windows creating dynamic shadows](./dizzy-man.png)
+![The character drags the scrollbar down, but the page pulls it sideways.](../../web-animations/sideways-scroll.png)
 
 None of which puts scroll-driven animation off the table. It just means using it where it earns its place:
 
@@ -84,7 +84,7 @@ If you want to go deeper here, especially on the interactive side, [Rauno Freibe
 
 ## Wrapping it up
 
-![A pixel art depiction of a web animations guru, meditating in mid-air, effortlessly manipulating code and graphics around them, in a peaceful ancient monk temple. Stone statues, intricate carvings, and a gentle waterfall in the background. Warm sunset hues, intricate shadows](./web-monk.png)
+![The character smiles with eyes closed while tapping a switch.](../../web-animations/purposeful-motion.png)
 
 None of this is an argument against animation. I _like_ animation. It's an argument for spending it where it does something, and for actually checking on a real phone that it still feels good when you're not the person who made it.
 
