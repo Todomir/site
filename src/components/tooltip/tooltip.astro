@@ -67,29 +67,31 @@ const { side = "top", delay = 0 } = Astro.props;
 
   /* Tooltip surface (top layer via popover="manual" + CSS Anchor Positioning) */
   [data-tooltip-content] {
-    --tt-gap: 8px;
+    --tt-gap: 7px;
     --tt-shift-x: 0px;
     --tt-shift-y: 4px;
+    --tt-bg: var(--color-inverse);
+    --tt-fg: var(--color-on-inverse);
 
     margin: 0;
-    padding: 8px 11px;
-    border: 1px solid light-dark(#8b857c, #78716c);
-    border-radius: 10px;
-    background: light-dark(#ffffff, #23201e);
-    color: var(--color-heading);
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--tt-bg);
+    color: var(--tt-fg);
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.45;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 1.4;
     letter-spacing: normal;
     text-align: start;
     text-wrap: pretty;
     text-box-trim: none;
-    max-width: min(288px, calc(100vw - 24px));
+    max-width: min(268px, calc(100vw - 24px));
     width: max-content;
     box-shadow:
-      0 6px 20px -4px light-dark(rgba(28, 25, 23, 0.14), rgba(0, 0, 0, 0.45)),
-      0 2px 6px -2px light-dark(rgba(28, 25, 23, 0.08), rgba(0, 0, 0, 0.3));
+      0 4px 12px -2px light-dark(oklch(0 0 0 / 0.24), oklch(0 0 0 / 0.5)),
+      0 1px 3px light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.3));
     overflow: visible;
     pointer-events: auto;
     opacity: 0;
@@ -101,26 +103,26 @@ const { side = "top", delay = 0 } = Astro.props;
       display 150ms allow-discrete;
   }
 
-  /* Consistent inline code & kbd styling inside rich tooltips, inside or outside .prose */
+  /* Consistent inline code & kbd styling inside rich inverted tooltips */
   [data-tooltip-content] code {
     font-family: var(--font-mono);
-    font-size: 0.875em;
-    color: var(--color-heading);
-    background-color: var(--color-hairline);
-    padding: 0.08em 0.32em;
+    font-size: 0.88em;
+    color: var(--tt-fg);
+    background-color: light-dark(oklch(1 0 0 / 0.15), oklch(0 0 0 / 0.09));
+    padding: 0.06em 0.3em;
     border-radius: 4px;
   }
   [data-tooltip-content] kbd {
     font-family: var(--font-mono);
-    font-size: 0.82em;
-    color: var(--color-heading);
-    background-color: var(--color-surface-hover);
-    border: 1px solid var(--color-edge);
-    padding: 0.05em 0.32em;
+    font-size: 0.84em;
+    color: var(--tt-fg);
+    background-color: light-dark(oklch(1 0 0 / 0.12), oklch(0 0 0 / 0.08));
+    border: 1px solid light-dark(oklch(1 0 0 / 0.22), oklch(0 0 0 / 0.16));
+    padding: 0.04em 0.3em;
     border-radius: 4px;
   }
 
-  /* Transparent hover bridge on all sides so crossing the 8px gap never drops hover (WCAG 1.4.13) */
+  /* Transparent hover bridge on all sides so crossing the gap never drops hover (WCAG 1.4.13) */
   [data-tooltip-content]::before {
     content: "";
     position: absolute;
@@ -128,16 +130,47 @@ const { side = "top", delay = 0 } = Astro.props;
     z-index: -1;
   }
 
+  /* Micro-arrow beak anchored to the active side */
+  [data-tooltip-content]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -3.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--tt-bg);
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+
   ab-tooltip[data-side="bottom"] > [data-tooltip-content] {
     --tt-shift-y: -4px;
+  }
+  ab-tooltip[data-side="bottom"] > [data-tooltip-content]::after {
+    top: -3.5px;
+    bottom: auto;
   }
   ab-tooltip[data-side="start"] > [data-tooltip-content] {
     --tt-shift-x: 4px;
     --tt-shift-y: 0px;
   }
+  ab-tooltip[data-side="start"] > [data-tooltip-content]::after {
+    left: auto;
+    right: -3.5px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%) rotate(45deg);
+  }
   ab-tooltip[data-side="end"] > [data-tooltip-content] {
     --tt-shift-x: -4px;
     --tt-shift-y: 0px;
+  }
+  ab-tooltip[data-side="end"] > [data-tooltip-content]::after {
+    left: -3.5px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%) rotate(45deg);
   }
 
   [data-tooltip-content]:popover-open {
@@ -200,6 +233,18 @@ const { side = "top", delay = 0 } = Astro.props;
     [data-tooltip-content] {
       transition: none !important;
       transform: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-tooltip-content] {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      box-shadow: none;
+    }
+    [data-tooltip-content]::after {
+      display: none;
     }
   }
 </style>
@@ -378,11 +423,14 @@ const { side = "top", delay = 0 } = Astro.props;
           { signal },
         );
       } else {
-        // Real action triggers (buttons, links) keep their native click; close tooltip cleanly
+        // Keep tooltip open on button/trigger clicks so stateful controls (e.g. Play/Pause)
+        // reflect their updated label live; Escape, blur, pointerleave, and outside tap still dismiss it.
         trigger.addEventListener(
           "click",
           () => {
-            this.closeNow();
+            if (this.isOpen && !supportsAnchor) {
+              requestAnimationFrame(() => this.positionFallback());
+            }
           },
           { signal },
         );
