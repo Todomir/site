@@ -6,44 +6,35 @@ interface Props {
   items: NavItem[];
   active: string;
   locale: Locale;
-  /** Ghost rows are the invisible sizers that pin the parent width. */
-  ghost?: boolean;
 }
 
-const { items, active, locale, ghost = false } = Astro.props;
-
-const Row = ghost ? "div" : "nav";
-const Item = ghost ? "span" : "a";
+const { items, active, locale } = Astro.props;
 ---
 
-<Row
-  aria-label={ghost ? undefined : ui(locale).chrome.nav.primary}
-  aria-hidden={ghost ? "true" : undefined}
-  class:list={[
-    "flex w-full items-center justify-between gap-1 rounded-full dock-surface p-1",
-    ghost && "pointer-events-none invisible",
-  ]}
+<nav
+  aria-label={ui(locale).chrome.nav.primary}
+  class="@container/nav flex flex-1 items-center justify-between rounded-full dock-surface px-1"
 >
   {
     items.map(({ id, href, label, icon }) => {
       const isActive = href === active;
       return (
-        <Item
-          href={ghost ? undefined : href}
-          aria-label={ghost ? undefined : label}
-          aria-current={!ghost && isActive ? "page" : undefined}
-          data-button-sound={!ghost && !isActive ? "popper-empty" : undefined}
+        <a
+          href={href}
+          aria-label={label}
+          aria-current={isActive ? "page" : undefined}
+          data-button-sound={!isActive ? "popper-empty" : undefined}
           class:list={[
-            "relative flex items-center rounded-full py-1.5 text-sm tracking-tight",
+            "relative flex h-9 flex-auto items-center justify-center rounded-full text-sm tracking-tight sm:flex-none sm:px-1.5",
             isActive
-              ? "pr-2 pl-1.5 font-medium text-on-inverse"
-              : "px-1.5 text-copy hover:text-heading",
+              ? "font-medium text-on-inverse"
+              : "text-copy hover:text-heading",
           ]}
         >
           {isActive && (
             <span
-              class="absolute inset-0 rounded-full bg-inverse"
-              style={ghost ? undefined : "view-transition-name: nav-pill"}
+              class="absolute inset-y-1 w-full rounded-full bg-inverse @max-[10.5rem]/nav:w-7"
+              style="view-transition-name: nav-pill"
             />
           )}
           <svg
@@ -51,27 +42,19 @@ const Item = ghost ? "span" : "a";
             fill="currentColor"
             aria-hidden="true"
             class="relative size-4 shrink-0"
-            style={
-              ghost
-                ? undefined
-                : `view-transition-name: nav-icon-${id}; view-transition-class: nav-icon`
-            }
+            style={`view-transition-name: nav-icon-${id}; view-transition-class: nav-icon`}
             set:html={icon}
           />
           {isActive && (
             <span
-              class="relative ml-1.5 whitespace-nowrap"
-              style={
-                ghost
-                  ? undefined
-                  : `view-transition-name: nav-label-${id}; view-transition-class: nav-label`
-              }
+              class="relative mr-0.5 ml-1.5 whitespace-nowrap @max-[10.5rem]/nav:hidden"
+              style={`view-transition-name: nav-label-${id}; view-transition-class: nav-label`}
             >
               {label}
             </span>
           )}
-        </Item>
+        </a>
       );
     })
   }
-</Row>
+</nav>

@@ -7,7 +7,15 @@ export type UiDictionary = {
       blog: string;
       primary: string;
     };
+    settings: string;
+    closeSettings: string;
+    language: string;
     schemeToggle: string;
+    switchToDark: string;
+    switchToLight: string;
+    soundEffects: string;
+    mute: string;
+    unmute: string;
     switchLocale: string;
     localeName: {
       en: string;

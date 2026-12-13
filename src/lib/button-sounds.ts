@@ -42,12 +42,33 @@ const PRESS_DURATION_S = 0.19;
 const RELEASE_OFFSET_S = 0.2;
 const RELEASE_DURATION_S = 0.79;
 const SOUND_ATTR = "data-button-sound";
+const MUTE_KEY = "sounds-muted";
 
 let audioContext: AudioContext | null = null;
 const rawBytesCache = new Map<string, Promise<ArrayBuffer | null>>();
 const bufferCache = new Map<string, Promise<AudioBuffer | null>>();
 const lastSampleIndex = new Map<string, number>();
 let bound = false;
+
+export let soundsMuted = false;
+try {
+  soundsMuted = localStorage.getItem(MUTE_KEY) === "true";
+} catch {}
+
+export function toggleSounds(): void {
+  soundsMuted = !soundsMuted;
+  try {
+    localStorage.setItem(MUTE_KEY, String(soundsMuted));
+  } catch {}
+
+  if (!soundsMuted) {
+    preloadPageSounds();
+    playButtonSound("kvm-switch", "release");
+  } else if (audioContext) {
+    void audioContext.close().catch(() => {});
+    audioContext = null;
+  }
+}
 
 function isButtonSoundName(value: string | null): value is ButtonSoundName {
   return value !== null && Object.hasOwn(SOUNDS, value);
@@ -154,6 +175,7 @@ export function playButtonSound(
   name: ButtonSoundName,
   phase: ButtonSoundPhase,
 ): void {
+  if (soundsMuted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -163,13 +185,18 @@ export function playButtonSound(
 
   const triggeredAt = performance.now();
   void decodeSound(name, ctx).then((buffer) => {
-    if (buffer && performance.now() - triggeredAt <= MAX_PLAYBACK_DELAY_MS) {
+    if (
+      buffer &&
+      ctx === audioContext &&
+      performance.now() - triggeredAt <= MAX_PLAYBACK_DELAY_MS
+    ) {
       playSlice(ctx, buffer, name, phase);
     }
   });
 }
 
 function preloadPageSounds(): void {
+  if (soundsMuted) return;
   for (const el of document.querySelectorAll<HTMLElement>(`[${SOUND_ATTR}]`)) {
     const name = el.getAttribute(SOUND_ATTR);
     if (isButtonSoundName(name)) {

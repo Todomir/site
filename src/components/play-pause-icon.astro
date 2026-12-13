@@ -20,21 +20,6 @@ const { paused, class: className } = Astro.props;
 
 <style>
   svg[data-play-pause-icon] {
-    --pp-spring: linear(
-      0,
-      0.011 1.1%,
-      0.046 2.3%,
-      0.175 4.9%,
-      0.567 12.1%,
-      0.779 16.9%,
-      0.922 21.6%,
-      1.005 26.5%,
-      1.036 31.8%,
-      1.033 38.2%,
-      1.007 52.8%,
-      0.998 66.7%,
-      1
-    );
     transform-origin: center;
     scale: 1;
   }
@@ -58,10 +43,10 @@ const { paused, class: className } = Astro.props;
 
   @media (prefers-reduced-motion: no-preference) {
     svg[data-play-pause-icon] {
-      transition: scale 220ms var(--pp-spring);
+      transition: scale 220ms var(--icon-spring);
     }
     svg[data-play-pause-icon] rect {
-      transition: clip-path 260ms var(--pp-spring);
+      transition: clip-path 260ms var(--icon-spring);
     }
   }
 

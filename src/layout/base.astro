@@ -121,6 +121,17 @@ const canonical = Astro.site
            both are cleared and the page follows the system again. */
         let settled = null;
 
+        const setScheme = (element) => {
+          const choice = chosen();
+          if (choice) {
+            element.dataset.scheme = choice;
+            element.style.colorScheme = choice;
+          } else {
+            delete element.dataset.scheme;
+            element.style.removeProperty("color-scheme");
+          }
+        };
+
         const apply = () => {
           const scheme = active();
           const switching = settled !== null && settled !== scheme;
@@ -129,14 +140,7 @@ const canonical = Astro.site
             root.dataset.schemeSwitching = "";
           }
 
-          const choice = chosen();
-          if (choice) {
-            root.dataset.scheme = choice;
-            root.style.colorScheme = choice;
-          } else {
-            delete root.dataset.scheme;
-            root.style.removeProperty("color-scheme");
-          }
+          setScheme(root);
 
           if (switching) {
             /* Flush style and layout synchronously while transitions are
@@ -185,9 +189,11 @@ const canonical = Astro.site
             apply();
           });
 
-          /* A swap replaces the root element's attributes, taking the inline
-             `color-scheme` with it, and renders a fresh button whose checked
-             state is still the server's guess. */
+          /* The settings sheet measures layout as it reconnects, before
+             after-swap. Give it the saved palette on that first layout. */
+          document.addEventListener("astro:before-swap", (event) => {
+            setScheme(event.newDocument.documentElement);
+          });
           document.addEventListener("astro:after-swap", apply);
           document.addEventListener("astro:page-load", apply);
           document.addEventListener("DOMContentLoaded", apply);

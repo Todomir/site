@@ -1,0 +1,91 @@
+---
+import { Tooltip, TooltipContent } from "@/components/tooltip";
+import { ui, type Locale } from "@/i18n";
+
+type Props = { locale: Locale };
+
+const t = ui(Astro.props.locale).chrome;
+const waves = "M15 9C16.333 10.5 16.333 13.5 15 15M18.5 6C21.833 9 21.833 15 18.5 18";
+const cross = "M15 9C17 11 19 13 21 15M21 9C19 11 17 13 15 15";
+---
+
+<Tooltip delay={200}>
+  <button
+    type="button"
+    role="switch"
+    aria-checked="true"
+    aria-label={t.soundEffects}
+    id="nav-sound"
+    data-sound-toggle
+    class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full dock-surface text-copy transition-colors hover:text-heading"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="size-4"
+    >
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M2 10Q2 8 4 8H6L10 4.5C11 3.625 12 4 12 5.5V18.5C12 20 11 20.375 10 19.5L6 16H4Q2 16 2 14Z"
+      />
+      <path d={waves} data-waves={waves} data-cross={cross} />
+    </svg>
+  </button>
+  <TooltipContent>
+    <span data-tooltip-label data-mute={t.mute} data-unmute={t.unmute}>{t.mute}</span>
+  </TooltipContent>
+</Tooltip>
+
+<style>
+  svg {
+    /* Counter the weight of the filled cone without shifting between states. */
+    translate: 0.75px 0;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: scale 220ms var(--icon-spring);
+    }
+
+    button:active svg {
+      scale: 0.92 0.88;
+      transition-duration: 0ms;
+    }
+
+    button[data-interacted] [data-waves] {
+      transition: d 260ms var(--icon-spring);
+    }
+  }
+</style>
+
+<script>
+  import { soundsMuted, toggleSounds } from "@/lib/button-sounds";
+
+  function syncToggle() {
+    const button = document.querySelector<HTMLButtonElement>("[data-sound-toggle]");
+    if (!button) return;
+    button.setAttribute("aria-checked", String(!soundsMuted));
+    const mark = button.querySelector<SVGPathElement>("[data-waves]")!;
+    mark.setAttribute("d", soundsMuted ? mark.dataset.cross! : mark.dataset.waves!);
+    const tip = document.querySelector<HTMLElement>("[data-mute]")!;
+    tip.textContent = soundsMuted ? tip.dataset.unmute! : tip.dataset.mute!;
+  }
+
+  syncToggle();
+  document.addEventListener("astro:after-swap", syncToggle);
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("[data-sound-toggle]");
+    if (!button) return;
+    button.setAttribute("data-interacted", "");
+    toggleSounds();
+    syncToggle();
+  });
+</script>

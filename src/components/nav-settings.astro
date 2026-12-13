@@ -1,0 +1,245 @@
+---
+import CloseIcon from "@/assets/icons/close.svg";
+import { ui, type Locale } from "@/i18n";
+import LocaleSwitch from "./locale-switch.astro";
+import SchemeToggle from "./scheme-toggle.astro";
+import SoundToggle from "./sound-toggle.astro";
+
+type Props = {
+  locale: Locale;
+  localeHrefs: Record<Locale, string>;
+};
+
+const { locale, localeHrefs } = Astro.props;
+const t = ui(locale).chrome;
+---
+
+<nav-settings class="contents">
+  <button
+    type="button"
+    class="settings-trigger dock-surface relative size-9 shrink-0 cursor-pointer place-items-center rounded-full text-copy hover:text-heading"
+    aria-label={t.settings}
+    aria-controls="settings-sheet"
+    aria-haspopup="dialog"
+    data-button-sound="popper-empty"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="2.3" />
+      <circle cx="12" cy="12" r="2.3" />
+      <circle cx="19" cy="12" r="2.3" />
+    </svg>
+  </button>
+
+  <dialog id="settings-sheet" aria-labelledby="settings-heading" closedby="any">
+    <header>
+      <h2 id="settings-heading" class="text-xl font-bold tracking-tight">{t.settings}</h2>
+      <button
+        type="button"
+        class="dock-surface relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-copy hover:text-heading"
+        aria-label={t.closeSettings}
+        autofocus
+      >
+        <CloseIcon class="size-4" aria-hidden="true" />
+      </button>
+    </header>
+  </dialog>
+
+  <div class="controls" data-tooltip-group>
+    <label for="nav-sound">{t.soundEffects}</label>
+    <SoundToggle locale={locale} />
+    <hr aria-hidden="true" />
+    <label for="nav-scheme">{t.schemeToggle}</label>
+    <SchemeToggle locale={locale} />
+    <hr aria-hidden="true" />
+    <div class="language">
+      <span>{t.language}</span>
+      <LocaleSwitch locale={locale} localeHrefs={localeHrefs} />
+    </div>
+  </div>
+</nav-settings>
+
+<style>
+  .settings-trigger,
+  nav-settings > .controls :is(label, hr, .language > span) {
+    display: none;
+  }
+
+  nav-settings > .controls, .language { display: contents; }
+  nav-settings:not(:defined) :global(ab-tooltip) { display: none; }
+
+  @container dock (width < 25rem) {
+    nav-settings:defined > .settings-trigger { display: grid; }
+    nav-settings:defined > .controls { display: none; }
+  }
+
+  button::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  dialog {
+    margin: auto auto 0;
+    inset: auto 0 0;
+    width: min(100%, 26rem);
+    max-width: 100%;
+    max-height: calc(100dvh - 1rem);
+    padding: 0 1.375rem calc(1.25rem + env(safe-area-inset-bottom));
+    border-radius: 1.625rem 1.625rem 0 0;
+    background: var(--color-canvas);
+    color: var(--color-heading);
+    box-shadow: 0 0 0 1px var(--color-edge), 0 12px 36px rgb(0 0 0 / 0.14);
+    overscroll-behavior: contain;
+    translate: 0 var(--drag, 0px);
+  }
+
+  dialog::backdrop { background: rgb(0 0 0 / 0.24); }
+  :global(html):has(dialog[open]) { overflow: hidden; }
+
+  header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.5rem 0.5rem;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    top: 0.625rem;
+    left: 50%;
+    translate: -50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: var(--color-line);
+  }
+
+  dialog .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: end;
+    font-weight: 500;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.3;
+  }
+
+  dialog :is(label, .language) {
+    display: flex;
+    align-items: center;
+    justify-self: stretch;
+    padding-block: 0.5rem;
+    min-height: 3.375rem;
+  }
+
+  dialog .language {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  label { cursor: pointer; }
+  hr { grid-column: 1 / -1; width: 100%; border-color: var(--color-hairline); }
+  dialog :global([data-tooltip-content]) { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button:active { scale: 0.94; }
+    button { transition: scale 180ms var(--icon-spring); }
+    dialog:not([data-dragging]) {
+      transition: translate 280ms cubic-bezier(.2,.78,.15,1),
+        display 280ms allow-discrete, overlay 280ms allow-discrete;
+    }
+    dialog:not([open]) { translate: 0 100%; }
+    dialog::backdrop {
+      transition: background 180ms, display 280ms allow-discrete, overlay 280ms allow-discrete;
+    }
+    dialog:not([open])::backdrop { background: transparent; }
+
+    @starting-style {
+      dialog[open]:not([data-restored]) { translate: 0 100%; }
+      dialog[open]:not([data-restored])::backdrop { background: transparent; }
+    }
+  }
+</style>
+
+<script>
+  import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+
+  class NavSettings extends HTMLElement {
+    private observer?: ResizeObserver;
+
+    connectedCallback() {
+      const trigger = this.querySelector<HTMLButtonElement>(".settings-trigger")!;
+      const dialog = this.querySelector("dialog")!;
+      const controls = this.querySelector<HTMLElement>(".controls")!;
+      const handle = dialog.querySelector("header")!;
+
+      // The container query decides whether the shared controls need a sheet.
+      this.observer = new ResizeObserver(() => {
+        if (trigger.offsetWidth || !dialog.contains(controls)) return;
+        const focused = document.activeElement;
+        dialog.close();
+        this.append(controls);
+        if (focused instanceof HTMLElement && controls.contains(focused)) {
+          focused.focus({ preventScroll: true });
+        }
+      });
+      this.observer.observe(trigger);
+
+      const open = (restore: boolean) => {
+        if (!trigger.offsetWidth) return;
+        if (!dialog.contains(controls)) dialog.append(controls);
+        dialog.toggleAttribute("data-restored", restore);
+        trigger.focus({ preventScroll: true });
+        dialog.showModal();
+        if (restore) {
+          controls.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+        }
+      };
+
+      trigger.onclick = () => open(false);
+      handle.querySelector("button")!.onclick = () => dialog.close();
+
+      handle.onpointerdown = (event) => {
+        if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
+        const { pointerId, clientY } = event;
+        handle.setPointerCapture(pointerId);
+        dialog.dataset.dragging = "";
+        handle.onpointermove = (move) => {
+          if (move.pointerId !== pointerId) return;
+          dialog.style.setProperty("--drag", Math.max(0, move.clientY - clientY) + "px");
+        };
+        handle.onpointerup = handle.onpointercancel = (end) => {
+          if (end.pointerId !== pointerId) return;
+          handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+          delete dialog.dataset.dragging;
+          if (end.type === "pointerup" && end.clientY - clientY > Math.min(80, dialog.offsetHeight / 4)) {
+            dialog.close();
+          }
+          dialog.style.removeProperty("--drag");
+        };
+      };
+
+      if (this.hasAttribute("data-restore")) open(true);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  customElements.define("nav-settings", NavSettings);
+
+  // Use the incoming localized controls and skip the entrance on this swap.
+  document.addEventListener("astro:before-swap", (event) => {
+    const { sourceElement, newDocument } = event as TransitionBeforeSwapEvent;
+    if (sourceElement?.closest("#settings-sheet[open] [data-locale-switch-link]")) {
+      newDocument.querySelector("nav-settings")?.setAttribute("data-restore", "");
+    }
+  });
+</script>

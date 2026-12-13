@@ -26,7 +26,12 @@ function prepareTransition(event: TransitionBeforePreparationEvent) {
     return;
   }
 
-  if (from.locale !== to.locale || event.to.hash) return;
+  if (from.locale !== to.locale) {
+    root.dataset.localeChange = "";
+    return;
+  }
+
+  if (event.to.hash) return;
   const opening = isBlogIndex(from);
   if (!opening && !isBlogIndex(to)) return;
   const post = opening ? to : from;
@@ -78,6 +83,7 @@ export function initPageTransitions(): void {
 
     function clearTransition() {
       delete document.documentElement.dataset.navDir;
+      delete document.documentElement.dataset.localeChange;
       delete document.documentElement.dataset.blogTransition;
       document
         .querySelector("[data-vt-active]")

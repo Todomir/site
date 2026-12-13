@@ -28,6 +28,22 @@
      including the toggle's icons, which ride it into and out of view. */
   --scheme-turn: 0;
 
+  --icon-spring: linear(
+    0,
+    0.011 1.1%,
+    0.046 2.3%,
+    0.175 4.9%,
+    0.567 12.1%,
+    0.779 16.9%,
+    0.922 21.6%,
+    1.005 26.5%,
+    1.036 31.8%,
+    1.033 38.2%,
+    1.007 52.8%,
+    0.998 66.7%,
+    1
+  );
+
   /* How far the raised ledge travels on hover and press, and how bright its top
      lip sits. Light is the default; dark starts from a ledge with far less room
      beneath it, so it gets a fraction of the drop -- enough to feel the press,

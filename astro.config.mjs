@@ -9,6 +9,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://abn.ooo',
+  devToolbar: { enabled: false },
 
   i18n: {
     defaultLocale: 'en',

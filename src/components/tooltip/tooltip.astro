@@ -95,7 +95,7 @@ const { side = "top", delay = 0 } = Astro.props;
     overflow: visible;
     pointer-events: auto;
     opacity: 0;
-    transform: translate(var(--tt-shift-x), var(--tt-shift-y));
+    transform: translate(var(--tt-shift-x), var(--tt-shift-y)) scale(var(--tt-scale, 1));
     transition:
       opacity 150ms ease-out,
       transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -181,8 +181,35 @@ const { side = "top", delay = 0 } = Astro.props;
   @starting-style {
     [data-tooltip-content]:popover-open {
       opacity: 0;
-      transform: translate(var(--tt-shift-x), var(--tt-shift-y));
+      transform: translate(var(--tt-shift-x), var(--tt-shift-y)) scale(var(--tt-scale, 1));
     }
+  }
+
+  [data-tooltip-group] [data-tooltip-content] {
+    --tt-shift-y: 0px;
+    --tt-scale: 0.95;
+    transform-origin: bottom center;
+  }
+
+  [data-tooltip-label],
+  [data-tooltip-outgoing] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 1lh;
+    text-box-trim: none;
+    overflow: clip;
+    white-space: nowrap;
+  }
+
+  [data-tooltip-label] {
+    overflow-clip-margin: 6px;
+  }
+
+  [data-tooltip-outgoing] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
   /* Native CSS Anchor Positioning (Baseline Newly Available: Chrome 125+, Safari 26+, Firefox 147+) */
@@ -269,6 +296,57 @@ const { side = "top", delay = 0 } = Astro.props;
     CSS.supports("anchor-name", "--a") &&
     CSS.supports("position-area", "top");
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function snapshot(content: HTMLElement) {
+    if (reducedMotion.matches) return;
+    const label = content.querySelector<HTMLElement>("[data-tooltip-label]");
+    if (!label) return;
+    return { box: content.getBoundingClientRect(), text: label.innerText };
+  }
+
+  // Keep each trigger's own accessible description. Start the incoming
+  // popover at the previous one's current bounds, even mid-flight.
+  function moveFrom(content: HTMLElement, from: ReturnType<typeof snapshot>) {
+    if (!from) return;
+    const label = content.querySelector<HTMLElement>("[data-tooltip-label]");
+    if (!label || from.text === label.innerText) return;
+    content.getAnimations({ subtree: true }).forEach((a) => a.finish());
+    const to = content.getBoundingClientRect();
+    const dx = from.box.left - to.left + (from.box.width - to.width) / 2;
+    const offset = supportsAnchor ? dx : from.box.left - to.left;
+    // Let the longer label clear before the sides close in.
+    const easing = from.box.width > to.width
+      ? "cubic-bezier(0.35, 0.15, 0.15, 1)"
+      : "cubic-bezier(0.2, 0.85, 0.25, 1)";
+    content.animate(
+      [
+        {
+          translate: `${offset}px ${from.box.bottom - to.bottom}px`,
+          width: `${from.box.width}px`,
+        },
+        { translate: "0 0", width: `${to.width}px` },
+      ],
+      { duration: 180, easing },
+    );
+
+    const outgoing = document.createElement("span");
+    outgoing.dataset.tooltipOutgoing = "";
+    outgoing.setAttribute("aria-hidden", "true");
+    outgoing.textContent = from.text;
+    content.append(outgoing);
+    const fade = outgoing.animate(
+      { opacity: [1, 0] },
+      { duration: 40, fill: "forwards" },
+    );
+    fade.onfinish = fade.oncancel = () => outgoing.remove();
+    const shift = Math.abs(dx) < 1 ? 0 : -Math.sign(dx) * 4;
+    label.animate(
+      { opacity: [0, 1], translate: [`${shift}px 0`, "0 0"] },
+      { duration: 95, delay: 40, easing: "ease-out", fill: "backwards" },
+    );
+  }
+
   class AbTooltip extends HTMLElement {
     private ac: AbortController | null = null;
     private triggerEl: HTMLElement | null = null;
@@ -281,6 +359,15 @@ const { side = "top", delay = 0 } = Astro.props;
     private openTimer = 0;
     private closeTimer = 0;
     private touchWasOpen = false;
+
+    private sharesGroup(other: Element | null): boolean {
+      return (
+        other !== null &&
+        other !== this &&
+        this.parentElement === other.parentElement &&
+        this.parentElement?.hasAttribute("data-tooltip-group") === true
+      );
+    }
 
     connectedCallback() {
       this.setup();
@@ -326,7 +413,7 @@ const { side = "top", delay = 0 } = Astro.props;
           if (e.pointerType === "touch") return;
           this.hoverTrigger = true;
           window.clearTimeout(this.closeTimer);
-          if (hoverDelay > 0 && !this.isOpen) {
+          if (hoverDelay > 0 && !this.isOpen && !this.sharesGroup(activeInstance)) {
             window.clearTimeout(this.openTimer);
             this.openTimer = window.setTimeout(() => {
               if (this.hoverTrigger) this.open();
@@ -386,11 +473,16 @@ const { side = "top", delay = 0 } = Astro.props;
 
       trigger.addEventListener(
         "blur",
-        () => {
+        (event) => {
           this.focused = false;
           this.dismissedByEscape = false;
           if (!this.hoverTrigger && !this.hoverContent) {
-            this.closeNow();
+            const next = event.relatedTarget;
+            if (next instanceof Element && this.sharesGroup(next.closest("ab-tooltip"))) {
+              this.scheduleClose();
+            } else {
+              this.closeNow();
+            }
           }
         },
         { signal },
@@ -428,9 +520,13 @@ const { side = "top", delay = 0 } = Astro.props;
         trigger.addEventListener(
           "click",
           () => {
-            if (this.isOpen && !supportsAnchor) {
-              requestAnimationFrame(() => this.positionFallback());
-            }
+            if (!this.isOpen) return;
+            const from = snapshot(content);
+            requestAnimationFrame(() => {
+              if (!this.isOpen) return;
+              this.positionFallback();
+              moveFrom(content, from);
+            });
           },
           { signal },
         );
@@ -482,7 +578,7 @@ const { side = "top", delay = 0 } = Astro.props;
     private positionFallback() {
       if (supportsAnchor || !this.triggerEl || !this.contentEl) return;
       const t = this.triggerEl.getBoundingClientRect();
-      const b = this.contentEl.getBoundingClientRect();
+      const b = { width: this.contentEl.offsetWidth, height: this.contentEl.offsetHeight };
       const side = this.dataset.side ?? "top";
       const gap = 8;
       const margin = 12;
@@ -516,9 +612,12 @@ const { side = "top", delay = 0 } = Astro.props;
       window.clearTimeout(this.openTimer);
       if (this.dismissedByEscape || !this.triggerEl || !this.contentEl) return;
 
-      // Mutual exclusion: close any other open tooltip immediately
-      if (activeInstance && activeInstance !== this) {
-        activeInstance.closeNow();
+      const previous = activeInstance;
+      const outgoing = this.sharesGroup(previous) ? previous?.contentEl : null;
+      const from = outgoing ? snapshot(outgoing) : undefined;
+      if (previous && previous !== this) {
+        previous.closeNow();
+        outgoing?.getAnimations().forEach((a) => a.finish());
       }
       activeInstance = this;
 
@@ -532,6 +631,7 @@ const { side = "top", delay = 0 } = Astro.props;
         this.triggerEl.dataset.tooltipOpen = "true";
       }
       if (!supportsAnchor) this.positionFallback();
+      moveFrom(this.contentEl, from);
     }
 
     closeNow() {

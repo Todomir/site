@@ -1,7 +1,6 @@
 ---
 import NavRow from "./nav-row.astro";
-import SchemeToggle from "./scheme-toggle.astro";
-import LocaleSwitch from "./locale-switch.astro";
+import NavSettings from "./nav-settings.astro";
 import { navItemsFor } from "./nav-items";
 import { currentLocale, stripTrailingSlash, type Locale } from "@/i18n";
 
@@ -25,37 +24,39 @@ const active =
 ---
 
 <div
-  style="view-transition-name: nav-dock"
-  class:list={[
-    /* The bar is the page colour thinned down, so the blur behind it reads as
-       tinted glass rather than as a pane with an edge of its own. */
-    "pointer-events-auto flex w-fit select-none items-center gap-1.5 rounded-full bg-canvas/20 p-1.5 backdrop-blur-lg ring ring-canvas/10",
-    /* Where the bar sits beside the content column, pull it out by its own
-       padding -- 1.5 here, 1 on the row, 1.5 on the item -- so the first icon
-       lands on the text edge rather than the pill's. Centred layouts get no
-       offset, or the bar would sit off-centre. */
-    "sm:-ms-4",
-  ]}
+  class="nav-dock pointer-events-auto mx-3 flex w-full max-w-96 select-none items-center justify-center gap-1 rounded-full bg-canvas/20 p-1 backdrop-blur-lg ring ring-canvas/10 sm:-ms-4 sm:me-0 sm:max-w-92 sm:gap-1.5 sm:p-1.5"
 >
-  {
-    /* Every state is rendered once as an invisible ghost, so the stack is as
-      wide as the widest state and the visible row can never reflow its
-      surroundings -- or, now, shift the toggle sitting beside it. */
-  }
-  <div class="grid grid-cols-1 grid-rows-1 *:[grid-area:1/1]">
-    {
-      navItems.map((item) => (
-        <NavRow items={navItems} active={item.href} locale={locale} ghost />
-      ))
-    }
-    <NavRow items={navItems} active={active} locale={locale} />
-  </div>
-
-  <SchemeToggle locale={locale} />
-  <LocaleSwitch locale={locale} localeHrefs={localeHrefs} />
+  <NavRow items={navItems} active={active} locale={locale} />
+  <NavSettings locale={locale} localeHrefs={localeHrefs} />
 </div>
 
 <style is:global>
+  .nav-dock {
+    view-transition-name: nav-dock;
+  }
+
+  @container dock (width < 25rem) {
+    .nav-dock {
+      max-width: 16.5rem;
+      gap: 0.375rem;
+      padding: 0.375rem;
+    }
+  }
+
+  @container dock (width < 14rem) {
+    .nav-dock {
+      margin-inline: 6px;
+      padding: 4px;
+      gap: 4px;
+    }
+  }
+
+  /* Keep the obscured dock behind the modal in both transition snapshots. */
+  .nav-dock:has(:modal),
+  .nav-dock:has(:modal) nav * {
+    view-transition-name: none !important;
+  }
+
   /* View transition pseudo-elements live on the document root, so these rules
      cannot be scoped to this component. */
   @keyframes nav-label-in {
@@ -72,7 +73,7 @@ const active =
   ::view-transition-group(nav-dock) {
     z-index: 2;
     overflow: clip;
-    border-radius: calc(infinity * 1px);
+    border-radius: 1.5rem;
   }
 
   /* Groups stack in the order the old page captured them, which leaves the pill
@@ -101,13 +102,8 @@ const active =
     display: none;
   }
 
-  /* Icons keep the UA's plus-lighter cross-fade: the two tints are the same
-     glyph, and plus-lighter is what stops the pair dipping to a murky grey
-     halfway through. Paired labels (staying on the same section, e.g. switching
-     locale or opening a post inside Blog) keep plus-lighter too so identical
-     words stay solid instead of blinking or wiping; when the word changes
-     across locales (e.g. Início -> Home), `width: auto` avoids squashing the
-     snapshot while the pill resizes. */
+  /* Paired labels stay solid when opening a post inside Blog. Language
+     changes skip this fade in page-transitions.css. */
   ::view-transition-old(.nav-label),
   ::view-transition-new(.nav-label) {
     height: 100%;

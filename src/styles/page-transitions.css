@@ -35,6 +35,22 @@
   animation-timing-function: ease;
 }
 
+/* Swap translated copy immediately while the language indicator moves. */
+:root[data-locale-change]::view-transition-old(root),
+:root[data-locale-change]::view-transition-old(.nav-label),
+:root[data-locale-change]::view-transition-old(.locale-label) {
+  display: none;
+}
+
+:root[data-locale-change]::view-transition-group(root),
+:root[data-locale-change]::view-transition-new(root),
+:root[data-locale-change]::view-transition-group(.nav-label),
+:root[data-locale-change]::view-transition-new(.nav-label),
+:root[data-locale-change]::view-transition-group(.locale-label),
+:root[data-locale-change]::view-transition-new(.locale-label) {
+  animation: none;
+}
+
 /* Directional page transition matching navbar section order:
    - Outgoing: glides gently in the travel direction as it fades out.
    - Incoming: enters from the opposite side after exit clears (no text overlap)

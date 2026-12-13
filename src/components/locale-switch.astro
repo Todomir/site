@@ -14,7 +14,7 @@ const t = ui(locale).chrome;
 <div
   role="group"
   aria-label={t.switchLocale}
-  class="grid h-9 shrink-0 grid-cols-2 items-center gap-0.5 rounded-full dock-surface p-1 text-xs font-medium tracking-tight"
+  class="grid h-9 shrink-0 grid-cols-2 items-center gap-0.5 rounded-full dock-surface px-1 text-xs font-medium tracking-tight"
 >
   {
     locales.map((targetLocale) => {
@@ -30,7 +30,7 @@ const t = ui(locale).chrome;
           data-locale-switch-link
           data-button-sound={isCurrentLocale ? undefined : "kvm-switch"}
           class:list={[
-            "relative flex h-7 min-w-7.5 items-center justify-center rounded-full px-2 transition-colors",
+            "relative flex h-9 min-w-7 items-center justify-center rounded-full px-1.5 transition-colors sm:min-w-7.5 sm:px-2",
             isCurrentLocale
               ? "text-on-inverse"
               : "text-copy hover:text-heading",
@@ -38,7 +38,7 @@ const t = ui(locale).chrome;
         >
           {isCurrentLocale && (
             <span
-              class="absolute inset-0 rounded-full bg-inverse"
+              class="absolute inset-x-0 inset-y-1 rounded-full bg-inverse"
               style="view-transition-name: locale-pill"
               aria-hidden="true"
             />
