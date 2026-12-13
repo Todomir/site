@@ -20,12 +20,6 @@ const copy =
         clearAll: "Limpar tudo",
         closeLabel: "Fechar",
         empty: "Pilha vazia. Use Resetar.",
-        statusCollapsed: "Pilha recolhida · {n} toasts (use Expandir)",
-        statusSingle: "1 toast ativo · pilha não precisa expandir",
-        statusEmpty: "0 toasts ativos",
-        statusExpandedOk: "Simulação · offsetHeight: 60px + 10px de folga = 70px",
-        statusExpandedBug:
-          "Simulação (bug) · offsetHeight no meio da transição: 46px + 10px = 56px (−14px, cards se sobrepõem)",
         caption:
           "Dispense o primeiro toast para ver o próximo subir, ative o timer no botão de ação ou simule o bug de interpolate-size.",
         toasts: [
@@ -61,12 +55,6 @@ const copy =
         clearAll: "Clear all",
         closeLabel: "Close",
         empty: "Stack empty. Use Reset.",
-        statusCollapsed: "Stack collapsed · {n} toasts (use Expand)",
-        statusSingle: "1 active toast · nothing to expand",
-        statusEmpty: "0 active toasts",
-        statusExpandedOk: "Simulation · offsetHeight: 60px + 10px gap = 70px",
-        statusExpandedBug:
-          "Simulation (bug) · mid-transition offsetHeight: 46px + 10px = 56px (−14px, cards overlap)",
         caption:
           "Dismiss the front toast to watch the next one slide up, turn on the timer around the action button, or simulate the interpolate-size bug.",
         toasts: [
@@ -100,11 +88,6 @@ const copy =
   data-toast-demo
   data-label-expand={copy.expand}
   data-label-collapse={copy.collapse}
-  data-status-collapsed={copy.statusCollapsed}
-  data-status-single={copy.statusSingle}
-  data-status-empty={copy.statusEmpty}
-  data-status-expanded-ok={copy.statusExpandedOk}
-  data-status-expanded-bug={copy.statusExpandedBug}
 >
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Toolbar -->
@@ -279,14 +262,6 @@ const copy =
         </div>
       </div>
     </div>
-
-    <!-- Bottom measurement readout -->
-    <div
-      data-status-bar
-      class="border-t border-hairline px-4 py-2.5 font-mono text-[11px] tabular-nums text-meta"
-    >
-      {copy.statusCollapsed}
-    </div>
   </div>
 
   <figcaption class="mt-3 text-sm tracking-tight text-meta">
@@ -450,7 +425,6 @@ const copy =
       const listEl = root.querySelector<HTMLElement>("[data-stack-list]")!;
       const clearWrap = root.querySelector<HTMLElement>("[data-clear-wrap]")!;
       const emptyMsg = root.querySelector<HTMLElement>("[data-empty-msg]")!;
-      const statusBar = root.querySelector<HTMLElement>("[data-status-bar]")!;
 
       const btnExpand = root.querySelector<HTMLButtonElement>("[data-btn-expand]")!;
       const btnBug = root.querySelector<HTMLButtonElement>("[data-btn-bug]")!;
@@ -490,27 +464,6 @@ const copy =
         const hasActionToast = activeIds.includes(1);
         btnTimerAction.disabled = !hasActionToast;
         btnTimerAction.setAttribute("aria-pressed", String(timerOnAction && hasActionToast));
-
-        // Accurate status bar per state
-        if (count === 0) {
-          statusBar.textContent = root.dataset.statusEmpty || "";
-          statusBar.style.color = "var(--color-meta)";
-        } else if (count === 1) {
-          statusBar.textContent = root.dataset.statusSingle || "";
-          statusBar.style.color = "var(--color-meta)";
-        } else if (!expanded) {
-          statusBar.textContent = (root.dataset.statusCollapsed || "").replace(
-            "{n}",
-            String(count),
-          );
-          statusBar.style.color = "var(--color-meta)";
-        } else if (bugOn) {
-          statusBar.textContent = root.dataset.statusExpandedBug || "";
-          statusBar.style.color = "var(--color-warn-accent)";
-        } else {
-          statusBar.textContent = root.dataset.statusExpandedOk || "";
-          statusBar.style.color = "var(--color-meta)";
-        }
 
         const showClear = expanded && count > 1;
         clearWrap.dataset.visible = String(showClear);

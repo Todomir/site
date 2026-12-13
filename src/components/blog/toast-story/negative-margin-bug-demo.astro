@@ -17,10 +17,10 @@ const copy =
         fixedBtn: "Corrigido (24px)",
         cardTitle: "Preferências salvas",
         lineTag: "1lh = 20px",
-        tileTagBug: "tile 30px",
-        tileTagFixed: "tile 24px",
-        readoutBug: "--_my −5px · folga 5px → r 13px",
-        readoutFixed: "--_my 0px · folga 10px → r 8px",
+        tileTagBug: "30px",
+        tileTagFixed: "24px",
+        radiusBug: "r 13px",
+        radiusFixed: "r 8px",
         captionBug:
           "Repare no card de 40px: o bloco invade metade do padding e arredonda até 13px.",
         captionFixed:
@@ -32,10 +32,10 @@ const copy =
         fixedBtn: "Fixed (24px)",
         cardTitle: "Preferences saved",
         lineTag: "1lh = 20px",
-        tileTagBug: "30px tile",
-        tileTagFixed: "24px tile",
-        readoutBug: "--_my −5px · gap 5px → r 13px",
-        readoutFixed: "--_my 0px · gap 10px → r 8px",
+        tileTagBug: "30px",
+        tileTagFixed: "24px",
+        radiusBug: "r 13px",
+        radiusFixed: "r 8px",
         captionBug:
           "Watch the 40px card: the tile eats half the padding and rounds out to 13px.",
         captionFixed:
@@ -48,17 +48,18 @@ const copy =
   data-neg-margin-demo
   data-caption-bug={copy.captionBug}
   data-caption-fixed={copy.captionFixed}
-  data-readout-bug={copy.readoutBug}
-  data-readout-fixed={copy.readoutFixed}
   data-tile-bug={copy.tileTagBug}
   data-tile-fixed={copy.tileTagFixed}
+  data-radius-bug={copy.radiusBug}
+  data-radius-fixed={copy.radiusFixed}
 >
-  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
-    <!-- Top bar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+  <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Centered floating pill above stage (Direction A) -->
+    <div class="flex justify-center px-4 pt-4">
       <div
         data-segmented
-        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        data-surface-track
+        class="relative inline-flex items-center rounded-full bg-surface p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
         role="group"
         aria-label={copy.groupLabel}
       >
@@ -80,17 +81,10 @@ const copy =
           {copy.fixedBtn}
         </button>
       </div>
-
-      <output
-        data-nm-readout
-        class="font-mono text-xs tabular-nums text-warn-accent"
-      >
-        {copy.readoutBug}
-      </output>
     </div>
 
     <!-- Stage: zoomed cross-section on left, 1:1 single-line card on right -->
-    <div class="grid gap-5 bg-canvas p-5 sm:grid-cols-[1.15fr_0.85fr] sm:items-center sm:p-6">
+    <div class="grid gap-5 bg-canvas px-5 pt-4 pb-6 sm:grid-cols-[1.15fr_0.85fr] sm:items-center sm:px-6">
       <!-- Left: zoomed single-line cross-section -->
       <div class="flex items-center justify-center">
         <svg viewBox="0 0 280 164" class="w-full max-w-[300px]" aria-hidden="true">
@@ -165,7 +159,7 @@ const copy =
           <text
             data-nm-tile-label
             x="91"
-            y="80"
+            y="72"
             text-anchor="middle"
             fill="var(--color-warn-accent)"
             font-family="var(--font-mono)"
@@ -173,6 +167,18 @@ const copy =
             font-weight="600"
           >
             {copy.tileTagBug}
+          </text>
+          <text
+            data-nm-tile-radius
+            x="91"
+            y="86"
+            text-anchor="middle"
+            fill="var(--color-warn-accent)"
+            font-family="var(--font-mono)"
+            font-size="9.5"
+            font-weight="500"
+          >
+            {copy.radiusBug}
           </text>
 
           <!-- Top gap remaining measurement (y=16 to tile top) -->
@@ -274,7 +280,6 @@ const copy =
         root.dataset.ready = "true";
 
         const btns = root.querySelectorAll<HTMLButtonElement>("[data-nm-mode]");
-        const readout = root.querySelector<HTMLElement>("[data-nm-readout]")!;
         const caption = root.querySelector<HTMLElement>("[data-nm-caption]")!;
         const outerPath = root.querySelector<SVGPathElement>("[data-nm-outer]")!;
         const bandTop = root.querySelector<SVGLineElement>("[data-nm-band-top]")!;
@@ -282,6 +287,7 @@ const copy =
         const titleBand = root.querySelector<SVGGElement>("[data-nm-title-band]")!;
         const tile = root.querySelector<SVGRectElement>("[data-nm-tile]")!;
         const tileLabel = root.querySelector<SVGTextElement>("[data-nm-tile-label]")!;
+        const tileRadius = root.querySelector<SVGTextElement>("[data-nm-tile-radius]")!;
         const gapLine = root.querySelector<SVGLineElement>("[data-nm-gap-line]")!;
         const gapText = root.querySelector<SVGTextElement>("[data-nm-gap-text]")!;
         const intrusion = root.querySelector<SVGGElement>("[data-nm-intrusion]")!;
@@ -334,12 +340,19 @@ const copy =
 
           const cx = 46 + s.size / 2;
           const cy = s.y + s.size / 2;
+          const tileColor = isBug ? "var(--tv-offset-fg)" : "var(--tv-inner-fg)";
           tileLabel.setAttribute("x", cx.toFixed(1));
-          tileLabel.setAttribute("y", (cy + 3.5).toFixed(1));
-          tileLabel.setAttribute("fill", isBug ? "var(--tv-offset-fg)" : "var(--tv-inner-fg)");
+          tileLabel.setAttribute("y", (cy - 2).toFixed(1));
+          tileLabel.setAttribute("fill", tileColor);
           tileLabel.textContent = isBug
             ? root.dataset.tileBug || ""
             : root.dataset.tileFixed || "";
+          tileRadius.setAttribute("x", cx.toFixed(1));
+          tileRadius.setAttribute("y", (cy + 11).toFixed(1));
+          tileRadius.setAttribute("fill", tileColor);
+          tileRadius.textContent = isBug
+            ? root.dataset.radiusBug || ""
+            : root.dataset.radiusFixed || "";
 
           gapLine.setAttribute("x1", cx.toFixed(1));
           gapLine.setAttribute("x2", cx.toFixed(1));
@@ -363,12 +376,6 @@ const copy =
           btns.forEach((b) =>
             b.setAttribute("aria-pressed", String(b.dataset.nmMode === mode)),
           );
-          readout.textContent = isBug
-            ? root.dataset.readoutBug || ""
-            : root.dataset.readoutFixed || "";
-          readout.style.color = isBug
-            ? "var(--color-warn-accent)"
-            : "var(--color-note-accent)";
           caption.textContent = isBug
             ? root.dataset.captionBug || ""
             : root.dataset.captionFixed || "";

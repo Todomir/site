@@ -17,8 +17,6 @@ const copy =
         btnBalanced: "1lh inteiro (final)",
         title: "Histórico de backups",
         desc: "Sincronizações automáticas e pontos de restauração locais salvos nos últimos dias.",
-        readoutTrimmed: "texto 6,31px · bloco 11px",
-        readoutBalanced: "texto 11px · bloco 11px",
         tagTrimmed: "6,31px",
         tagBalanced: "11px",
         captionTrimmed:
@@ -32,8 +30,6 @@ const copy =
         btnBalanced: "Full 1lh (final)",
         title: "Backup history",
         desc: "Automatic syncs and local restore points saved over the last few days.",
-        readoutTrimmed: "text 6.31px · tile 11px",
-        readoutBalanced: "text 11px · tile 11px",
         tagTrimmed: "6.31px",
         tagBalanced: "11px",
         captionTrimmed:
@@ -47,19 +43,18 @@ const copy =
   class="not-prose my-7 sm:-mx-6"
   data-desc-pad-demo
   data-mode="trimmed"
-  data-readout-trimmed={copy.readoutTrimmed}
-  data-readout-balanced={copy.readoutBalanced}
   data-tag-trimmed={copy.tagTrimmed}
   data-tag-balanced={copy.tagBalanced}
   data-caption-trimmed={copy.captionTrimmed}
   data-caption-balanced={copy.captionBalanced}
 >
-  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
-    <!-- Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-3">
+  <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <!-- Stage with centered floating pill (Direction A) -->
+    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-8 sm:px-8">
       <div
         data-segmented
-        class="relative inline-flex items-center rounded-full bg-canvas p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
+        data-surface-track
+        class="relative inline-flex items-center rounded-full bg-surface p-0.5 shadow-[inset_0_1px_2px_var(--color-shade)] ring-1 ring-hairline"
         role="group"
         aria-label={copy.groupLabel}
       >
@@ -82,18 +77,8 @@ const copy =
         </button>
       </div>
 
-      <output
-        data-dp-readout
-        class="font-mono text-xs tabular-nums"
-        style="color: var(--tv-offset-fg)"
-      >
-        {copy.readoutTrimmed}
-      </output>
-    </div>
-
-    <!-- Stage (fixed height avoids layout shift when toggling between 113.7px and 123px) -->
-    <div class="flex min-h-[178px] items-center justify-center bg-canvas px-4 py-6 sm:px-8">
-      <div class="dp-card relative flex w-full max-w-[328px] items-start gap-2.5 rounded-[12px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+      <div class="flex min-h-[144px] w-full items-center justify-center">
+        <div class="dp-card relative flex w-full max-w-[328px] items-start gap-2.5 rounded-[12px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
         <!-- Tile top inset band (stays 11px) -->
         <div class="dp-band dp-band--tile-top" aria-hidden="true">
           <span>11px</span>
@@ -122,6 +107,7 @@ const copy =
         <span class="relative z-10 self-center rounded-[6px] bg-surface-hover px-1.5 py-0.5 font-mono text-[11px] text-meta ring-1 ring-hairline">
           ⌘S
         </span>
+      </div>
       </div>
     </div>
   </div>
@@ -243,7 +229,6 @@ const copy =
       root.dataset.ready = "true";
 
       const btns = root.querySelectorAll<HTMLButtonElement>("[data-dp-mode]");
-      const readout = root.querySelector<HTMLElement>("[data-dp-readout]");
       const caption = root.querySelector<HTMLElement>("[data-dp-caption]");
       const tagTop = root.querySelector<HTMLElement>("[data-dp-tag-top]");
       const tagBot = root.querySelector<HTMLElement>("[data-dp-tag-bot]");
@@ -252,12 +237,6 @@ const copy =
         const balanced = mode === "balanced";
         root.dataset.mode = mode;
         btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dpMode === mode)));
-        if (readout) {
-          readout.textContent = balanced
-            ? root.dataset.readoutBalanced || ""
-            : root.dataset.readoutTrimmed || "";
-          readout.style.color = balanced ? "var(--tv-inner-fg)" : "var(--tv-offset-fg)";
-        }
         const tag = balanced ? root.dataset.tagBalanced || "" : root.dataset.tagTrimmed || "";
         if (tagTop) tagTop.textContent = tag;
         if (tagBot) tagBot.textContent = tag;

@@ -109,6 +109,9 @@ const { kind } = Astro.props;
           1
         );
   }
+  [data-segmented][data-surface-track] > [data-pill-thumb] {
+    background: light-dark(white, var(--color-surface-hover));
+  }
   [data-segmented] > button {
     position: relative;
     z-index: 1;
