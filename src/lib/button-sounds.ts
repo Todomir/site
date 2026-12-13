@@ -17,6 +17,8 @@ const SOUNDS = {
   "hi75-space": { src: "/sounds/hi75-space.mp3", samples: 6, volume: 0.3 },
   "uhk-soft": { src: "/sounds/uhk-soft.mp3", samples: 6, volume: 0.22 },
   "kvm-switch": { src: "/sounds/kvm-switch.mp3", samples: 5, volume: 0.55 },
+  "raddy-low": { src: "/sounds/raddy-low.mp3", samples: 5, volume: 0.17 },
+  "raddy-high": { src: "/sounds/raddy-high.mp3", samples: 6, volume: 0.18 },
   "popper-empty": {
     src: "/sounds/popper-empty.mp3",
     samples: 5,
