@@ -97,7 +97,7 @@ const ledClass = [
   <div
     data-photo-stack-stage
     id={stageId}
-    class="relative col-span-full aspect-3/2 w-full select-none overflow-visible [-webkit-touch-callout:none]"
+    class="relative isolate z-0 col-span-full aspect-3/2 w-full select-none overflow-visible [-webkit-touch-callout:none]"
   >
     {
       photos.map((photo, index) => (
@@ -141,10 +141,7 @@ const ledClass = [
         aria-label={t.browse}
         aria-controls={stageId}
         aria-describedby={`${liveId} ${keysId}`}
-        class:list={[
-          "relative z-10 col-start-2 row-start-2 mt-3",
-          ...remoteClass,
-        ]}
+        class:list={["col-start-2 row-start-2 mt-3", ...remoteClass]}
       >
         <span class="flex items-center gap-1" aria-hidden="true">
           <span data-remote-ir class:list={irClass} />

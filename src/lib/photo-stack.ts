@@ -15,6 +15,7 @@ const COMMIT_RATIO = 0.35;
   reads as one photo passing through another. */
 const OUT_RATIO = 1.25;
 const LAYER_CLEARANCE_PX = 8;
+const MAX_CLEARANCE_STEPS = 4;
 /* It sags rather than lifts on the way out — dealt onto the table, not
   tossed over the shoulder. */
 const SAG_RATIO = 0.06;
@@ -510,10 +511,12 @@ function bindPhotoStack(root: HTMLElement): void {
       stageHeight,
     );
 
-  const applyCardLayers = (skip: HTMLElement | null = null) => {
+  /* Complete stack order is the sole authority for paint order: every card
+    gets a unique layer in 1..count derived from `activeFront`, so two cards
+    can never tie on z-index and fall back to DOM order. */
+  const applyCardLayers = (activeFront = front) => {
     for (const [index, card] of cards.entries()) {
-      if (card === skip) continue;
-      const depth = getCardDepth(index, front, count);
+      const depth = getCardDepth(index, activeFront, count);
       card.style.zIndex = String(count - depth);
     }
   };
@@ -561,9 +564,12 @@ function bindPhotoStack(root: HTMLElement): void {
     exit: number,
   ): number => {
     const travelerRect = traveler.getBoundingClientRect();
+    if (travelerRect.width === 0) return 0;
     const pileRects = cards
       .filter((card) => card !== traveler)
-      .map((card) => card.getBoundingClientRect());
+      .map((card) => card.getBoundingClientRect())
+      .filter((rect) => rect.width > 0);
+    if (pileRects.length === 0) return 0;
     const pileLeft = Math.min(...pileRects.map((rect) => rect.left));
     const pileRight = Math.max(...pileRects.map((rect) => rect.right));
 
@@ -585,7 +591,8 @@ function bindPhotoStack(root: HTMLElement): void {
     exit: number,
   ): Promise<Pose> => {
     let pose = initialPose;
-    for (;;) {
+    for (let step = 0; step < MAX_CLEARANCE_STEPS; step++) {
+      if (!traveler.isConnected) return pose;
       const adjustment = calculateRequiredClearance(traveler, exit);
       if (adjustment === 0) return pose;
 
@@ -606,6 +613,7 @@ function bindPhotoStack(root: HTMLElement): void {
       await waitUntilSettled(extension);
       pose = destination;
     }
+    return pose;
   };
 
   /* `exit` is the side the travelling photo swings out to. Buttons and keys
@@ -617,10 +625,11 @@ function bindPhotoStack(root: HTMLElement): void {
     exit = -getFanDirection(root),
     release = 0,
   ) => {
-    if (busy) return;
+    if (busy || pointerId !== null) return;
     busy = true;
 
     const dir = getFanDirection(root);
+    const previousFront = front;
     const nextFront = (front + (cycle === "next" ? 1 : count - 1)) % count;
 
     let traveler: HTMLElement;
@@ -666,7 +675,7 @@ function bindPhotoStack(root: HTMLElement): void {
       pile. The same waypoint serves both directions — next passes through
       it on the way under, prev on the way back out from under. */
     const via: Pose = {
-      x: travelerFrom.x + exit * stageWidth * OUT_RATIO,
+      x: exit * (Math.max(0, exit * travelerFrom.x) + stageWidth * OUT_RATIO),
       y: travelerFrom.y + stageHeight * SAG_RATIO,
       rotate: exit * LEAN_DEG,
       scale: (travelerFrom.scale + travelerDest.scale) / 2,
@@ -696,18 +705,12 @@ function bindPhotoStack(root: HTMLElement): void {
     lockPageScroll();
     traveler.style.pointerEvents = cycle === "prev" ? "auto" : "none";
     traveler.style.cursor = cycle === "prev" ? "grab" : "";
-    const travelerLayers =
-      cycle === "next"
-        ? { out: String(count + 1), in: "1" }
-        : { out: "1", in: String(count + 1) };
-    /* The traveller keeps its departure layer as a real inline value while
-      the animation is being constructed and held. Updating its base layer
-      first exposes a frame where a released drag is already underneath but
-      has not started moving — the exact pop visible on small screens. The
-      final layer is written only after rendered geometry proves the card is
-      outside the pile. */
-    traveler.style.zIndex = travelerLayers.out;
-    applyCardLayers(traveler);
+    /* Keep the full departure stack order across the pile while the
+      traveller clears it: top card stays strictly above on `next`, back
+      card stays strictly below on `prev`. Switching the pile to `nextFront`
+      early would let a departing back card tie the deepest stationary card
+      at layer 1 and pop forward by DOM order. */
+    applyCardLayers(previousFront);
 
     const outbound = animateCardToPose(
       traveler,
@@ -762,10 +765,11 @@ function bindPhotoStack(root: HTMLElement): void {
       await waitUntilSettled(outbound);
       const clearPose = await moveTravelerUntilClear(traveler, via, exit);
 
-      /* This is the only layer change in the trip. It happens while the
-        outbound animation is holding the traveller outside and after a
-        live rectangle measurement has returned zero intersection. */
-      traveler.style.zIndex = travelerLayers.in;
+      /* This is the only layer change in the trip. It switches the whole
+        stack to `nextFront` atomically while the outbound animation holds
+        the traveller outside and after a live rectangle measurement has
+        returned zero intersection. */
+      applyCardLayers(nextFront);
 
       const returnArc = generateArcSegments(
         travelerFrom,
@@ -842,7 +846,6 @@ function bindPhotoStack(root: HTMLElement): void {
       scale: 1,
     });
     applyFanLayout(progress, true, card);
-    card.style.zIndex = String(count + 1);
   };
 
   const handlePointerDown = (event: PointerEvent) => {
@@ -865,7 +868,11 @@ function bindPhotoStack(root: HTMLElement): void {
     /* Last, because capture can be refused for a pointer that ended between
       dispatch and here. The drag is still tracked without it; leaving the
       origin unrecorded would strand it against stale coordinates. */
-    card.setPointerCapture(pointerId);
+    try {
+      card.setPointerCapture(pointerId);
+    } catch {
+      /* Capture can be refused if the pointer ended between dispatch and here. */
+    }
     event.preventDefault();
   };
 
