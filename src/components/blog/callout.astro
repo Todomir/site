@@ -1,4 +1,6 @@
 ---
+import StatusIcon from "./status-icon.astro";
+
 type Variant = "note" | "warning";
 
 type Props = {
@@ -13,8 +15,7 @@ type VariantStyle = {
   accent: string;
   /** A lighter shade of the accent, so the icon sits behind the title. */
   iconAccent: string;
-  /** Inner markup for a 24x24 icon. Fill comes from the wrapper. */
-  icon: string;
+  icon: "info" | "warn";
 };
 
 /* Written as a record rather than a switch so a new variant cannot be added
@@ -25,14 +26,14 @@ const variants = {
       "bg-note/60 ring-note-line/30 selection:bg-note-selection! selection:text-note-on-selection!",
     accent: "var(--color-note-accent)",
     iconAccent: "var(--color-note-icon)",
-    icon: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM10 11C10 10.5858 10.3358 10.25 10.75 10.25H12C12.4142 10.25 12.75 10.5858 12.75 11L12.75 16.25C12.75 16.6642 12.4142 17 12 17C11.5858 17 11.25 16.6642 11.25 16.25L11.25 11.75H10.75C10.3358 11.75 10 11.4142 10 11ZM12 7.25C11.5858 7.25 11.25 7.58579 11.25 8C11.25 8.41421 11.5858 8.75 12 8.75C12.4142 8.75 12.75 8.41421 12.75 8C12.75 7.58579 12.4142 7.25 12 7.25Z" />`,
+    icon: "info",
   },
   warning: {
     surface:
       "bg-warn/60 ring-warn-line/30 selection:bg-warn-selection! selection:text-warn-on-selection!",
     accent: "var(--color-warn-accent)",
     iconAccent: "var(--color-warn-icon)",
-    icon: `<path fill-rule="evenodd" clip-rule="evenodd" d="M8.80897 3.98172C10.2747 1.61156 13.722 1.61156 15.1877 3.98172L21.5552 14.278C23.1001 16.7762 21.3032 20.0003 18.3658 20.0003H5.63094C2.69355 20.0003 0.896573 16.7762 2.44156 14.278L8.80897 3.98172ZM12 8.00024C12.4142 8.00024 12.75 8.33603 12.75 8.75024V12.7502C12.75 13.1645 12.4142 13.5002 12 13.5002C11.5858 13.5002 11.25 13.1645 11.25 12.7502V8.75024C11.25 8.33603 11.5858 8.00024 12 8.00024ZM13 15.5002C13 16.0525 12.5523 16.5002 12 16.5002C11.4477 16.5002 11 16.0525 11 15.5002C11 14.948 11.4477 14.5002 12 14.5002C12.5523 14.5002 13 14.948 13 15.5002Z" />`,
+    icon: "warn",
   },
 } satisfies Record<Variant, VariantStyle>;
 
@@ -49,12 +50,9 @@ const style = variants[variant];
   style={`--callout-accent: ${style.accent}; --callout-icon-accent: ${style.iconAccent}`}
 >
   <p class="flex items-center gap-2 font-medium text-(--callout-accent)">
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
+    <StatusIcon
+      name={style.icon}
       class="size-[0.75lh] shrink-0 text-(--callout-icon-accent)"
-      set:html={style.icon}
     />
     {title}
   </p>
