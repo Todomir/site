@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import StackList from "./stack-list.astro";
 import { formatFullDate, toISODate } from "@/lib/date";
 import { blogPath, currentLocale } from "@/i18n";
 import { postSlug, type Post } from "@/lib/posts";
@@ -10,7 +11,7 @@ type Props = {
 
 const { post } = Astro.props;
 const locale = currentLocale(Astro.currentLocale);
-const { title, description, date, thumbnail } = post.data;
+const { title, description, date, tags, thumbnail } = post.data;
 const slug = postSlug(post);
 const postPath = blogPath(locale, slug);
 ---
@@ -49,6 +50,8 @@ const postPath = blogPath(locale, slug);
     >
       {description}
     </p>
+
+    {tags.length > 0 && <StackList stack={tags} data-vt-post="tags" />}
   </div>
 
   <div

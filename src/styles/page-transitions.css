@@ -102,6 +102,9 @@
 [data-vt-active] [data-vt-post="description"] {
   view-transition-name: post-description;
 }
+[data-vt-active] [data-vt-post="tags"] {
+  view-transition-name: post-tags;
+}
 [data-vt-active] [data-vt-post="cover"] {
   view-transition-name: post-cover;
 }
@@ -123,6 +126,7 @@
 ::view-transition-group(post-cover),
 ::view-transition-group(post-title),
 ::view-transition-group(post-description),
+::view-transition-group(post-tags),
 ::view-transition-group(post-date) {
   z-index: 1;
   animation-duration: 280ms;

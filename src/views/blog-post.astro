@@ -65,7 +65,7 @@ const { Content } = await render(post);
           {description}
         </p>
 
-        <StackList stack={tags} />
+        {tags.length > 0 && <StackList stack={tags} data-vt-post="tags" />}
       </div>
 
       <div

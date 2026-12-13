@@ -3,10 +3,11 @@ type Props = {
   stack: string[];
 };
 
-const { stack } = Astro.props;
+const { stack, ...attributes } = Astro.props;
 ---
 
 <ul
+  {...attributes}
   class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tracking-tight text-meta"
 >
   {
