@@ -106,42 +106,56 @@ const active =
 
      Painting the pill on the group rather than on a snapshot keeps the end caps
      round; a snapshot would be stretched into ellipses as the width animates. */
-  ::view-transition-group(nav-pill) {
+  ::view-transition-group(nav-pill),
+  ::view-transition-group(locale-pill) {
     z-index: 1;
     background: var(--color-inverse);
     border-radius: calc(infinity * 1px);
   }
 
   ::view-transition-group(.nav-icon),
-  ::view-transition-group(.nav-label) {
+  ::view-transition-group(.nav-label),
+  ::view-transition-group(.locale-label) {
     z-index: 2;
   }
 
   ::view-transition-old(nav-pill),
-  ::view-transition-new(nav-pill) {
+  ::view-transition-new(nav-pill),
+  ::view-transition-old(locale-pill),
+  ::view-transition-new(locale-pill) {
     display: none;
   }
 
   /* Icons keep the UA's plus-lighter cross-fade: the two tints are the same
      glyph, and plus-lighter is what stops the pair dipping to a murky grey
-     halfway through. Labels are different words, so they get a plain blend --
-     harmless either way, since their fades never overlap. */
+     halfway through. Paired labels (staying on the same section, e.g. switching
+     locale or opening a post inside Blog) keep plus-lighter too so identical
+     words stay solid instead of blinking or wiping; when the word changes
+     across locales (e.g. Início -> Home), `width: auto` avoids squashing the
+     snapshot while the pill resizes. */
   ::view-transition-old(.nav-label),
   ::view-transition-new(.nav-label) {
+    height: 100%;
+    width: auto;
+    animation-duration: 120ms;
+    animation-timing-function: ease;
+  }
+
+  /* Only run the exit fade and entrance wipe when the active nav item actually
+     changes -- that is, when a label has no counterpart in the other snapshot
+     (`:only-child`). The outgoing label leaves before the pill arrives; the
+     incoming one waits until the pill has nearly settled, then wipes in from
+     its leading edge. */
+  ::view-transition-old(.nav-label):only-child,
+  ::view-transition-new(.nav-label):only-child {
     mix-blend-mode: normal;
   }
 
-  /* Labels are named per item rather than shared, so neither snapshot is
-     dragged across the bar: the old one leaves where it stood and the new one
-     is revealed at its final position.
-
-     The outgoing label leaves before the pill arrives; the incoming one waits
-     until the pill has nearly settled, then wipes in from its leading edge. */
-  ::view-transition-old(.nav-label) {
+  ::view-transition-old(.nav-label):only-child {
     animation: nav-fade-out 40ms linear both;
   }
 
-  ::view-transition-new(.nav-label) {
+  ::view-transition-new(.nav-label):only-child {
     animation: nav-label-in 140ms 80ms ease-out both;
   }
 

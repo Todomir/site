@@ -14,23 +14,39 @@ const t = ui(locale).chrome;
 <div
   role="group"
   aria-label={t.switchLocale}
-  class="flex items-center gap-0.5 px-1.5 text-xs font-medium tracking-tight"
+  class="grid h-9 shrink-0 grid-cols-2 items-center gap-0.5 rounded-full bg-surface p-1 text-xs font-medium tracking-tight"
 >
   {
     locales.map((targetLocale) => {
       const isCurrentLocale = targetLocale === locale;
+      const code = targetLocale === "en" ? "en" : "pt";
       return (
         <a
           href={localeHrefs[targetLocale]}
           hreflang={targetLocale}
           lang={targetLocale}
+          title={t.localeName[targetLocale]}
           aria-current={isCurrentLocale ? "page" : undefined}
           class:list={[
-            "rounded-full px-1.5 py-1 transition-colors",
-            isCurrentLocale ? "text-heading" : "text-meta hover:text-heading",
+            "relative flex h-7 min-w-7.5 items-center justify-center rounded-full px-2 transition-colors",
+            isCurrentLocale
+              ? "text-on-inverse"
+              : "text-meta hover:text-heading",
           ]}
         >
-          {targetLocale === "en" ? "EN" : "PT"}
+          {isCurrentLocale && (
+            <span
+              class="absolute inset-0 rounded-full bg-inverse"
+              style="view-transition-name: locale-pill"
+              aria-hidden="true"
+            />
+          )}
+          <span
+            class="relative"
+            style={`view-transition-name: locale-label-${code}; view-transition-class: locale-label`}
+          >
+            {code.toUpperCase()}
+          </span>
         </a>
       );
     })
