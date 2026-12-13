@@ -1,7 +1,7 @@
 ---
 id: guide-web-animations-usability
 title: "Animações web: um guia para não enlouquecer seus usuários"
-description: "Animação é a coisa mais fácil de exagerar numa página, e a mais difícil de perceber que você exagerou. O que eu aprendi sobre movimento, performance e acessibilidade depois de publicar uma animação de hero que piorou o meu próprio site."
+description: "O que eu aprendi sobre movimento, performance e acessibilidade depois de publicar um hero com uma grid de Fibonacci animada que deixou meu próprio site lento."
 date: "2024-01-17"
 tags:
   - UX
@@ -13,83 +13,77 @@ thumbnail:
   alt: Um personagem laranja com tontura levanta a mão para se proteger das janelas de navegador que giram ao seu redor.
 ---
 
-Ninguém nunca saiu de um site porque um fade foi sutil demais. As pessoas saem porque a página engasga, porque rolar parou de fazer o que rolar faz, ou porque alguma coisa deslizou na frente do parágrafo que elas estavam lendo pela terceira vez.
+Ninguém nunca saiu de um site porque um fade foi sutil demais. As pessoas vão embora porque a página engasga, porque a rolagem parou de se comportar como deveria, ou porque alguma coisa deslizou na frente do parágrafo que elas estavam tentando ler pela terceira vez.
 
-Animação é a coisa mais fácil de exagerar numa página, e a mais difícil de perceber que você exagerou. Uma boa é genuinamente satisfatória, ali perto de [zerar o Tetris](https://www.nytimes.com/2024/01/03/arts/tetris-beat-blue-scuti.html). Seis boas disparando ao mesmo tempo é um site em que ninguém quer ficar.
+De tudo que entra numa página, animação é o mais fácil de exagerar e o mais difícil de perceber quando passou do ponto. Um movimento bem encaixado dá uma satisfação parecida com [zerar o Tetris](https://www.nytimes.com/2024/01/03/arts/tetris-beat-blue-scuti.html). Disparar seis ao mesmo tempo transforma o site num incômodo.
 
-Eu sei, porque eu publiquei esse site. Este aqui, inclusive.
+## A animação travada no hero que eu publiquei
 
-## A animação de hero travada que eu publiquei
+Eu aprendi isso na primeira versão deste site, que abria com uma animação em cascata logo no carregamento: uma grid baseada na sequência de Fibonacci, com elementos deslizando, crescendo e se movendo. Eu achei ótimo até ver num celular mediano e começar a me perguntar por que estava tão lenta. Por que engasgava tanto. Por que estava tão... _travada_.
 
-A primeira versão deste site abria com uma animação escalonada no carregamento. Elementos deslizando, crescendo, se mexendo. Eu achei um toque legal, até ver num celular mediano e começar a perguntar por que estava tão lenta. Por que tão irregular. Por que tão... _travada_.
-
-Uma animação travada é a que não segura um framerate estável, então ela engasga em vez de se mover. Em geral está pedindo mais trabalho do que o aparelho consegue terminar nos poucos milissegundos entre um quadro e outro: imagens em alta resolução, um `filter: blur()` pesado, paths de SVG intricados, simulações de física.
+Uma animação travada não consegue manter um framerate estável, então pula quadros e se move aos trancos. Na maioria das vezes, ela pede mais trabalho do que o aparelho consegue terminar nos poucos milissegundos entre um quadro e outro: imagens pesadas demais, um `filter: blur()` custoso, SVGs complexos ou simulações de física.
 
 ![Uma pilha de elementos de interface sobre um celular esmaga o personagem laranja.](../../web-animations/overloaded-phone.png)
 
-Esse era exatamente o meu problema. Demais, tudo de uma vez, e a coisa que eu construí para puxar as pessoas estava empurrando elas para fora.
+A minha grid de Fibonacci esbarrou exatamente nisso: elementos demais se mexendo ao mesmo tempo, logo no carregamento. A animação feita para chamar atenção acabou deixando a primeira impressão lenta. Num hero isso pesa ainda mais, porque é a primeira coisa que aparece na tela, e carregamentos lentos fazem você perder visitantes rápido[^1].
 
-O que dói mais num hero do que em qualquer outro lugar, porque é a primeira coisa que qualquer um vê. Um lento não só fica feio: custa leitores antes de elas terem lido uma palavra[^1].
+Alguns cuidados evitam que as animações derrubem a página:
 
-- Otimize o tamanho das imagens, e baixe a resolução onde der.
-- Evite animar propriedades que fazem o browser refazer layout ou paint: `top`, `left`, `bottom`, `right`, `width`, `height`, `filter`. Use `transform` e `opacity`.
-- Construa algo que funcione num aparelho lento primeiro, e só então ponha movimento por cima.
-- Teste no hardware dos outros e em conexões mais lentas, não só na máquina em que você construiu.
-- Quando alguma coisa parecer travada, não ignore. Abre a aba Performance do DevTools e descobre o que está custando. Vinte minutos ali ensinam bastante.
+- Ajuste o tamanho das imagens ao layout e reduza a resolução sempre que puder, principalmente em elementos animados.
+- Evite animar propriedades que obrigam o navegador a refazer layout ou paint (`top`, `left`, `bottom`, `right`, `width`, `height`, `filter`). Prefira `transform` e `opacity`.
+- Faça a interface funcionar bem num aparelho lento primeiro, e só depois adicione as animações.
+- Teste em aparelhos mais modestos e conexões lentas, não apenas na máquina em que você desenvolveu.
+- Quando uma animação parecer travada, não deixe passar. Abra a aba Performance do DevTools e veja o que está estourando o tempo de cada quadro. Vinte minutos ali ensinam bastante.
 
-Movimento pesado também é um problema de acessibilidade, não só de performance. Tem gente que acha genuinamente desagradável, não só chato[^2], e tem muita gente em hardware em que uma animação pesada não degrada a experiência: ela tira.
+Em aparelhos mais antigos ou simples, animações pesadas podem deixar uma página funcional quase impossível de usar.
 
 ## Movimento é um problema de acessibilidade
 
-Acessibilidade é mencionada bem mais vezes do que é construída. Isso está melhorando, e mais designers e desenvolvedores pensam nisso desde o começo, mas ainda é fácil achar sites que erram o básico quando o assunto é movimento.
+Se alguém configurou o sistema operacional para reduzir movimento, respeite a escolha. Essa preferência chega ao navegador como `prefers-reduced-motion`, e atendê-la começa com uma única media query.
 
-Começa pelo mais básico: se alguém disse ao sistema operacional que quer menos movimento, acredite. Essa preferência chega até você como `prefers-reduced-motion`, e respeitar custa uma media query.
+Distúrbios vestibulares, que afetam o ouvido interno e o cérebro, podem transformar movimento na tela em tontura, náusea e desorientação. Animações que piscam rápido podem disparar epilepsia fotossensível. Mesmo animações que não piscam podem aumentar a carga mental e distrair quem tenta buscar algo na página, com impacto maior em pessoas autistas[^2].
 
-Os efeitos dos quais isso protege as pessoas não são leves. Distúrbios vestibulares, que afetam o ouvido interno e o cérebro, podem transformar movimento na tela em tontura, náusea e desorientação de verdade. Animação também pode disparar epilepsia fotossensível.
+## Deixe o scroll em paz
 
-E não é só sobre evitar dano. É a diferença entre um site em que **_todo mundo_** consegue se mover com conforto e um que, quieto, manda gente embora.
+Scroll hijacking é quando um site toma conta da rolagem padrão do navegador. Você rola para baixo e um elemento muda de lugar em vez de a página subir, ou uma página vertical de repente começa a andar para o lado.
 
-## Deixa o scroll em paz
+Isso irrita porque rolar é a única interação que todo mundo já domina. Quando você tira essa previsibilidade, a página parece quebrada. Imagine um livro em que virar a página às vezes volta três folhas e às vezes pula um capítulo inteiro.
 
-Scroll hijacking é quando um site sobrescreve a rolagem normal do browser. Um scroll para baixo empurra um elemento em vez de subir o conteúdo, por exemplo, ou uma página que deveria ir na vertical começa a ir na horizontal.
-
-Irrita porque rolar é a única interação que todo mundo já aprendeu. As pessoas esperam um grau de controle e previsibilidade, e tirar isso desorienta. Imagina um livro em que virar a página às vezes te leva três páginas para trás e às vezes pula um capítulo.
-
-É um problema real de usabilidade também, não só uma reclamação estética. Tecnologias assistivas se apoiam num comportamento de rolagem previsível para atravessar a página, então sobrescrever isso deixa o site mais difícil exatamente para quem já tem mais dificuldade.
+Tecnologias assistivas também dependem da rolagem padrão para navegar pelo conteúdo. Quebrar isso pesa mais justamente para quem mais precisa de previsibilidade.
 
 ![O personagem arrasta a barra de rolagem para baixo, mas a página o puxa para o lado.](../../web-animations/sideways-scroll.png)
 
-Nada disso tira animação baseada em scroll da mesa. Só significa usar onde ela paga o lugar:
+Animações ligadas ao scroll ainda têm lugar quando não atrapalham o navegador:
 
-- **Deixa a pessoa no controle**: efeitos guiados por scroll não deveriam pegar o volante. Dá para atravessar a página com liberdade e previsibilidade.
-- **Testa largo**: rolar muda de aparelho para aparelho, de browser para browser, de input para input. Experimenta trackpad, rodinha do mouse e celular.
-- **Oferece uma saída**: se você constrói alguma coisa incomum, deixa um caminho de volta para a rolagem comum.
+- **Mantenha a rolagem nativa no comando**: associe o efeito ao progresso da rolagem sem interceptar a rodinha do mouse nem o toque, para que a pessoa navegue no próprio ritmo.
+- **Teste em diferentes entradas**: a rolagem muda de aparelho para aparelho e de navegador para navegador. Experimente no trackpad, na rodinha do mouse e no celular.
+- **Deixe uma rota para a rolagem comum**: ative efeitos de scroll apenas com `prefers-reduced-motion: no-preference` (ou volte ao layout estático com `reduce`, sem esconder o conteúdo) e ofereça um botão para desligar o efeito em páginas mais carregadas.
 
-## Animações deveriam fazer um trabalho
+## Toda animação precisa ter uma função
 
-As animações que valem a pena guardar são as que estão trabalhando. Elas apontam o que acabou de mudar, mostram de onde alguma coisa veio ou para onde foi, justificam uma espera, ou tornam um fluxo complicado mais fácil de seguir.
+As animações que vale a pena manter têm um papel claro. Elas mostram o que mudou, de onde algo veio ou para onde foi, deixam uma espera evidente ou tornam um fluxo com várias etapas mais fácil de acompanhar.
 
-Eu acho que animação na web tem mais a ver com jogo do que com filme. No filme a timeline corre quer você queira ou não. Na web a pessoa está no controle, escolhendo para onde ir e o que pular, e o site tem que responder a isso.
+Eu acho que animação na web tem mais a ver com jogo do que com filme. Num filme, a linha do tempo corre quer você queira ou não. Na web, quem visita controla o ritmo, escolhe para onde ir e o que pular, e a interface precisa responder a isso.
 
-Então uma animação não é uma sequência que você toca _em_ alguém. É uma resposta. Um botão que reage ao hover, um menu que desliza a partir do botão que o abriu: isso funciona porque está amarrado a alguma coisa que a pessoa acabou de fazer.
+Uma animação na web não é uma cena que você exibe para uma plateia. É uma resposta. Um botão que reage ao hover ou um menu que desliza a partir do botão que o abriu funcionam porque respondem a uma ação que a pessoa acabou de fazer.
 
-Quatro coisas pelas quais vale medir uma animação:
+Quatro qualidades para buscar numa animação:
 
-- **Interativa**: responde ao que a pessoa fez, dando feedback ou apontando para algum lugar.
-- **Interrompível**: as pessoas podem pular, parar ou rolar por cima. Nunca prende alguém dentro de uma animação.
-- **Com propósito**: liga dois estados, então uma mudança de página, painel ou modo fica mais fácil de seguir.
-- **Performática**: segura o framerate num celular mediano, não só no seu notebook.
+- **Interativa**: responde a uma ação, dá retorno visual ou guia o olhar para o lugar certo.
+- **Interrompível**: a pessoa pode parar, pular ou seguir rolando. Nunca prenda ninguém dentro de uma animação.
+- **Com propósito**: conecta dois estados para deixar uma troca de página, painel ou modo mais fácil de entender.
+- **Performática**: mantém o framerate estável num celular mediano, não apenas no seu notebook.
 
-Se você quiser ir mais fundo, especialmente no lado interativo, as [notas de Rauno Freiberg sobre interaction design](https://rauno.me/craft/interaction-design) valem o tempo.
+Se você quiser se aprofundar, especialmente na parte interativa, as [notas de Rauno Freiberg sobre interaction design](https://rauno.me/craft/interaction-design) valem a leitura.
 
 ## Fechando
 
 ![De olhos fechados, o personagem sorri ao tocar em um interruptor.](../../web-animations/purposeful-motion.png)
 
-Nada disso é um argumento contra animação. Eu _gosto_ de animação. É um argumento para gastar ela onde faz alguma coisa, e para de fato checar num celular de verdade se ainda parece bom quando você não é a pessoa que fez.
+Nada disso é um argumento contra animação. Eu _gosto_ de animação. A ideia é usar movimento onde ele realmente serve para alguma coisa, e testar num celular de verdade se a experiência continua boa para quem não construiu a página.
 
-O teste que eu volto: eu ainda gostaria disso na quinta visita? Quando a resposta é não, sai.
+A pergunta que eu sempre me faço: eu ainda gostaria disso na quinta visita? Quando a resposta é não, eu tiro.
 
-[^1]: Páginas lentas e perda de receita por insatisfação do usuário têm uma correlação forte, o que reforça a importância de otimizar tempo de carregamento (PLT) e ordem de download de recursos. Abordagens diferentes de priorização HTTP/2 nos browsers afetam bastante o desempenho do carregamento e a satisfação [(Wijnants et al., 2018)](https://dl.acm.org/doi/10.1145/3178876.3186181).
+[^1]: Tempos lentos de carregamento (PLT) têm forte correlação com insatisfação do usuário e perda de receita, e diferenças na forma como os navegadores priorizam recursos em HTTP/2 afetam bastante o desempenho do carregamento e a satisfação [(Wijnants et al., 2018)](https://dl.acm.org/doi/10.1145/3178876.3186181).
 
-[^2]: Elementos animados em interfaces, especialmente em anúncios, podem afetar usuários negativamente, com alguns grupos, como pessoas autistas, mais afetados. Essas animações podem influenciar busca e aumentar a demanda mental, levando a mais distração ou irritação [(Uitdenbogerd et al., 2022)](https://www.scitepress.org/Link.aspx?doi=10.5220/0011074500003176).
+[^2]: Elementos animados em interfaces, especialmente em anúncios, podem aumentar a demanda mental e gerar distração ou irritação em tarefas de busca, afetando mais usuários autistas do que não autistas [(Uitdenbogerd et al., 2022)](https://www.scitepress.org/Link.aspx?doi=10.5220/0011074500003176).

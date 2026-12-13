@@ -1,7 +1,7 @@
 ---
 id: guide-web-animations-usability
 title: "Web animations: a guide to not driving your users to insanity"
-description: "Animation is the easiest thing on a page to overdo, and the hardest to catch yourself overdoing. What I learned about motion, performance and accessibility after shipping a hero animation that made my own site worse."
+description: "What I learned about motion, performance, and accessibility after shipping an animated Fibonacci-grid hero that slowed down my own site."
 date: "2024-01-17"
 tags:
   - UX
@@ -13,74 +13,68 @@ thumbnail:
   alt: A dizzy orange character raises a hand to ward off spinning browser windows.
 ---
 
-Nobody has ever left a website because a fade was too subtle. They leave because the page stutters, because scrolling stopped doing what scrolling does, or because something slid in front of the paragraph they were reading for the third time.
+Nobody has ever left a website because a fade was too subtle. People leave because the page stutters, because scrolling stopped doing what scrolling does, or because something slid in front of the paragraph they were trying to read for the third time.
 
-Animation is the easiest thing on a page to overdo, and the hardest to catch yourself overdoing. A good one is genuinely satisfying, somewhere up there with [beating Tetris](https://www.nytimes.com/2024/01/03/arts/tetris-beat-blue-scuti.html). Six good ones firing at once is a site nobody wants to sit through.
-
-I know, because I shipped that site. This one, actually.
+Animation is the easiest thing on a page to overdo and the hardest to catch yourself overdoing. One well-timed motion feels as satisfying as [beating Tetris](https://www.nytimes.com/2024/01/03/arts/tetris-beat-blue-scuti.html). Firing six of them at once turns a page into a chore.
 
 ## The janky hero animation I shipped
 
-The first version of this site opened with a staggered hero animation on page load. Elements sliding in, growing, moving. I thought it was a nice touch, right up until I watched it on a mid-range phone and started asking why it was so slow. Why it was so choppy. Why it was so... _janky_.
+I learned this on the first version of this site. It opened with a staggered hero animation on page load: a Fibonacci-sequence grid with elements sliding in, growing, and moving. I thought it looked great until I watched it on a mid-range phone and started asking why it was so slow. Why it was so choppy. Why it was so... _janky_.
 
-A janky animation is one that can't hold a steady framerate, so it stutters instead of moving. Usually it's asking for more work than the device can finish in the few milliseconds it has between frames: high-resolution images, a heavy `filter: blur()`, intricate SVG paths, physics simulations.
+A janky animation can't hold a steady framerate, so it drops frames and stutters across the screen. Most of the time, it asks for more work than the device can finish in the few milliseconds between frames: oversized images, a heavy `filter: blur()`, complex SVG paths, or physics simulations.
 
 ![A stack of interface elements on a phone flattens the orange character beneath it.](../../web-animations/overloaded-phone.png)
 
-That was my problem exactly. Too much, all at once, and the thing I built to draw people in was pushing them out instead.
+My Fibonacci grid ran straight into that problem: too many elements animating all at once, right at page load. The animation meant to pull visitors in slowed down their first impression instead. On a hero section that hurts even more, because it's the first thing anyone sees, and slow page loads quickly cost you visitors[^1].
 
-Which stings more on a hero than anywhere else, because it's the first thing anyone sees. A slow one doesn't just look bad, it costs you readers before they've read a word[^1].
+A few habits keep motion from dragging a page down:
 
-- Optimize image sizes, and drop the resolution wherever you can get away with it.
-- Avoid animating properties that make the browser redo layout or paint: `top`, `left`, `bottom`, `right`, `width`, `height`, `filter`. Reach for `transform` and `opacity` instead.
-- Build something that works on a slow device first, then add motion on top of it.
-- Test on other people's hardware and slower connections, not just the machine you built it on.
-- When something feels janky, don't shrug it off. Open the DevTools Performance tab and find out what's actually costing you. Twenty minutes in there teaches you a lot.
+- Size images for the layout and drop the resolution wherever you can get away with it, especially on animated elements.
+- Avoid animating properties that force the browser to redo layout or paint (`top`, `left`, `bottom`, `right`, `width`, `height`, `filter`). Reach for `transform` and `opacity` instead.
+- Build an interface that works on a slow device first, then layer motion on top.
+- Test on slower hardware and slower connections, not only on the machine you built it on.
+- When an animation feels janky, don't shrug it off. Open the DevTools Performance tab and find what's blowing the frame budget. Twenty minutes in there teaches you a lot.
 
-Heavy motion is also an accessibility problem, not only a performance one. Some people find it genuinely unpleasant rather than merely annoying[^2], and plenty of others are on hardware where a heavy animation doesn't degrade the experience so much as remove it.
+On older or slower hardware, heavy animations can make a working page practically unusable.
 
 ## Motion is an accessibility problem
 
-Accessibility gets mentioned far more often than it gets built. That's improving, and more designers and developers are thinking about it from the start, but it's still easy to find sites that miss the basics where motion is concerned.
+If someone has told their operating system they want less motion, believe them. That preference reaches the browser as `prefers-reduced-motion`, and respecting it starts with a single media query.
 
-Start with the most basic one: if someone has told their operating system they want less motion, believe them. That preference reaches you as `prefers-reduced-motion`, and respecting it costs you a media query.
-
-The effects it protects people from aren't mild. Vestibular disorders, which affect the inner ear and the brain, can turn on-screen motion into real dizziness, nausea and disorientation. Animation can also trigger photosensitive epilepsy.
-
-And this isn't only about avoiding harm. It's the difference between a site **_everyone_** can move through comfortably and one that quietly turns people away.
+Vestibular disorders, which affect the inner ear and the brain, can turn on-screen motion into dizziness, nausea, and disorientation. Rapidly flashing animations can trigger photosensitive epilepsy. Even non-flashing UI animations can raise mental load and distract people trying to scan or search a page, with autistic users affected more strongly[^2].
 
 ## Leave the scroll alone
 
-Scroll hijacking is when a site overrides the browser's normal scrolling. A downward scroll shuffles an element around instead of moving the content up, say, or a page that should go vertically starts going sideways.
+Scroll hijacking is when a site overrides the browser's default scrolling. Scrolling down shifts an element around instead of moving the page, say, or a vertical page suddenly starts moving sideways.
 
-It grates because scrolling is the one interaction everybody has already learned. People expect a degree of control and predictability, and taking it away is disorienting. Imagine a book where turning the page sometimes takes you back three pages and sometimes skips a chapter.
+It grates because scrolling is the one interaction everybody already knows. When you take that predictability away, the page feels broken. Imagine a book where turning a page sometimes sends you back three pages and sometimes skips a chapter.
 
-It's a real usability problem too, not just an aesthetic complaint. Assistive technologies lean on predictable scroll behavior to move through a page, so overriding it makes the site harder to use for exactly the people who already have the hardest time with it.
+Assistive technologies rely on standard scroll behavior to navigate a page, so breaking it puts the biggest burden on the people who need predictable navigation most.
 
 ![The character drags the scrollbar down, but the page pulls it sideways.](../../web-animations/sideways-scroll.png)
 
-None of which puts scroll-driven animation off the table. It just means using it where it earns its place:
+Scroll-driven animation still has a place when it stays out of the browser's way:
 
-- **Keep the user in control**: scroll-driven effects shouldn't take the wheel. People should still be able to move through the page freely and predictably.
-- **Test it widely**: scrolling feels different across devices, browsers and input methods. Try a trackpad, a mouse wheel and a phone.
-- **Offer a way out**: if you build something unusual, leave people a route back to ordinary scrolling.
+- **Keep native scroll in charge**: tie effects to scroll progress without intercepting wheel or touch input, so people move through the page at their own pace.
+- **Test across inputs**: scrolling behaves differently across devices, browsers, and hardware. Check a trackpad, a mouse wheel, and a phone.
+- **Leave a way back to ordinary scrolling**: opt into scroll-driven effects under `prefers-reduced-motion: no-preference` (or fall back to a static layout under `reduce` without hiding content), and add an in-page toggle on heavier scroll experiences.
 
 ## Animations should do a job
 
-The animations worth keeping are the ones doing work. They can point at what just changed, show where something came from or went, account for a wait, or make a complicated flow easier to follow.
+The animations worth keeping do real work. They show what changed, where something came from or went, make a wait clear, or help you follow a multi-step flow.
 
-I think web animation has more in common with games than with film. In a movie the timeline runs whether you like it or not. On the web the person is in control, choosing where to go and what to skip, and the site has to answer that.
+I think web animation has more in common with games than with film. In a movie, the timeline runs whether you like it or not. On the web, the visitor controls the pace, choosing where to go and what to skip, and the interface has to respond.
 
-So an animation isn't a sequence you play at somebody. It's a reply. A button that reacts to a hover, a menu that slides in from the button that opened it: those work because they're tied to something the person just did.
+An animation on the web isn't a sequence you play at somebody. It's a reply. A button reacting on hover or a menu sliding out from the trigger that opened it works because it answers something the person just did.
 
-Four things worth holding an animation to:
+Four qualities to aim for in an animation:
 
-- **Interactive**: it responds to what the person did, giving feedback or pointing them somewhere.
-- **Interruptible**: people can skip it, stop it or scroll past it. Never trap someone inside an animation.
-- **Purposeful**: it connects two states, so a change of page or panel or mode is easier to follow.
-- **Performant**: it holds its framerate on a mid-range phone, not just on your laptop.
+- **Interactive**: it responds to an action, giving feedback or pointing the eye where it needs to go.
+- **Interruptible**: people can stop it, skip it, or scroll past it. Never trap someone inside an animation.
+- **Purposeful**: it connects two states so a change of page, panel, or mode is easier to follow.
+- **Performant**: it holds its framerate on a mid-range phone, not only on your laptop.
 
-If you want to go deeper here, especially on the interactive side, [Rauno Freiberg's notes on interaction design](https://rauno.me/craft/interaction-design) are worth your time.
+If you want to go deeper, especially on interactive motion, [Rauno Freiberg's notes on interaction design](https://rauno.me/craft/interaction-design) are worth your time.
 
 ## Wrapping it up
 
@@ -90,6 +84,6 @@ None of this is an argument against animation. I _like_ animation. It's an argum
 
 The test I keep coming back to: would I still enjoy this on the fifth visit? When the answer is no, it goes.
 
-[^1]: Slow webpages and loss of revenue due to user dissatisfaction have a strong correlation, emphasizing the importance of optimization in page load time (PLT) and resource download order. Different approaches to HTTP/2 prioritization by browsers significantly affect page load performance, impacting user satisfaction [(Wijnants et al., 2018)](https://dl.acm.org/doi/10.1145/3178876.3186181).
+[^1]: Slow page load times (PLT) correlate strongly with user dissatisfaction and lost revenue, and differences in how browsers handle HTTP/2 resource prioritization significantly affect page load performance and user satisfaction [(Wijnants et al., 2018)](https://dl.acm.org/doi/10.1145/3178876.3186181).
 
-[^2]: Animated elements in user interfaces, especially in advertisements, can negatively impact users, with some groups, such as autistic users, being more affected. These animations can influence search activities and increase mental demand, leading to greater distraction or annoyance [(Uitdenbogerd et al., 2022)](https://www.scitepress.org/Link.aspx?doi=10.5220/0011074500003176).
+[^2]: Animated UI elements, especially in advertisements, can increase mental demand and cause distraction or annoyance during search tasks, affecting autistic users more strongly than non-autistic users [(Uitdenbogerd et al., 2022)](https://www.scitepress.org/Link.aspx?doi=10.5220/0011074500003176).
