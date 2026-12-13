@@ -122,6 +122,13 @@ const canonical = Astro.site
         let settled = null;
 
         const apply = () => {
+          const scheme = active();
+          const switching = settled !== null && settled !== scheme;
+
+          if (switching) {
+            root.dataset.schemeSwitching = "";
+          }
+
           const choice = chosen();
           if (choice) {
             root.dataset.scheme = choice;
@@ -131,7 +138,14 @@ const canonical = Astro.site
             root.style.removeProperty("color-scheme");
           }
 
-          const scheme = active();
+          if (switching) {
+            /* Flush style and layout synchronously while transitions are
+               disabled so every element settles on the new scheme's computed
+               values before transitions are re-enabled. */
+            void root.offsetHeight;
+            delete root.dataset.schemeSwitching;
+          }
+
           for (const button of document.querySelectorAll(
             "[data-scheme-toggle]",
           )) {
@@ -142,7 +156,7 @@ const canonical = Astro.site
              navigation, or syncing a freshly rendered button, lands on the
              scheme already in force and stays quiet -- so the toggle animates
              when the page turns over, not when it merely re-reads itself. */
-          if (settled !== null && settled !== scheme) {
+          if (switching) {
             document.dispatchEvent(
               new CustomEvent("scheme:change", { detail: { scheme } }),
             );

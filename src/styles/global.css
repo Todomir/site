@@ -622,3 +622,13 @@ html {
 *::after {
   overscroll-behavior-inline: none;
 }
+
+/* Freeze transitions while the colour scheme flips so registered colour
+   properties (such as `--raised-color`) and `transition-colors` elements snap
+   to the new palette on the first frame instead of fading from the old one. */
+:root[data-scheme-switching],
+:root[data-scheme-switching] *,
+:root[data-scheme-switching] *::before,
+:root[data-scheme-switching] *::after {
+  transition: none !important;
+}
