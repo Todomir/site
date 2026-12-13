@@ -14,21 +14,21 @@ thumbnail:
 
 import Callout from "@/components/blog/callout.astro";
 
-I redesigned this site. While I was doing it I kept asking what the site actually needs from a framework, and the answer was... _not much, actually_.
+I redesigned this site, and somewhere in the middle of it I had to admit that a site like this barely needs a framework.
 
-I like using this website as a playground. When I find tech that looks interesting, I ship it here so I can see what it's like with a real URL and real data. That was one of the reasons I picked Qwik City and [wrote about building this site with it](/blog/building-fast-website-with-qwik/). I'm still fine treating the site that way. I just got tired of the experiment making it harder to publish a post.
+I like using my personal site as a playground. When a piece of tech looks interesting, I ship it here to see how it feels on a real URL with real data. That's a big reason I picked Qwik City and [wrote about building this site with it](/blog/building-fast-website-with-qwik/). I still like treating the site that way, I just got tired of the experiment making it harder to sit down and publish a post.
 
-So, most of my website is just static stuff with a few interactive components sprinkled here and there. Pages, MDX posts, a theme toggle, a nav bar. Years ago I was trying to make a kitchen display system for restaurants with realtime updates and a whole lot of interactions for dragging, dropping, positioning, and resizing elements. Qwik would have been great for that kind of app. This site is mostly a blog though.
+Almost everything here is static: pages, MDX posts, a theme toggle, a nav bar. Years ago I tried building a kitchen display system for restaurants, with realtime updates and a ton of dragging, dropping, positioning, and resizing. Qwik would have been great for that. This site is mostly a blog.
 
 ## My content mess on Qwik City
 
-I liked Qwik a lot when I wrote that earlier post. Resumability is still a clever idea. Shipping almost no JavaScript until someone interacts with the page is useful when your product needs it.
+I liked Qwik a lot when I wrote that earlier post, and I still think resumability is a clever idea. Sending almost no JavaScript until someone interacts with the page makes a ton of sense when you're building something heavy.
 
-Most of the problems I hit weren't really with Qwik the UI framework. They were with Qwik City, the meta-framework I used to run the whole site. 
+My headaches were mostly with Qwik City, the meta-framework running the whole site. Qwik itself was fine.
 
-Content was rough. MDX was never really on the happy path, so I glued frontmatter and modules together with `import.meta.glob` and hoped it would hold.
+Content was pretty much the part that wore me down. MDX always felt bolted on, so I ended up gluing frontmatter and modules together with `import.meta.glob` and hoping it wouldn't break (it broke a few times).
 
-I later tried [Content Collections for Qwik](https://www.content-collections.dev/docs/quickstart/qwik). That helped with the catalog: schema, typed posts, `allPosts`. Rendering the MDX body was still cumbersome though, because there was no clean way to imperatively render an MDX module. I kept the same kind of hack next to the nicer API:
+Later I gave [Content Collections for Qwik](https://www.content-collections.dev/docs/quickstart/qwik) a shot. That made the catalog side much nicer: schemas, typed posts, `allPosts`. Rendering the MDX body was still a pain, though, because there was no clean way to render an MDX module imperatively. So I kept the same hack sitting right next to the nicer API:
 
 ```ts
 import { allPosts } from "content-collections";
@@ -45,17 +45,15 @@ const post = allPosts.find(/* … */);
 const mod = modules[`/src/content/${post._meta.filePath}`];
 ```
 
-Two systems for one blog post. I was still doing that when I started the redesign.
+I was running two different systems just to get one blog post on the screen, and that whole setup was still sitting there when I started the redesign.
 
 ## Why Astro again
 
-If you strip the redesign down to interactions, you get reading posts, flipping light and dark, and moving between a few routes. It's a content site with a couple of interactive bits, so I don't need to resume a heavy client tree.
+If you look at what people do on this site, there isn't much to wire up: read a post, flip between light and dark mode, click around a few routes. There is no heavy client tree waiting to be resumed.
 
-I had reached for Qwik because I wanted to try it in production, and because I was still thinking about those older interactive apps. Then I used it to publish essays. 
+I picked Qwik because I wanted to try it in production and I still had those older, interaction-heavy apps in my head. Then I turned around and used it to publish essays.
 
-I picked a tool for a different kind of product than the one I was building.
-
-Astro had spoiled me on content the first time, and coming back made that obvious again. Pages start as HTML, you opt into interactivity when you want it, and content collections handle the catalog and the body. I don't have to assemble a second system around a missing render primitive.
+Astro had already spoiled me on content the first time around, and coming back reminded me why right away. Pages start as plain HTML, and you only bring in JavaScript where you want it. Content collections handle both the catalog and the body, so I don't have to build a workaround just to render a post:
 
 ```ts
 import { getCollection, render } from "astro:content";
@@ -64,22 +62,23 @@ const posts = await getCollection("posts");
 const { Content } = await render(post);
 ```
 
-That got rid of a bunch of glue I didn't want to keep maintaining on a personal site.
+That alone wiped out a bunch of glue code I had zero interest in maintaining for a personal site.
 
 ## What about Qwik now?
 
-If I'm building something where the product *is* the interactions (dashboards, editors, realtime UIs, anything busy from the first paint), I'd still look at Qwik. Hydration-heavy stacks often make you download and run more JavaScript than the person has used yet. Resumability is one way around that.
+If I end up building something where the interactions _are_ the product (dashboards, editors, realtime UIs, anything busy from the first paint), I'd still reach for Qwik. Hydration-heavy stacks often make the browser download and run JavaScript before anyone has clicked a thing, and resumability is a smart way around that.
 
-I could also keep Astro for a site like this and only bring Qwik in for the interactive bits. There's an [Astro + Qwik integration](https://www.builder.io/blog/astro-qwik) now (`@qwikdev/astro`) that puts resumable components inside Astro, while Astro still handles MDX and content collections. That's pretty close to the split I wanted when I was fighting content loading on Qwik City.
+You can also keep Astro for the site and bring Qwik in only for the interactive parts. The [Astro + Qwik integration](https://www.builder.io/blog/astro-qwik) (`@qwikdev/astro`) lets you drop resumable components into Astro while Astro handles MDX and content collections. That's pretty close to the split I wanted back when I was fighting content loading on Qwik City.
 
-For this site, even that is overkill. It's a static blog with a sprinkle of JavaScript. I don't need a UI framework for a theme toggle and a nav.
+For this site, even that feels like too much. I don't need a UI framework for a theme toggle and a nav bar.
 
-I'll keep using the site as a playground. I just don't want every interesting experiment to land in a blog that only needs a little JavaScript. Maybe later I'll make a separate place for bigger interactive stuff. For now Astro is enough here.
+I'm still going to treat this site as a playground, just without letting every shiny experiment get in the way of writing. Maybe I'll spin up a separate sandbox later for heavier interactive demos. For now, Astro is plenty.
 
-The [old Qwik City write-up](/blog/building-fast-website-with-qwik/) is still up. I left a callout on it so people don't treat it as my current advice for this site.
+The [old Qwik City write-up](/blog/building-fast-website-with-qwik/) is still up. I added a callout at the top so nobody takes it as my current advice for a blog.
 
 <Callout variant="note" title="Want the earlier Qwik City post?">
-  [Building a lightning-fast website with Qwik](/blog/building-fast-website-with-qwik/)
-  has the resumability pitch and how I built it then. This one is what I landed
-  on after living with that setup.
+  [Building a lightning-fast website with
+  Qwik](/blog/building-fast-website-with-qwik/) has the resumability pitch and
+  how I built the site back then. This post is where I landed after living with
+  that setup for a while.
 </Callout>

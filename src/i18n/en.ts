@@ -47,26 +47,26 @@ export const en = {
   about: {
     title: "About",
     metaDescription:
-      "I almost quit programming over a school project in Java. Learning the web properly is what gave it back. How I got from there to Topsort.",
+      "Front-end engineer at Topsort. I almost quit programming over a 2018 Java graduation project, rebuilt it in React and Node.js, and stayed on the web.",
     heading: "I almost quit before I learned the web.",
-    lede: "I'm Abner. I like building websites a lot and that wasn't always true.",
+    lede: "I'm Abner, a front-end engineer at Topsort. I enjoy building for the web, and that wasn't always true.",
     meAlt: "Abner Rodrigues",
     originHeading: "How I got here",
-    p1: `Sideways, and early. I was 13 when I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
-    p2: "By 2018 I had one project left to graduate. It was a web app for students to teach each other: if you were the one who understood trigonometry, I could book an hour with you, sit through it, and leave you a review afterwards. I loved the idea of it. I hated building it. I wrote the thing in Java, spent more than a year inside it, and by the end I wasn't tired of the project so much as tired of programming. Messing with Java, and Java for the web especially, almost took the whole thing away from me.",
-    p3: "Then I started over. Same app, this time in React and Node.js, and four months later it was done. Learning web technologies properly is what gave me the thing back. I sat there at the end of it actually liking what I had made, which had not happened in a very long time. Websites stopped being homework somewhere in those four months.",
+    p1: `At 13 I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
+    p2: "By 2018 I had one project left to graduate: a web app for students to teach each other. If you understood trigonometry, I could book an hour with you, go through it together, and leave a review afterwards. I loved the idea and hated building it. I wrote it in Java, spent over a year on it, and Java for the web nearly made me quit programming altogether.",
+    p3: "Then I started over. Same app, this time in React and Node.js, and four months later it was done. For the first time in a long while, I liked what I had made. Somewhere in those four months, websites stopped being homework.",
     earlyAlt:
       "Abner Rodrigues, years earlier, sitting on a cliff edge above a valley",
     earlyCaption: "Me, around then.",
-    p4: `For a few years after that it was just me. Teaching myself, taking freelance work, deciding everything and checking it with nobody. Then I got into the Federal University of Bahia (<abbr title="Federal University of Bahia">UFBA</abbr>) and joined InfoJr, and suddenly there were other people in it with me. Someone read my code. Someone disagreed about the stack. It turned out I had been missing that without knowing it was a thing I could miss.`,
-    p5: "I ended up leading there, which mostly meant teaching. Reviewing somebody's first pull request, sitting with a new member until the thing clicked, choosing the stack we'd all have to live with and then being the one to explain why. I was better at the work by the end of it, and that is the smaller half of what I got. Years earlier I had built an app so students could teach each other, and at InfoJr I found out I wanted to be on both sides of that.",
+    p4: `For a few years after that I worked solo, teaching myself, taking freelance jobs, and making every call without a second opinion. Then I got into the Federal University of Bahia (<abbr title="Federal University of Bahia">UFBA</abbr>) and joined InfoJr, and suddenly I had teammates. People read my code and disagreed about the stack. I hadn't realized how much I was missing that until I had it.`,
+    p5: "I ended up leading there, which mostly meant teaching: reviewing someone's first pull request, sitting with a new member until it clicked, choosing the stack we'd all have to live with, and explaining why. I became a better engineer by the end of it. Years earlier I had built an app so students could teach each other; at InfoJr I found out I wanted to be on both sides of that.",
     infoJrCaption: "Us, around then.",
     infoJrAlt1:
       "Abner Rodrigues with the InfoJr UFBA team on a lawn, in matching shirts around a cake",
     infoJrAlt2:
       "Abner Rodrigues with three InfoJr teammates on a lawn, arms around each other",
-    p6: "I left UFBA once I was working. I was in computer science, and the curriculum kept drifting further from what I was already shipping every week. For a while after that I held two jobs at once, because I wanted to get good faster than one job would let me (and because I needed the cash).",
-    p7: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a>, on the auction manager that retailers and marketplaces use to run ads on their own sites. It's a long way from a school project I almost walked away from, and it's still the same job underneath: someone opens a page, and it either feels good or it doesn't.`,
+    p6: "I left UFBA once I was working. I was in computer science, and the curriculum kept drifting further from what I was already shipping every week. For a while I held two jobs at once, because I wanted to get good faster than one job would let me (and because I needed the cash).",
+    p7: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a>, on the auction manager that retailers and marketplaces use to run ads on their own sites. It's still the same job: someone opens a page, and it either feels good or it doesn't.`,
     topsortCaption: "Me and my colleagues at Topsort.",
     topsortAlt1:
       "The Topsort team grouped in front of a Developer Day 2026 backdrop",
@@ -76,9 +76,9 @@ export const en = {
       "Abner Rodrigues with two colleagues at Topsort Developer Day, wearing speaker and staff badges",
     topsortAlt4:
       "Abner Rodrigues posing with a thumbs up with a colleague at Topsort Developer Day 2025",
-    closeLead: "I nearly gave this up before I found the part I love.",
-    closeEm: "I've been building on the web ever since.",
-    closeBody: "If you're making something for the web, I'd like to hear about it.",
+    closeLead: "Over five years in,",
+    closeEm: "I'm still building on the web.",
+    closeBody: "Working on a site or web app? I'd like to hear about it.",
     cta: "Send me a message",
   },
   blog: {
