@@ -1,3 +1,5 @@
+import { playButtonSound } from "@/lib/button-sounds";
+
 /* The fan: each photo behind turns a little further toward the trailing
   edge and shrinks a touch, pivoting low so the top corners spread while the
   bottoms stay nearly pinned — the way a pile actually splays when you tap
@@ -964,7 +966,10 @@ function bindPhotoStack(root: HTMLElement): void {
     const isRemoteArrow = (key: string): key is RemoteArrow =>
       key === "ArrowLeft" || key === "ArrowRight";
 
+    let pressedButton: HTMLButtonElement | null = null;
+
     const setRemoteButtonPressed = (button: HTMLButtonElement | null) => {
+      pressedButton = button;
       for (const candidate of [prev, next]) {
         if (candidate === button) candidate.dataset.pressed = "";
         else delete candidate.dataset.pressed;
@@ -998,12 +1003,15 @@ function bindPhotoStack(root: HTMLElement): void {
       if (!isRemoteArrow(event.key)) return;
       event.preventDefault();
       const button = getRemoteButtonForArrow(event.key);
+      if (!event.repeat) playButtonSound("uhk-soft", "press");
       setRemoteButtonPressed(button);
       button.click();
     });
 
     remote.addEventListener("keyup", (event) => {
-      if (isRemoteArrow(event.key)) setRemoteButtonPressed(null);
+      if (!isRemoteArrow(event.key)) return;
+      if (pressedButton) playButtonSound("uhk-soft", "release");
+      setRemoteButtonPressed(null);
     });
 
     remote.addEventListener("blur", () => {
