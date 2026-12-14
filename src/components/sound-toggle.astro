@@ -49,6 +49,10 @@ const cross = "M15 9C17 11 19 13 21 15M21 9C19 11 17 13 15 15";
     transform-origin: center;
   }
 
+  :global(html[data-sounds-muted]) [data-waves] {
+    d: path("M15 9C17 11 19 13 21 15M21 9C19 11 17 13 15 15");
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     svg {
       transition: scale 220ms var(--icon-spring);
@@ -69,6 +73,7 @@ const cross = "M15 9C17 11 19 13 21 15M21 9C19 11 17 13 15 15";
   import { soundsMuted, toggleSounds } from "@/lib/button-sounds";
 
   function syncToggle() {
+    document.documentElement.toggleAttribute("data-sounds-muted", soundsMuted);
     const button = document.querySelector<HTMLButtonElement>("[data-sound-toggle]");
     if (!button) return;
     button.setAttribute("aria-checked", String(!soundsMuted));

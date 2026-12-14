@@ -65,11 +65,16 @@ const t = ui(locale).chrome;
   }
 
   nav-settings > .controls, .language { display: contents; }
-  nav-settings:not(:defined) :global(ab-tooltip) { display: none; }
 
-  @container dock (width < 25rem) {
-    nav-settings:defined > .settings-trigger { display: grid; }
-    nav-settings:defined > .controls { display: none; }
+  @media (scripting: none) {
+    nav-settings :global(ab-tooltip) { display: none; }
+  }
+
+  @media (scripting: enabled) {
+    @container dock (width < 25rem) {
+      nav-settings > .settings-trigger { display: grid; }
+      nav-settings > .controls { display: none; }
+    }
   }
 
   button::after {

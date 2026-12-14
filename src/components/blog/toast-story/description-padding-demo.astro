@@ -1,6 +1,7 @@
 ---
 import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
+import "./preview.css";
 
 type Locale = "pt-BR" | "en";
 
@@ -58,7 +59,7 @@ const copy =
       </SegmentedControl>
 
       <div class="flex min-h-[144px] w-full items-center justify-center">
-        <div class="dp-card relative flex w-full max-w-[328px] items-start gap-2.5 rounded-[12px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+        <div class="dp-card story-preview story-row relative w-full max-w-[328px] rounded-[8px] p-[11px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
         <!-- Tile top inset band (stays 11px) -->
         <div class="dp-band dp-band--tile-top" aria-hidden="true">
           <span>11px</span>
@@ -72,19 +73,18 @@ const copy =
           <span data-dp-tag-bot>{copy.tagTrimmed}</span>
         </div>
 
-        <!-- Painted leading tile (38px, aligned to first line box, keeps 11px inset) -->
-        <div class="relative z-10 flex size-[38px] shrink-0 items-center justify-center rounded-[6px] bg-note text-note-accent">
+        <div class="story-tile relative z-10 bg-note text-note-accent">
           <ToastIcon name="sync" />
         </div>
 
         <!-- Wrapping title + description -->
-        <div class="dp-text relative z-10 flex min-w-0 flex-1 flex-col gap-0.5">
-          <div class="text-[13px]/[20px] font-medium text-heading">{copy.title}</div>
-          <div class="text-xs/[17px] text-meta">{copy.desc}</div>
+        <div class="dp-text story-content relative z-10">
+          <div class="text-heading">{copy.title}</div>
+          <div class="story-description text-meta">{copy.desc}</div>
         </div>
 
         <!-- Independently centered shortcut -->
-        <span class="relative z-10 self-center rounded-[6px] bg-surface-hover px-1.5 py-0.5 font-mono text-[11px] text-meta ring-1 ring-hairline">
+        <span class="story-shortcut relative z-10 text-meta">
           ⌘S
         </span>
       </div>
@@ -154,7 +154,7 @@ const copy =
   .dp-band--text-top {
     top: 0;
     left: 59px;
-    right: 48px;
+    right: 38px;
     height: var(--dp-text-inset);
     background: var(--dp-band-text-bg);
     border-bottom: 1px dashed var(--dp-band-text-line);
@@ -163,7 +163,7 @@ const copy =
   .dp-band--text-bot {
     bottom: 0;
     left: 59px;
-    right: 48px;
+    right: 38px;
     height: var(--dp-text-inset);
     background: var(--dp-band-text-bg);
     border-top: 1px dashed var(--dp-band-text-line);

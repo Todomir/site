@@ -1,6 +1,7 @@
 ---
 import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
+import "./preview.css";
 
 type Locale = "pt-BR" | "en";
 
@@ -57,8 +58,7 @@ const copy =
         <SegmentedControlItem value="on" checked>{copy.aligned}</SegmentedControlItem>
       </SegmentedControl>
 
-      <div class="ca-stack relative mx-auto flex w-full max-w-[340px] flex-col gap-2.5">
-        <!-- Vertical guide line locked to the toasts' × center (20px from right edge) -->
+      <div class="ca-stack story-preview relative mx-auto flex w-full max-w-[400px] flex-col">
         <div class="ca-rail ca-rail--target" aria-hidden="true"></div>
         <!-- Secondary guide line tracking the Clear all × when misaligned -->
         <div class="ca-rail ca-rail--pill" aria-hidden="true"></div>
@@ -66,39 +66,38 @@ const copy =
         <span class="ca-offset-tag" aria-hidden="true">8px</span>
 
         <!-- Clear all pill row -->
-        <div class="ca-clear-row flex justify-end">
-          <span class="ca-clear-pill inline-flex items-center gap-1.5 rounded-[16px] py-1 ps-3 pe-[6px] text-xs font-medium text-heading ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
+        <div class="ca-clear-row mb-[7px] flex justify-end">
+          <span class="ca-clear-pill story-clear text-heading ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
             <span>{copy.clearAll}</span>
-            <span class="inline-flex size-5 items-center justify-center rounded-full">
+            <span>
               <ToastIcon name="close" />
             </span>
           </span>
         </div>
 
-        <!-- Toast 1 (solid surface, 10px padding + 20px close btn => × center at 20px from right) -->
-        <div class="ca-card flex items-start gap-2.5 rounded-[18px] p-[10px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
-          <div class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-warn text-warn-accent">
+        <div class="ca-card story-frame story-row shadow-sm shadow-black/5 dark:shadow-black/20">
+          <div class="story-tile" data-tone="warn">
             <ToastIcon name="warn" />
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-[13px]/[20px] font-medium text-heading">{copy.t1Title}</div>
-            <div class="truncate text-xs/[16px] text-meta">{copy.t1Desc}</div>
+          <div class="story-content">
+            <div class="story-title text-heading">{copy.t1Title}</div>
+            <div class="story-description text-meta">{copy.t1Desc}</div>
           </div>
-          <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-heading" aria-hidden="true">
+          <span class="story-close text-heading" aria-hidden="true">
             <ToastIcon name="close" />
           </span>
         </div>
 
         <!-- Toast 2 -->
-        <div class="ca-card flex items-start gap-2.5 rounded-[18px] p-[10px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20">
-          <div class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-note text-note-accent">
+        <div class="ca-card story-frame story-row mt-3 shadow-sm shadow-black/5 dark:shadow-black/20">
+          <div class="story-tile" data-tone="info">
             <ToastIcon name="info" />
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-[13px]/[20px] font-medium text-heading">{copy.t2Title}</div>
-            <div class="truncate text-xs/[16px] text-meta">{copy.t2Desc}</div>
+          <div class="story-content">
+            <div class="story-title text-heading">{copy.t2Title}</div>
+            <div class="story-description text-meta">{copy.t2Desc}</div>
           </div>
-          <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-heading" aria-hidden="true">
+          <span class="story-close text-heading" aria-hidden="true">
             <ToastIcon name="close" />
           </span>
         </div>
@@ -126,10 +125,7 @@ const copy =
     background: var(--ca-card-bg);
   }
 
-  /* Aligned: 4px trailing inset + 6px pill pe + 10px half-icon = 20px from right edge.
-     Misaligned: shifts +8px to the right (no inset adjustment) so × misses the 20px rail. */
   .ca-clear-pill {
-    margin-inline-end: 4px;
     transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   [data-align-demo][data-aligned="false"] .ca-clear-pill {
@@ -147,14 +143,14 @@ const copy =
     transition: opacity 220ms ease, border-color 220ms ease;
   }
   .ca-rail--target {
-    right: 19.5px;
+    right: calc(10.25px + 0.5lh);
     border-right: 1.5px dashed var(--tv-inner-stroke);
   }
   [data-align-demo][data-aligned="false"] .ca-rail--target {
     border-right-color: var(--color-line);
   }
   .ca-rail--pill {
-    right: 11.5px;
+    right: calc(2.25px + 0.5lh);
     border-right: 1.5px dashed var(--tv-offset-stroke);
     opacity: 0;
   }

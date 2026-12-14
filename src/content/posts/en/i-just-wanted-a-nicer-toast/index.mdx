@@ -93,13 +93,13 @@ The real fix was sizing the single-line tile down to `24px` with zero negative m
 
 <NegativeMarginBugDemo locale="en" />
 
-## Grid and invisible hitboxes
+## Alignment and invisible hitboxes
 
-On a two-line toast with an action button, Flexbox feels natural until real copy hits it. The button claims the full column height on the right and squeezes the description into a narrow strip, forcing awkward wraps even with empty space sitting right below the button.
+Try making the toast narrower. As the description wraps, the “Try again” button stays level with the title. I used Flexbox to put the icon, the text block and the button side by side and align their top edges. That way, only the text block gets taller.
 
-Moving the toast layout to CSS Grid solved that. The icon tile spans both rows, title and control share the top row (with the trailing control anchored to `1lh` so it tracks the heading instead of floating in the middle), and the description runs full width.
+With just a title, I center everything vertically. The close button is as tall as one line of text (`1lh`), and the `×` itself is even smaller. I wanted to keep it that small without making you aim quite so carefully.
 
-For the title-only variant, I trimmed vertical padding to `8px` and landed on a compact `40px` bar that keeps the same alignment. At that height the close button looks tiny, so an invisible hitbox extends its target well past the `×` icon.
+I gave the button an absolutely positioned `::after` with `inset: -4px`. It catches clicks just outside the visible edge without pushing the text or the icon a single pixel.
 
 <SlotLayoutDemo locale="en" />
 

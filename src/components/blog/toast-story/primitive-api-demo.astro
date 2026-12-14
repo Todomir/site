@@ -1,5 +1,6 @@
 ---
 import ToastIcon from "./toast-icon.astro";
+import "./preview.css";
 
 type Locale = "pt-BR" | "en";
 
@@ -221,50 +222,47 @@ const copy =
       </div>
     </div>
 
-    <!-- Live preview stage (fixed height to prevent layout shift across tabs) -->
-    <div class="pa-stage flex h-[220px] items-center justify-center border-b border-hairline bg-canvas px-4 sm:px-8">
-      <!-- 1. Alert (real alert.tsx soft warning surface + solid warning icon tile + interactive close button) -->
+    <div class="pa-stage story-preview flex min-h-[280px] items-center justify-center border-b border-hairline bg-canvas p-4 max-[352px]:px-1.5 sm:min-h-[240px] sm:px-8">
       <div
         data-pa-preview="alert"
         hidden
-        class="pa-ds-alert flex w-full max-w-[364px] items-start gap-[11px] rounded-[18px] p-[11px]"
+        class="pa-ds-alert story-frame story-row"
       >
-        <div class="pa-ds-alert-icon flex size-[38px] shrink-0 items-center justify-center rounded-[8px]">
+        <div class="story-tile" data-tone="warn">
           <ToastIcon name="warn" />
         </div>
-        <div class="min-w-0 flex-1">
-          <p class="pa-ds-alert-title text-[13.5px]/[20px] font-medium tracking-[-0.01em]">{copy.alertTitle}</p>
-          <p class="pa-ds-alert-desc mt-[2px] text-[12px]/[16px]">{copy.alertDesc}</p>
+        <div class="story-content">
+          <p class="pa-ds-alert-title story-title">{copy.alertTitle}</p>
+          <p class="pa-ds-alert-desc story-description">{copy.alertDesc}</p>
         </div>
         <button
           type="button"
           aria-label={copy.closeLabel}
-          class="pa-press pa-ds-alert-close inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px]"
+          class="pa-press pa-ds-alert-close story-close cursor-pointer"
         >
           <ToastIcon name="close" />
         </button>
       </div>
 
-      <!-- 2. Toast (real toast.tsx surface Alert + solid success icon tile + floating shadow + interactive action button) -->
       <div
         data-pa-preview="toast"
-        class="pa-ds-toast flex w-full max-w-[364px] items-start gap-[11px] rounded-[19px] p-[11px]"
+        class="pa-ds-toast story-frame story-row"
       >
-        <div class="pa-ds-toast-icon flex size-[38px] shrink-0 items-center justify-center rounded-[8px]">
+        <div class="story-tile" data-tone="success">
           <ToastIcon name="check" />
         </div>
-        <div class="min-w-0 flex-1">
-          <p class="pa-ds-ink text-[13.5px]/[20px] font-medium tracking-[-0.01em]">{copy.toastTitle}</p>
-          <p class="pa-ds-muted mt-[2px] truncate text-[12px]/[16px]">{copy.toastDesc}</p>
+        <div class="story-content">
+          <p class="pa-ds-ink story-title">{copy.toastTitle}</p>
+          <p class="pa-ds-muted story-description">{copy.toastDesc}</p>
         </div>
         <button
           type="button"
-          class="pa-press pa-ds-neutral-btn relative inline-flex h-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] px-2.5 text-[12px] font-semibold"
+          class="pa-press pa-ds-neutral-btn story-action relative cursor-pointer"
         >
           <svg
             aria-hidden="true"
             class="pa-ds-ink pointer-events-none absolute overflow-visible"
-            style="inset: 0.75px; width: calc(100% - 1.5px); height: calc(100% - 1.5px);"
+            style="inset: -0.25px; width: calc(100% + 0.5px); height: calc(100% + 0.5px);"
           >
             <rect
               x="0"
@@ -285,71 +283,67 @@ const copy =
         </button>
       </div>
 
-      <!-- 3. Complete Tray-style Dialog (outer sunken tray shell 16px + raised concentric DialogCard 12px + recessed footer) -->
       <section
         data-pa-preview="dialog"
         hidden
-        class="pa-ds-dialog-tray w-full max-w-[372px] rounded-[16px] p-[3px]"
+        class="pa-ds-dialog-tray w-full max-w-[476px] rounded-[16px] p-[3px]"
       >
         <div class="pa-ds-dialog-card overflow-hidden rounded-[12px]">
-          <header class="pa-ds-dialog-header flex items-start gap-3 px-3.5 py-2.5">
-            <div class="pa-ds-dialog-icon flex size-[36px] shrink-0 items-center justify-center rounded-[8px]">
+          <header class="pa-ds-dialog-header flex items-start gap-[14px] p-[14px]">
+            <div class="pa-ds-dialog-icon story-tile">
               <ToastIcon name="info" />
             </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="pa-ds-ink text-[13.5px]/[19px] font-semibold tracking-[-0.01em]">{copy.dialogTitle}</h3>
-              <p class="pa-ds-muted mt-[2px] text-[12px]/[16px]">{copy.dialogDesc}</p>
+            <div class="story-content">
+              <h3 class="pa-ds-ink">{copy.dialogTitle}</h3>
+              <p class="pa-ds-muted story-description">{copy.dialogDesc}</p>
             </div>
             <button
               type="button"
               aria-label={copy.closeLabel}
-              class="pa-press pa-ds-quiet-btn inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px]"
+              class="pa-press pa-ds-quiet-btn story-close cursor-pointer"
             >
               <ToastIcon name="close" />
             </button>
           </header>
 
-          <div class="px-3.5 py-2.5">
-            <div class="pa-ds-field flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[11.5px]">
-              <span class="pa-ds-ink font-mono font-medium">{copy.dialogFile}</span>
-              <span class="pa-ds-muted font-mono">{copy.dialogMeta}</span>
+          <div class="p-[17.5px]">
+            <div class="pa-ds-field flex flex-wrap items-center justify-between gap-x-2 rounded-[8px] px-2.5 py-1.5 text-[11.5px]/[18px] max-[352px]:px-1.5">
+              <span class="pa-ds-ink wrap-anywhere">{copy.dialogFile}</span>
+              <span class="pa-ds-muted">{copy.dialogMeta}</span>
             </div>
           </div>
         </div>
 
-        <footer class="flex items-center justify-end gap-2 px-3 pt-2.5 pb-2">
+        <footer class="flex flex-wrap items-center justify-end gap-2 px-3.5 py-[10.5px]">
           <button
             type="button"
-            class="pa-press pa-ds-tray-neutral-btn inline-flex h-[30px] cursor-pointer items-center justify-center rounded-[8px] px-3 text-[12px] font-semibold"
+            class="pa-press pa-ds-tray-neutral-btn inline-flex h-[38px] cursor-pointer items-center justify-center rounded-[8px] font-semibold"
           >
             {copy.dialogCancel}
           </button>
           <button
             type="button"
-            class="pa-press pa-ds-primary-btn inline-flex h-[30px] cursor-pointer items-center justify-center rounded-[8px] px-3.5 text-[12px] font-semibold"
+            class="pa-press pa-ds-primary-btn inline-flex h-[38px] cursor-pointer items-center justify-center rounded-[8px] font-semibold"
           >
             {copy.dialogConfirm}
           </button>
         </footer>
       </section>
 
-      <!-- 4. Real <button> (real button.tsx emphasis="primary" size="auto" align="start" + .press + <kbd>) -->
       <button
         type="button"
         data-pa-preview="button"
         hidden
-        class="pa-press pa-ds-primary-btn pa-ds-auto-btn flex w-full max-w-[348px] cursor-pointer items-start gap-[11px] rounded-[8px] p-[11px] text-start"
+        class="pa-press pa-ds-primary-btn pa-ds-auto-btn story-frame story-row cursor-pointer"
       >
-        <span class="pa-ds-primary-tile flex size-[38px] shrink-0 items-center justify-center rounded-[6px]" aria-hidden="true">
+        <span class="pa-ds-primary-tile story-tile" aria-hidden="true">
           <ToastIcon name="sync" />
         </span>
-        <span class="flex min-w-0 flex-1 flex-col gap-[2px]">
-          <span class="text-[13.5px]/[20px] font-semibold tracking-[-0.01em]">{copy.buttonTitle}</span>
-          <span class="pa-ds-on-primary-muted truncate text-[12px]/[16px] font-normal">{copy.buttonDesc}</span>
+        <span class="story-content">
+          <span>{copy.buttonTitle}</span>
+          <span class="pa-ds-on-primary-muted story-description">{copy.buttonDesc}</span>
         </span>
-        <kbd class="pa-ds-primary-kbd self-center rounded-[5px] px-1.5 py-0.5 font-mono text-[11px] font-medium">
-          {copy.buttonTag}
-        </kbd>
+        <kbd class="story-shortcut">{copy.buttonTag}</kbd>
       </button>
     </div>
 
@@ -601,12 +595,9 @@ const copy =
     --ds-on-primary: light-dark(var(--color-stone-50), var(--color-stone-950));
     --ds-primary-soft: var(--color-note);
     --ds-primary-ink: var(--color-note-accent);
-    --ds-success-solid: light-dark(var(--color-green-600), var(--color-green-400));
-    --ds-on-success: light-dark(var(--color-stone-50), var(--color-stone-950));
     --ds-warning-soft: var(--color-warn);
     --ds-warning-soft-2: var(--color-warn-selection);
     --ds-warning-solid: light-dark(var(--color-amber-600), var(--color-amber-400));
-    --ds-on-warning: light-dark(var(--color-stone-50), var(--color-stone-950));
     --ds-warning-ink: var(--color-warn-accent);
     --ds-floating-shadow:
       0 1px 2px light-dark(oklch(0.14 0.004 60 / 0.05), oklch(0.04 0 0 / 0.28)),
@@ -638,30 +629,19 @@ const copy =
   .pa-ds-ink { color: var(--ds-ink); }
   .pa-ds-muted { color: var(--ds-muted); }
 
-  /* Reset any blog prose typography bleed while keeping real <h3> / <p> / <kbd> tags */
   .pa-stage h3,
   .pa-stage p {
     margin: 0;
   }
   .pa-stage h3 {
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .pa-stage p + p,
-  .pa-stage h3 + p {
-    margin-top: 2px;
+    font: inherit;
+    letter-spacing: inherit;
   }
 
   /* 1. Alert (soft warning callout + solid warning tile) */
   .pa-ds-alert {
     background: var(--ds-warning-soft);
     border: 1px solid color-mix(in oklab, var(--ds-warning-solid) 24%, transparent);
-  }
-  .pa-ds-alert-icon {
-    background: var(--ds-warning-solid);
-    color: var(--ds-on-warning);
   }
   .pa-ds-alert-title {
     color: color-mix(in oklab, var(--ds-ink) 78%, var(--ds-warning-ink));
@@ -689,10 +669,6 @@ const copy =
     border: 1px solid var(--ds-edge);
     box-shadow: var(--ds-floating-shadow);
   }
-  .pa-ds-toast-icon {
-    background: var(--ds-success-solid);
-    color: var(--ds-on-success);
-  }
 
   /* 3. Complete Tray-style Dialog (sunken carved tray + raised bevel inner card + recessed footer) */
   .pa-ds-dialog-tray {
@@ -710,7 +686,15 @@ const copy =
       inset 0 1px 0 light-dark(oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.08));
   }
   .pa-ds-dialog-header {
-    border-bottom: 1px solid var(--ds-edge);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    box-shadow: inset 0 -1px var(--ds-edge);
+  }
+  .pa-ds-dialog-tray footer button {
+    padding-inline: calc((38px - 1lh) / 2 + 7px);
+    border: 1px solid var(--ds-edge);
+    white-space: nowrap;
   }
   .pa-ds-dialog-icon {
     background: var(--ds-primary-soft);
@@ -718,7 +702,7 @@ const copy =
   }
   .pa-ds-field {
     background: var(--ds-field);
-    border: 1px solid var(--ds-edge);
+    box-shadow: inset 0 0 0 1px var(--ds-edge);
   }
   .pa-ds-tray-neutral-btn {
     background: light-dark(var(--color-stone-200), var(--color-stone-800));
@@ -770,20 +754,19 @@ const copy =
     background: var(--ds-primary-press);
   }
   .pa-ds-auto-btn {
+    border-radius: 8px;
+    border-color: transparent;
     --press-x: 0.992;
     --press-y: 0.97;
     box-shadow: 0 1px 2px light-dark(oklch(0.14 0.004 250 / 0.12), oklch(0 0 0 / 0.3));
   }
   .pa-ds-primary-tile {
-    background: color-mix(in srgb, var(--ds-on-primary) 16%, transparent);
-    color: var(--ds-on-primary);
+    border-radius: calc(8px * 7 / 12);
+    background: color-mix(in srgb, var(--ds-primary) 12%, var(--ds-on-primary));
+    color: var(--ds-primary);
   }
   .pa-ds-on-primary-muted {
     color: color-mix(in srgb, var(--ds-on-primary) 80%, transparent);
-  }
-  .pa-ds-primary-kbd {
-    background: color-mix(in srgb, var(--ds-on-primary) 16%, transparent);
-    color: var(--ds-on-primary);
   }
 
   .pa-pre {

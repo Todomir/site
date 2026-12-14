@@ -2,6 +2,7 @@
 import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import { Switch } from "@/components/switch";
 import ToastIcon from "./toast-icon.astro";
+import "./preview.css";
 
 type Locale = "pt-BR" | "en";
 
@@ -14,278 +15,112 @@ const { locale = "en" } = Astro.props;
 const copy =
   locale === "pt-BR"
     ? {
-        groupLabel: "Modo de layout",
-        flex: "Flexbox",
-        grid: "CSS Grid",
-        oneLine: "1 linha (40px)",
+        groupLabel: "Conteúdo do toast",
+        withDescription: "Com descrição",
+        titleOnly: "Só título",
         guides: "Guias + hitbox",
         titleText: "Falha ao sincronizar",
         descText: "Não foi possível salvar o rascunho — verifique sua conexão.",
         oneLineText: "Preferências atualizadas.",
         actionLabel: "Tentar de novo",
         closeLabel: "Fechar",
-        deadSpaceLabel: "vazio",
         hitPing: "Hitbox acionada!",
-        captionFlex:
-          "Repare na zona marcada como \"vazio\": a coluna do botão bloqueia a descrição de usar a linha inteira.",
-        captionGrid:
-          "Toque ou clique na borda tracejada fora do botão para testar a hitbox expandida.",
-        captionGridNoGuides:
-          "Sem os guias, o card parece limpo e a descrição aproveita a largura inteira abaixo do botão.",
-        captionOne:
-          "Na barra de 40px, toque ou clique fora do × dentro da borda tracejada para acionar a hitbox.",
+        caption:
+          "Clique logo fora do botão, dentro do contorno tracejado. Desligue as guias e tente de novo no mesmo lugar.",
       }
     : {
-        groupLabel: "Layout mode",
-        flex: "Flexbox",
-        grid: "CSS Grid",
-        oneLine: "1 line (40px)",
+        groupLabel: "Toast content",
+        withDescription: "With description",
+        titleOnly: "Title only",
         guides: "Guides + hitbox",
         titleText: "Sync failed",
         descText: "We couldn’t save your draft — check your connection.",
         oneLineText: "Preferences updated.",
         actionLabel: "Try again",
         closeLabel: "Close",
-        deadSpaceLabel: "wasted",
         hitPing: "Hitbox triggered!",
-        captionFlex:
-          "Notice the \"wasted\" zone: the action column blocks the description from flowing underneath.",
-        captionGrid:
-          "Tap or click the dashed halo outside the button to trigger the expanded hitbox.",
-        captionGridNoGuides:
-          "With guides hidden, the description flows across the full width beneath the action button.",
-        captionOne:
-          "In the 40px bar, tap or click outside the × inside the dashed halo to test the real target.",
+        caption:
+          "Click just outside the button, inside the dashed outline. Turn off the guides and try the same spot again.",
       };
 ---
 
-<figure
-  class="not-prose my-7 sm:-mx-6"
-  data-slot-demo
-  data-caption-flex={copy.captionFlex}
-  data-caption-grid={copy.captionGrid}
-  data-caption-grid-no-guides={copy.captionGridNoGuides}
-  data-caption-one={copy.captionOne}
-  data-close-label={copy.closeLabel}
-  data-hit-ping={copy.hitPing}
->
+<figure class="not-prose my-7 sm:-mx-6" data-slot-demo data-hit-ping={copy.hitPing}>
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
-    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-6 sm:px-8">
-      <!-- Floating controls -->
+    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-6 max-[352px]:px-1.5 sm:px-8">
       <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
         <SegmentedControl label={copy.groupLabel} surface="canvas" data-sl-segmented>
-          <SegmentedControlItem value="flex">{copy.flex}</SegmentedControlItem>
-          <SegmentedControlItem value="grid" checked>{copy.grid}</SegmentedControlItem>
-          <SegmentedControlItem value="one">{copy.oneLine}</SegmentedControlItem>
+          <SegmentedControlItem value="two" checked>{copy.withDescription}</SegmentedControlItem>
+          <SegmentedControlItem value="one">{copy.titleOnly}</SegmentedControlItem>
         </SegmentedControl>
-
         <Switch surface="canvas" checked data-toggle-guides>
           {copy.guides}
         </Switch>
       </div>
 
-      <!-- Stage -->
-      <div class="relative flex min-h-[124px] w-full flex-col items-center justify-center gap-3">
-      <div
-        data-panel
-        data-mode="grid"
-        data-guides="true"
-        class="sl-panel relative w-full max-w-[376px] rounded-[18px] p-[10px] ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20"
-      >
-        <!-- Icon tile -->
-        <div
-          class="sl-icon flex items-center justify-center rounded-[8px] bg-warn text-warn-accent"
-        >
-          <ToastIcon name="warn" />
-        </div>
-
-        <!-- Title -->
-        <div class="sl-title flex items-center text-[13px]/[20px] font-medium tracking-[-0.01em] text-heading">
-          <span data-title-two>{copy.titleText}</span>
-          <span data-title-one class="hidden">{copy.oneLineText}</span>
-        </div>
-
-        <!-- Action / Close button with REAL expanded hitbox pseudo-element -->
-        <div class="sl-action flex items-center justify-end">
-          <button
-            type="button"
-            data-demo-btn
-            data-button-sound="uhk-soft"
-            class="sl-btn relative inline-flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-surface-hover px-2.5 text-xs font-medium text-heading transition-colors hover:bg-shade/60"
+      <div class="flex min-h-[124px] w-full flex-col items-center justify-center gap-3">
+        {(["two", "one"] as const).map((mode) => (
+          <div
+            data-mode={mode}
+            class="sl-panel story-preview story-frame story-row relative shadow-sm shadow-black/5 dark:shadow-black/20"
           >
-            <span class="sl-hitbox-halo pointer-events-none" aria-hidden="true"></span>
-            <span data-action-two>{copy.actionLabel}</span>
-            <span data-action-one class="hidden" aria-hidden="true">
-              <ToastIcon name="close" />
-            </span>
-          </button>
-        </div>
-
-        <!-- Description -->
-        <div class="sl-desc text-xs/[16px] text-meta">
-          {copy.descText}
-        </div>
-
-        <!-- Dead cell in Flexbox mode (zero intrinsic width contribution!) -->
-        <div class="sl-dead-cell" aria-hidden="true">
-          <span>{copy.deadSpaceLabel}</span>
-        </div>
-
-        <!-- 1lh band guide -->
-        <div class="sl-guide-1lh pointer-events-none" aria-hidden="true">
-          <span>1lh</span>
-        </div>
-      </div>
-
-      <span
-        data-hit-status
-        role="status"
-        aria-live="polite"
-        class="h-4 font-mono text-[11px] text-note-accent opacity-0 transition-opacity duration-200"
-      >
-        {copy.hitPing}
-      </span>
+            <div class="story-tile" data-tone={mode === "one" ? "success" : "warn"}>
+              <ToastIcon name={mode === "one" ? "check" : "warn"} />
+            </div>
+            <div class="story-content">
+              <span class="story-title text-heading">
+                {mode === "one" ? copy.oneLineText : copy.titleText}
+              </span>
+              {mode === "two" && (
+                <span class="story-description text-meta">{copy.descText}</span>
+              )}
+            </div>
+            <button
+              type="button"
+              data-demo-btn
+              data-button-sound="uhk-soft"
+              aria-label={mode === "one" ? copy.closeLabel : undefined}
+              class:list={[
+                "sl-btn relative cursor-pointer text-heading",
+                mode === "one"
+                  ? "story-close hover:bg-surface-hover"
+                  : "story-action bg-surface-hover hover:bg-shade/60",
+              ]}
+            >
+              {mode === "one" ? <ToastIcon name="close" /> : copy.actionLabel}
+            </button>
+            <div class="sl-guide-1lh pointer-events-none" aria-hidden="true">
+              <span>1lh</span>
+            </div>
+          </div>
+        ))}
+        <span
+          data-hit-status
+          role="status"
+          class="h-4 font-mono text-[11px] text-note-accent"
+        ></span>
       </div>
     </div>
   </div>
 
-  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-slot-caption>
-    {copy.captionGrid}
-  </figcaption>
+  <figcaption class="mt-3 text-sm tracking-tight text-meta">{copy.caption}</figcaption>
 </figure>
 
 <style>
   .sl-panel {
     background: light-dark(white, var(--color-surface));
   }
-  .sl-panel,
-  .sl-panel * {
-    text-box-trim: none;
-  }
-
-  /* Two-line CSS Grid (new primitive) */
-  .sl-panel[data-mode="grid"] {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) auto;
-    grid-template-rows: minmax(20px, auto) auto;
-    column-gap: 10px;
-    row-gap: 3px;
-    align-items: start;
-  }
-  .sl-panel[data-mode="grid"] .sl-icon {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    width: 38px;
-    height: 38px;
-  }
-  .sl-panel[data-mode="grid"] .sl-title {
-    grid-column: 2;
-    grid-row: 1;
-    min-height: 20px;
-  }
-  .sl-panel[data-mode="grid"] .sl-action {
-    grid-column: 3;
-    grid-row: 1;
-    height: 20px;
-    align-items: flex-start;
-  }
-  .sl-panel[data-mode="grid"] .sl-desc {
-    grid-column: 2 / span 2;
-    grid-row: 2;
-  }
-  .sl-panel[data-mode="grid"] .sl-dead-cell {
+  [data-slot-demo]:has(input[value="one"]:checked) [data-mode="two"],
+  [data-slot-demo]:has(input[value="two"]:checked) [data-mode="one"] {
     display: none;
   }
-
-  /* Two-line Flexbox simulation */
-  .sl-panel[data-mode="flex"] {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) auto;
-    grid-template-rows: minmax(20px, auto) auto;
-    column-gap: 10px;
-    row-gap: 3px;
-    align-items: start;
-  }
-  .sl-panel[data-mode="flex"] .sl-icon {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    width: 38px;
-    height: 38px;
-  }
-  .sl-panel[data-mode="flex"] .sl-title {
-    grid-column: 2;
-    grid-row: 1;
-    min-height: 20px;
-  }
-  .sl-panel[data-mode="flex"] .sl-action {
-    grid-column: 3;
-    grid-row: 1;
-    height: 20px;
-    align-items: flex-start;
-  }
-  .sl-panel[data-mode="flex"] .sl-desc {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  /* Zero intrinsic width contribution so toggling guides never shifts columns */
-  .sl-panel[data-mode="flex"] .sl-dead-cell {
-    grid-column: 3;
-    grid-row: 2;
-    position: relative;
-    min-width: 0;
-    margin-top: 6px;
-    align-self: stretch;
-    display: block;
-    border-radius: 6px;
-    border: 1px dashed var(--color-warn-accent);
-    background: color-mix(in oklch, var(--color-warn) 70%, transparent);
-    overflow: hidden;
-    opacity: 0;
-    transform: scale(0.92);
-    transform-origin: top center;
-    pointer-events: none;
-    transition:
-      opacity 150ms ease-out 0ms,
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
-  }
-  .sl-panel[data-mode="flex"] .sl-dead-cell span {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--color-warn-accent);
-  }
-  .sl-panel[data-mode="flex"][data-guides="true"] .sl-dead-cell {
-    opacity: 1;
-    transform: scale(1);
-    transition:
-      opacity 180ms ease-out 155ms,
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 155ms;
-  }
-
-  /* Single-line Snug bar (40px) */
   .sl-panel[data-mode="one"] {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
-    column-gap: 10px;
     align-items: center;
-    padding: 8px 10px;
-    border-radius: 14px;
   }
-  .sl-panel[data-mode="one"] .sl-icon {
+  .sl-panel[data-mode="one"] .story-tile {
     width: 24px;
-    height: 24px;
-    border-radius: 6px;
   }
-  .sl-panel[data-mode="one"] .sl-title {
-    min-height: 20px;
-  }
-  .sl-panel[data-mode="one"] .sl-desc,
-  .sl-panel[data-mode="one"] .sl-dead-cell {
-    display: none;
+  .sl-panel[data-mode="one"] .sl-guide-1lh {
+    top: calc(50% - 0.5lh);
   }
   .sl-btn {
     --press-x: 0.99;
@@ -301,40 +136,23 @@ const copy =
     box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.14);
     scale: var(--press-x) var(--press-y);
   }
-  .sl-panel[data-mode="one"] .sl-btn {
+  .sl-btn.story-close {
     --press-x: 0.94;
     --press-y: 0.94;
     transform-origin: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border-radius: 9999px;
-    background: transparent;
-  }
-  .sl-panel[data-mode="one"] .sl-btn:hover {
-    background: var(--color-surface-hover);
-  }
-  .sl-panel[data-mode="one"] .sl-btn:active {
-    background: var(--color-line);
+    border: 1px solid var(--color-edge);
+    box-shadow: none;
   }
 
-  /* REAL expanded interactive hitbox */
-  .sl-btn::after {
+  .sl-btn::after,
+  .sl-btn::before {
     content: "";
     position: absolute;
-    inset: -4px -6px;
+    inset: -4px;
     border-radius: 10px;
   }
-  .sl-panel[data-mode="one"] .sl-btn::after {
-    inset: -9px;
-  }
-
-  /* Visual dashed halo matching the real ::after hitbox */
-  .sl-hitbox-halo {
-    display: block;
-    position: absolute;
-    inset: -4px -6px;
-    border-radius: 10px;
+  .sl-btn::before {
+    pointer-events: none;
     border: 1.5px dashed var(--color-note-accent);
     background: color-mix(in oklch, var(--color-note-accent) 12%, transparent);
     opacity: 0;
@@ -346,11 +164,10 @@ const copy =
       scale 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
       background-color 150ms ease 0ms;
   }
-  .sl-panel[data-mode="one"] .sl-hitbox-halo {
-    inset: -9px;
+  .sl-panel[data-mode="one"] .sl-btn::before {
     transform: scale(0.54);
   }
-  .sl-panel[data-guides="true"] .sl-hitbox-halo {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-btn::before {
     opacity: 1;
     transform: scale(1);
     transition:
@@ -359,10 +176,10 @@ const copy =
       scale 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
       background-color 150ms ease 0ms;
   }
-  .sl-panel[data-guides="true"] .sl-btn:hover .sl-hitbox-halo {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-btn:hover::before {
     background: color-mix(in oklch, var(--color-note-accent) 22%, transparent);
   }
-  .sl-panel[data-guides="true"] .sl-btn[data-ping="true"] .sl-hitbox-halo {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-btn[data-ping]::before {
     background: color-mix(in oklch, var(--color-note-accent) 34%, transparent);
     scale: 1.06;
   }
@@ -371,10 +188,9 @@ const copy =
   .sl-guide-1lh {
     display: block;
     position: absolute;
-    left: -10px;
-    right: -10px;
+    inset-inline: -6px;
     top: 10px;
-    height: 20px;
+    height: 1lh;
   }
   .sl-guide-1lh::before,
   .sl-guide-1lh::after {
@@ -401,8 +217,8 @@ const copy =
   }
   .sl-guide-1lh span {
     position: absolute;
-    left: 2px;
-    top: -16px;
+    left: 6px;
+    top: -28px;
     font-family: var(--font-mono);
     font-size: 10px;
     color: var(--color-warn-accent);
@@ -412,21 +228,21 @@ const copy =
       opacity 150ms ease-out 25ms,
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1) 25ms;
   }
-  .sl-panel[data-guides="true"] .sl-guide-1lh::before {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-guide-1lh::before {
     opacity: 0.75;
     clip-path: inset(0 0 0 0);
     transition:
       clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
       opacity 180ms ease-out 0ms;
   }
-  .sl-panel[data-guides="true"] .sl-guide-1lh::after {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-guide-1lh::after {
     opacity: 0.75;
     clip-path: inset(0 0 0 0);
     transition:
       clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1) 55ms,
       opacity 180ms ease-out 55ms;
   }
-  .sl-panel[data-guides="true"] .sl-guide-1lh span {
+  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-guide-1lh span {
     opacity: 0.75;
     transform: translateY(0);
     transition:
@@ -435,13 +251,11 @@ const copy =
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sl-hitbox-halo,
+    .sl-btn::before,
     .sl-guide-1lh::before,
     .sl-guide-1lh::after,
     .sl-guide-1lh span,
-    .sl-dead-cell,
-    .sl-btn,
-    [data-hit-status] {
+    .sl-btn {
       transition: none !important;
     }
     .sl-btn:active {
@@ -456,77 +270,24 @@ const copy =
       if (root.dataset.ready === "true") return;
       root.dataset.ready = "true";
 
-      const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-      const caption = root.querySelector<HTMLElement>("[data-slot-caption]")!;
-      const segmented = root.querySelector<HTMLFieldSetElement>("[data-sl-segmented]")!;
-      const guidesInput = root.querySelector<HTMLInputElement>("[data-toggle-guides]")!;
-      const demoBtn = root.querySelector<HTMLButtonElement>("[data-demo-btn]")!;
-      const hitStatus = root.querySelector<HTMLElement>("[data-hit-status]")!;
-
-      const titleTwo = root.querySelector<HTMLElement>("[data-title-two]")!;
-      const titleOne = root.querySelector<HTMLElement>("[data-title-one]")!;
-      const actionTwo = root.querySelector<HTMLElement>("[data-action-two]")!;
-      const actionOne = root.querySelector<HTMLElement>("[data-action-one]")!;
-
-      const currentMode = () =>
-        (segmented.querySelector<HTMLInputElement>("input:checked")?.value as
-          | "flex"
-          | "grid"
-          | "one") || "grid";
-      let mode: "flex" | "grid" | "one" = currentMode();
-      let guides = guidesInput.checked;
+      const status = root.querySelector<HTMLElement>("[data-hit-status]")!;
       let pingTimer = 0;
 
-      function sync() {
-        panel.dataset.mode = mode;
-        panel.dataset.guides = String(guides);
-
-        const isOne = mode === "one";
-        titleTwo.classList.toggle("hidden", isOne);
-        titleOne.classList.toggle("hidden", !isOne);
-        actionTwo.classList.toggle("hidden", isOne);
-        actionOne.classList.toggle("hidden", !isOne);
-
-        if (isOne) {
-          demoBtn.setAttribute("aria-label", root.dataset.closeLabel || "Close");
-        } else {
-          demoBtn.removeAttribute("aria-label");
-        }
-
-        guidesInput.checked = guides;
-
-        if (isOne) {
-          caption.textContent = root.dataset.captionOne || "";
-        } else if (mode === "flex") {
-          caption.textContent = root.dataset.captionFlex || "";
-        } else {
-          caption.textContent = guides
-            ? root.dataset.captionGrid || ""
-            : root.dataset.captionGridNoGuides || "";
-        }
+      function clearHit() {
+        window.clearTimeout(pingTimer);
+        root.querySelector("[data-ping]")?.removeAttribute("data-ping");
+        status.textContent = "";
       }
 
-      segmented.addEventListener("change", () => {
-        mode = currentMode();
-        sync();
+      root.querySelector("[data-sl-segmented]")!.addEventListener("change", clearHit);
+      root.querySelectorAll<HTMLButtonElement>("[data-demo-btn]").forEach((button) => {
+        button.addEventListener("click", () => {
+          clearHit();
+          button.toggleAttribute("data-ping", true);
+          status.textContent = root.dataset.hitPing ?? "";
+          pingTimer = window.setTimeout(clearHit, 1200);
+        });
       });
-
-      guidesInput.addEventListener("change", () => {
-        guides = guidesInput.checked;
-        sync();
-      });
-
-      demoBtn.addEventListener("click", () => {
-        window.clearTimeout(pingTimer);
-        demoBtn.dataset.ping = "true";
-        hitStatus.style.opacity = "1";
-        pingTimer = window.setTimeout(() => {
-          demoBtn.dataset.ping = "false";
-          hitStatus.style.opacity = "0";
-        }, 1200);
-      });
-
-      sync();
     });
   }
 

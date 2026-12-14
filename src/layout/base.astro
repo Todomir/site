@@ -98,7 +98,16 @@ const canonical = Astro.site
     <script is:inline>
       (() => {
         const KEY = "scheme";
+        const MUTE_KEY = "sounds-muted";
         const root = document.documentElement;
+
+        const setSoundState = (element) => {
+          let muted = false;
+          try {
+            muted = localStorage.getItem(MUTE_KEY) === "true";
+          } catch {}
+          element.toggleAttribute("data-sounds-muted", muted);
+        };
 
         const chosen = () => {
           try {
@@ -169,6 +178,7 @@ const canonical = Astro.site
         };
 
         apply();
+        setSoundState(root);
 
         if (!window.__schemeBound) {
           window.__schemeBound = true;
@@ -193,6 +203,7 @@ const canonical = Astro.site
              after-swap. Give it the saved palette on that first layout. */
           document.addEventListener("astro:before-swap", (event) => {
             setScheme(event.newDocument.documentElement);
+            setSoundState(event.newDocument.documentElement);
           });
           document.addEventListener("astro:after-swap", apply);
           document.addEventListener("astro:page-load", apply);

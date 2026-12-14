@@ -1,6 +1,7 @@
 ---
 import { SegmentedControl, SegmentedControlItem } from "@/components/segmented-control";
 import ToastIcon from "./toast-icon.astro";
+import "./preview.css";
 
 type Locale = "pt-BR" | "en";
 
@@ -184,21 +185,21 @@ const copy =
         <div class="flex h-[88px] items-center justify-center">
           <div
             data-live-card
-            class="cm-card flex w-full max-w-[252px] items-start gap-2.5 ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20"
+            class="cm-card story-preview flex w-full max-w-[252px] items-start gap-2.5 ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-black/20"
             style="border-radius: 18px; padding: 10px;"
           >
             <div
               data-live-tile
-              class="flex shrink-0 items-center justify-center bg-live-surface text-live ring-1 ring-edge/50"
+              class="story-tile" data-tone="success"
               style="width: 38px; height: 38px; border-radius: 8px;"
             >
               <ToastIcon name="check" />
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span class="truncate text-[13px]/[20px] font-medium text-heading">
+              <span class="truncate leading-[20px] font-medium tracking-[-0.01em] text-heading">
                 {copy.cardTitle}
               </span>
-              <span data-live-desc class="truncate text-xs/[16px] text-meta">
+              <span data-live-desc class="story-description truncate text-meta">
                 {copy.cardDesc}
               </span>
             </div>
@@ -270,8 +271,6 @@ const copy =
   .cm-card {
     background: var(--cm-card-bg);
   }
-  .cm-card,
-  .cm-card *,
   .cm-code,
   .cm-code * {
     text-box-trim: none;

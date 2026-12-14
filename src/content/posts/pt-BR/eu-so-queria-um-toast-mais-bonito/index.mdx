@@ -93,13 +93,13 @@ Para resolver de verdade, baixei o bloco de uma linha para `24px` sem margem neg
 
 <NegativeMarginBugDemo locale="pt-BR" />
 
-## Grid e hitboxes invisíveis
+## Alinhamento e hitboxes invisíveis
 
-Num toast de duas linhas com botão de ação, Flexbox parece a escolha óbvia até entrar um texto real. O botão reserva a coluna inteira à direita e espreme a descrição num corredor estreito, forçando quebras feias mesmo com espaço sobrando logo abaixo dele.
+Experimenta estreitar a janela. A descrição quebra em mais linhas e o botão “Tentar de novo” continua alinhado com o título. Usei Flexbox para colocar o ícone, o bloco de texto e o botão lado a lado, alinhados pelo topo. Assim, só o bloco de texto cresce em altura.
 
-Passar o toast para CSS Grid resolveu na hora. O bloco do ícone ocupa as duas linhas, título e controle dividem a de cima (com o controle da ponta ancorado em `1lh` para não boiar no meio do card) e a descrição corre na largura inteira.
+Quando o toast só tem título, centralizo tudo na vertical. O botão de fechar tem a altura de uma linha de texto (`1lh`) e o `×` é menor ainda. Queria manter o `×` desse tamanho sem exigir tanta pontaria de quem vai clicar.
 
-Na variação de uma linha só, ainda apertei o padding vertical para `8px` até fechar numa barra compacta de `40px` alinhada nos mesmos eixos. Nesse tamanho, o botão de fechar parece minúsculo, mas uma hitbox invisível estende a área clicável bem além do desenho do `×`.
+Coloquei um `::after` com `position: absolute` e `inset: -4px` no botão. Ele captura cliques um pouco além da borda visível sem empurrar o texto nem o ícone um pixel sequer.
 
 <SlotLayoutDemo locale="pt-BR" />
 
