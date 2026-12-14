@@ -8,6 +8,7 @@ type SoundConfig = {
   readonly samples: number;
   readonly volume: number;
   readonly rate?: number;
+  readonly pitchVariation?: number;
 };
 
 /* Volumes are loudness-matched from each sprite's measured peak/40ms-RMS levels
@@ -31,6 +32,18 @@ const SOUNDS = {
     volume: 0.16,
     rate: 1.38,
   },
+  "tonal-on": {
+    src: "/sounds/tonal-on.mp3",
+    samples: 4,
+    volume: 0.12,
+    pitchVariation: 0.02,
+  },
+  "tonal-off": {
+    src: "/sounds/tonal-off.mp3",
+    samples: 4,
+    volume: 0.14,
+    pitchVariation: 0.02,
+  },
 } as const satisfies Record<string, SoundConfig>;
 
 export type ButtonSoundName = keyof typeof SOUNDS;
@@ -41,6 +54,7 @@ const MAX_PLAYBACK_DELAY_MS = 150;
 const PRESS_DURATION_S = 0.19;
 const RELEASE_OFFSET_S = 0.2;
 const RELEASE_DURATION_S = 0.79;
+const TOGGLE_RELEASE_DELAY_S = 0.09;
 const SOUND_ATTR = "data-button-sound";
 const MUTE_KEY = "sounds-muted";
 
@@ -63,10 +77,9 @@ export function toggleSounds(): void {
 
   if (!soundsMuted) {
     preloadPageSounds();
-    playButtonSound("kvm-switch", "release");
-  } else if (audioContext) {
-    void audioContext.close().catch(() => {});
-    audioContext = null;
+    playToggleCue("tonal-on", false);
+  } else {
+    playToggleCue("tonal-off", true);
   }
 }
 
@@ -141,34 +154,86 @@ function pickSampleIndex(name: ButtonSoundName, phase: ButtonSoundPhase): number
   return next;
 }
 
+function computePlaybackRate(sound: SoundConfig): number {
+  const baseRate = sound.rate ?? 1;
+  const variation = sound.pitchVariation ?? PITCH_VARIATION;
+  return baseRate * (1 - variation + Math.random() * variation * 2);
+}
+
 function playSlice(
   ctx: AudioContext,
   buffer: AudioBuffer,
   name: ButtonSoundName,
   phase: ButtonSoundPhase,
-): void {
-  const sample = pickSampleIndex(name, phase);
+  options?: { sample?: number; rate?: number; delayS?: number },
+): AudioBufferSourceNode | null {
+  const sample = options?.sample ?? pickSampleIndex(name, phase);
   const offset = phase === "press" ? sample : sample + RELEASE_OFFSET_S;
   const maxDuration = Math.max(0, buffer.duration - offset);
   const duration = Math.min(
     phase === "press" ? PRESS_DURATION_S : RELEASE_DURATION_S,
     maxDuration,
   );
-  if (duration <= 0) return;
+  if (duration <= 0) return null;
 
   const sound: SoundConfig = SOUNDS[name];
-  const baseRate = sound.rate ?? 1;
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  source.playbackRate.value =
-    baseRate * (1 - PITCH_VARIATION + Math.random() * PITCH_VARIATION * 2);
+  source.playbackRate.value = options?.rate ?? computePlaybackRate(sound);
 
   const gain = ctx.createGain();
   gain.gain.value = sound.volume;
 
   source.connect(gain);
   gain.connect(ctx.destination);
-  source.start(0, offset, duration);
+  const startAt = options?.delayS ? ctx.currentTime + options.delayS : 0;
+  source.start(startAt, offset, duration);
+  return source;
+}
+
+/* Plays the full press + release interval on a shared sample & pitch so tonal
+   toggle cues keep their rising/falling musical interval intact. */
+function playToggleCue(
+  name: ButtonSoundName,
+  closeAfter: boolean,
+): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+
+  const closeIfMuted = () => {
+    if (soundsMuted && ctx === audioContext) {
+      void ctx.close().catch(() => {});
+      audioContext = null;
+    }
+  };
+
+  void decodeSound(name, ctx).then((buffer) => {
+    if (!buffer || ctx !== audioContext || soundsMuted !== closeAfter) {
+      if (closeAfter) closeIfMuted();
+      return;
+    }
+
+    const sample = pickSampleIndex(name, "press");
+    const rate = computePlaybackRate(SOUNDS[name]);
+    playSlice(ctx, buffer, name, "press", { sample, rate });
+    const release = playSlice(ctx, buffer, name, "release", {
+      sample,
+      rate,
+      delayS: TOGGLE_RELEASE_DELAY_S,
+    });
+
+    if (closeAfter) {
+      if (release) {
+        release.onended = closeIfMuted;
+      } else {
+        closeIfMuted();
+      }
+    }
+  });
 }
 
 export function playButtonSound(
@@ -202,6 +267,10 @@ function preloadPageSounds(): void {
     if (isButtonSoundName(name)) {
       void fetchBytes(name);
     }
+  }
+  if (document.querySelector("[data-sound-toggle]")) {
+    void fetchBytes("tonal-on");
+    void fetchBytes("tonal-off");
   }
 }
 
