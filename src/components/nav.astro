@@ -26,7 +26,7 @@ const active =
 <div
   class="nav-dock pointer-events-auto mx-3 flex w-full max-w-96 select-none items-center justify-center gap-1 rounded-full bg-canvas/20 p-1 backdrop-blur-lg ring ring-canvas/10 sm:-ms-4 sm:me-0 sm:max-w-92 sm:gap-1.5 sm:p-1.5"
 >
-  <NavRow items={navItems} active={active} locale={locale} />
+  <NavRow items={navItems} active={active} pathname={pathname} locale={locale} />
   <NavSettings locale={locale} localeHrefs={localeHrefs} />
 </div>
 

@@ -95,15 +95,17 @@ Para resolver de verdade, baixei o bloco de uma linha para `24px` sem margem neg
 
 ## Alinhamento e hitboxes invisíveis
 
-Experimenta estreitar a janela. A descrição quebra em mais linhas e o botão “Tentar de novo” continua alinhado com o título. Usei Flexbox para colocar o ícone, o bloco de texto e o botão lado a lado, alinhados pelo topo. Assim, só o bloco de texto cresce em altura.
+Quando a descrição ocupa mais linhas, o toast fica mais alto. Usei Flexbox para alinhar o bloco do ícone e o botão "Tentar de novo" pelo topo do texto, sem esticar nenhum dos dois.
 
-Quando o toast só tem título, centralizo tudo na vertical. O botão de fechar tem a altura de uma linha de texto (`1lh`) e o `×` é menor ainda. Queria manter o `×` desse tamanho sem exigir tanta pontaria de quem vai clicar.
+Na versão "Só título", centralizo tudo na vertical. O botão de fechar tem a altura de uma linha de texto (`1lh`) e o `×` é menor ainda. Queria manter o `×` desse tamanho sem exigir tanta pontaria de quem vai clicar.
 
-Coloquei um `::after` com `position: absolute` e `inset: -4px` no botão. Ele captura cliques um pouco além da borda visível sem empurrar o texto nem o ícone um pixel sequer.
+Nos dois botões, usei `::after` para criar uma camada invisível. Com `position: absolute` e `inset: -4px`, ela pega os cliques um pouco além da borda do botão sem ocupar espaço no layout.
 
 <SlotLayoutDemo locale="pt-BR" />
 
-Nessa parte ficou claro o quanto o vocabulário importa trabalhando com IA. Hoje dá para iterar com prompts bem preguiçosos ("tá apertado", "tira essa linha"), mas pedir raios concêntricos, alinhar em `1lh`, expandir a hitbox ou casar as bordas corta boa parte das idas e vindas. Metade das vezes eu nem digitei: gravei a tela falando o que estava estranho e deixei o agente assistir antes da próxima tentativa.
+Dá para ir ajustando a interface com prompts bem preguiçosos, tipo "tá apertado" ou "tira essa linha". Saber dar nome ao que eu queria, como raios concêntricos ou uma hitbox maior, me poupou boa parte das idas e vindas com o agente de IA. Também pedi que ele alinhasse um ícone sem fundo pela altura de uma linha de texto (`1lh`) e casasse as bordas do slot com as do frame.
+
+Metade das vezes eu nem digitei. Gravei a tela falando o que estava estranho e deixei o agente assistir antes da próxima tentativa.
 
 ## A pilha de toasts e o bug do `interpolate-size`
 

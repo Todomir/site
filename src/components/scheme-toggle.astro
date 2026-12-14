@@ -66,19 +66,15 @@ const t = ui(locale).chrome;
     </svg>
   </button>
   <TooltipContent>
-    <span data-tooltip-label>
-      <span class="to-dark">{t.switchToDark}</span>
-      <span class="to-light">{t.switchToLight}</span>
-    </span>
+    <span
+      data-tooltip-label
+      data-to-dark={t.switchToDark}
+      data-to-light={t.switchToLight}
+    >{t.switchToDark}</span>
   </TooltipContent>
 </Tooltip>
 
 <style>
-  button[aria-checked="true"] + :global([data-tooltip-content]) .to-dark,
-  button[aria-checked="false"] + :global([data-tooltip-content]) .to-light {
-    display: none;
-  }
-
   .face {
     /* Far enough to sit clear of the window rather than peek at its rim: the
        icon is 16px in a 36px button, so it has 26px to cover, and the overshoot

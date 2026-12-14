@@ -57,6 +57,7 @@ const t = ui(locale).chrome;
     </div>
   </div>
 </nav-settings>
+<script is:inline>window.__syncNavSwitches?.();</script>
 
 <style>
   .settings-trigger,
@@ -156,14 +157,20 @@ const t = ui(locale).chrome;
     button:active { scale: 0.94; }
     button { transition: scale 180ms var(--icon-spring); }
     dialog:not([data-dragging]) {
-      transition: translate 280ms cubic-bezier(.2,.78,.15,1),
-        display 280ms allow-discrete, overlay 280ms allow-discrete;
+      transition: translate 280ms cubic-bezier(.2,.78,.15,1);
     }
-    dialog:not([open]) { translate: 0 100%; }
-    dialog::backdrop {
-      transition: background 180ms, display 280ms allow-discrete, overlay 280ms allow-discrete;
+
+    @supports (overlay: auto) {
+      dialog:not([data-dragging]) {
+        transition: translate 280ms cubic-bezier(.2,.78,.15,1),
+          display 280ms allow-discrete, overlay 280ms allow-discrete;
+      }
+      dialog:not([open]) { translate: 0 100%; }
+      dialog::backdrop {
+        transition: background 180ms, display 280ms allow-discrete, overlay 280ms allow-discrete;
+      }
+      dialog:not([open])::backdrop { background: transparent; }
     }
-    dialog:not([open])::backdrop { background: transparent; }
 
     @starting-style {
       dialog[open]:not([data-restored]) { translate: 0 100%; }
@@ -175,24 +182,88 @@ const t = ui(locale).chrome;
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 
+  const supportsOverlayTransition = CSS.supports("overlay", "auto");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const outsideDialog = (dialog: HTMLDialogElement, event: PointerEvent) => {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+
   class NavSettings extends HTMLElement {
     private observer?: ResizeObserver;
+    private ac?: AbortController;
 
     connectedCallback() {
       const trigger = this.querySelector<HTMLButtonElement>(".settings-trigger")!;
       const dialog = this.querySelector("dialog")!;
       const controls = this.querySelector<HTMLElement>(".controls")!;
       const handle = dialog.querySelector("header")!;
+      const closeButton = handle.querySelector("button")!;
+
+      this.ac = new AbortController();
+      const { signal } = this.ac;
+
+      let wasCompact = trigger.offsetWidth > 0;
+      let focusWasInControls = false;
+      let closing = false;
+
+      const closeSheet = () => {
+        if (!dialog.open || closing) return;
+        if (supportsOverlayTransition || reducedMotion.matches) {
+          dialog.close();
+          return;
+        }
+        closing = true;
+        const from = getComputedStyle(dialog).translate;
+        const anim = dialog.animate(
+          [{ translate: from === "none" ? "0px 0px" : from }, { translate: "0 100%" }],
+          { duration: 220, easing: "cubic-bezier(.2,.78,.15,1)", fill: "forwards" },
+        );
+        anim.onfinish = anim.oncancel = () => {
+          closing = false;
+          dialog.close();
+          dialog.style.removeProperty("--drag");
+          anim.cancel();
+        };
+      };
+
+      document.addEventListener(
+        "focusin",
+        (event) => {
+          const target = event.target;
+          focusWasInControls =
+            target instanceof Node && !dialog.open && controls.contains(target);
+        },
+        { signal },
+      );
 
       // The container query decides whether the shared controls need a sheet.
       this.observer = new ResizeObserver(() => {
-        if (trigger.offsetWidth || !dialog.contains(controls)) return;
-        const focused = document.activeElement;
-        dialog.close();
-        this.append(controls);
-        if (focused instanceof HTMLElement && controls.contains(focused)) {
-          focused.focus({ preventScroll: true });
+        const isCompact = trigger.offsetWidth > 0;
+
+        if (!isCompact && dialog.contains(controls)) {
+          const focused = document.activeElement;
+          const wasInDialog = focused instanceof Node && dialog.contains(focused);
+          const wasInControls = focused instanceof Node && controls.contains(focused);
+          dialog.close();
+          this.append(controls);
+          if (wasInControls && focused instanceof HTMLElement) {
+            focused.focus({ preventScroll: true });
+          } else if (wasInDialog) {
+            controls.querySelector<HTMLElement>("button, a[href]")?.focus({ preventScroll: true });
+          }
+        } else if (isCompact && !wasCompact && focusWasInControls) {
+          focusWasInControls = false;
+          trigger.focus({ preventScroll: true });
         }
+
+        wasCompact = isCompact;
       });
       this.observer.observe(trigger);
 
@@ -203,38 +274,116 @@ const t = ui(locale).chrome;
         trigger.focus({ preventScroll: true });
         dialog.showModal();
         if (restore) {
-          controls.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+          controls.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
         }
       };
 
       trigger.onclick = () => open(false);
-      handle.querySelector("button")!.onclick = () => dialog.close();
+      closeButton.onclick = () => closeSheet();
+
+      // Track backdrop taps for both the `closedby` fallback (WebKit 26) and
+      // absorbing WebKit's post-close synthetic ghost click on underlying links.
+      const nativeClosedBy = "closedBy" in dialog;
+      let backdropDown = false;
+      const swallowGhostClick = () => {
+        const stop = (click: MouseEvent) => {
+          if (click.target === dialog) return;
+          click.preventDefault();
+          click.stopPropagation();
+          cleanup();
+        };
+        const timer = window.setTimeout(() => cleanup(), 350);
+        const cleanup = () => {
+          window.clearTimeout(timer);
+          window.removeEventListener("click", stop, true);
+          window.removeEventListener("pointerdown", cleanup, true);
+        };
+        window.addEventListener("click", stop, true);
+        window.addEventListener("pointerdown", cleanup, true);
+      };
+
+      dialog.addEventListener(
+        "pointerdown",
+        (event) => {
+          backdropDown = event.target === dialog && outsideDialog(dialog, event);
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        "pointerup",
+        (event) => {
+          if (backdropDown && event.target === dialog && outsideDialog(dialog, event)) {
+            swallowGhostClick();
+            if (!nativeClosedBy) closeSheet();
+          }
+          backdropDown = false;
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        "pointercancel",
+        () => {
+          backdropDown = false;
+        },
+        { signal },
+      );
+
+      let activeDragId: number | null = null;
+      let startY = 0;
+
+      const endDrag = (dismiss: boolean) => {
+        if (activeDragId === null) return;
+        activeDragId = null;
+        handle.onpointermove = null;
+        handle.onpointerup = null;
+        handle.onpointercancel = null;
+        handle.onlostpointercapture = null;
+        delete dialog.dataset.dragging;
+        if (dismiss) {
+          closeSheet();
+          if (supportsOverlayTransition || reducedMotion.matches) {
+            dialog.style.removeProperty("--drag");
+          }
+        } else {
+          dialog.style.removeProperty("--drag");
+        }
+      };
+
+      dialog.addEventListener("close", () => endDrag(false), { signal });
 
       handle.onpointerdown = (event) => {
         if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
-        const { pointerId, clientY } = event;
-        handle.setPointerCapture(pointerId);
+        activeDragId = event.pointerId;
+        startY = event.clientY;
+        handle.setPointerCapture(activeDragId);
         dialog.dataset.dragging = "";
         handle.onpointermove = (move) => {
-          if (move.pointerId !== pointerId) return;
-          dialog.style.setProperty("--drag", Math.max(0, move.clientY - clientY) + "px");
+          if (move.pointerId !== activeDragId) return;
+          dialog.style.setProperty("--drag", Math.max(0, move.clientY - startY) + "px");
         };
-        handle.onpointerup = handle.onpointercancel = (end) => {
-          if (end.pointerId !== pointerId) return;
-          handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
-          delete dialog.dataset.dragging;
-          if (end.type === "pointerup" && end.clientY - clientY > Math.min(80, dialog.offsetHeight / 4)) {
-            dialog.close();
-          }
-          dialog.style.removeProperty("--drag");
+        handle.onpointerup = (end) => {
+          if (end.pointerId !== activeDragId) return;
+          endDrag(end.clientY - startY > Math.min(80, dialog.offsetHeight / 4));
+        };
+        handle.onpointercancel = (end) => {
+          if (end.pointerId !== activeDragId) return;
+          endDrag(false);
+        };
+        handle.onlostpointercapture = (end) => {
+          if (end.pointerId !== activeDragId) return;
+          endDrag(false);
         };
       };
 
-      if (this.hasAttribute("data-restore")) open(true);
+      if (this.hasAttribute("data-restore")) {
+        this.removeAttribute("data-restore");
+        open(true);
+      }
     }
 
     disconnectedCallback() {
       this.observer?.disconnect();
+      this.ac?.abort();
     }
   }
 

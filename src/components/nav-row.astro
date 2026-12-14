@@ -5,10 +5,11 @@ import { ui, type Locale } from "@/i18n";
 interface Props {
   items: NavItem[];
   active: string;
+  pathname: string;
   locale: Locale;
 }
 
-const { items, active, locale } = Astro.props;
+const { items, active, pathname, locale } = Astro.props;
 ---
 
 <nav
@@ -18,14 +19,15 @@ const { items, active, locale } = Astro.props;
   {
     items.map(({ id, href, label, icon }) => {
       const isActive = href === active;
+      const isCurrentPage = href === pathname;
       return (
         <a
           href={href}
           aria-label={label}
-          aria-current={isActive ? "page" : undefined}
-          data-button-sound={!isActive ? "popper-empty" : undefined}
+          aria-current={isCurrentPage ? "page" : undefined}
+          data-button-sound={!isCurrentPage ? "popper-empty" : undefined}
           class:list={[
-            "relative flex h-9 flex-auto items-center justify-center rounded-full text-sm tracking-tight sm:flex-none sm:px-1.5",
+            "relative flex h-9 min-w-6 flex-auto items-center justify-center rounded-full text-sm tracking-tight sm:flex-none sm:px-1.5",
             isActive
               ? "font-medium text-on-inverse"
               : "text-copy hover:text-heading",

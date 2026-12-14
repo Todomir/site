@@ -599,6 +599,12 @@ html {
     "ss02" 1,
     "ss03" 1,
     "zero" 1;
+  scroll-padding-block-end: calc(5.5rem + env(safe-area-inset-bottom));
+
+  @media (width >= 40rem) {
+    scroll-padding-block-end: 0;
+    scroll-padding-block-start: calc(4.5rem + clamp(0.75rem, 10svh - 2rem, 3rem));
+  }
 }
 
 *,
@@ -611,7 +617,7 @@ html {
     --alpha(var(--color-amber-700) / 45%)
   );
   --focus-inner-color: light-dark(
-    var(--color-amber-500),
+    var(--color-amber-700),
     var(--color-amber-400)
   );
 

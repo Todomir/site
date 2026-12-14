@@ -122,11 +122,12 @@ const { side = "top", delay = 0 } = Astro.props;
     border-radius: 4px;
   }
 
-  /* Transparent hover bridge on all sides so crossing the gap never drops hover (WCAG 1.4.13) */
+  /* Transparent hover bridge sized to the gap so crossing it never drops hover
+     (WCAG 1.4.13) without overlapping neighboring touch targets. */
   [data-tooltip-content]::before {
     content: "";
     position: absolute;
-    inset: -12px;
+    inset: calc(var(--tt-gap) * -1);
     z-index: -1;
   }
 
@@ -290,6 +291,7 @@ const { side = "top", delay = 0 } = Astro.props;
 
   let uidCounter = 0;
   let activeInstance: AbTooltip | null = null;
+  let focusedInstance: AbTooltip | null = null;
 
   const supportsAnchor =
     typeof CSS !== "undefined" &&
@@ -383,6 +385,20 @@ const { side = "top", delay = 0 } = Astro.props;
         return;
       }
 
+      if (this.closest("dialog")) {
+        if (content.id) {
+          const remaining = (trigger.getAttribute("aria-describedby") ?? "")
+            .split(/\s+/)
+            .filter((id) => id && id !== content.id);
+          if (remaining.length) {
+            trigger.setAttribute("aria-describedby", remaining.join(" "));
+          } else {
+            trigger.removeAttribute("aria-describedby");
+          }
+        }
+        return;
+      }
+
       this.triggerEl = trigger;
       this.contentEl = content;
 
@@ -465,7 +481,9 @@ const { side = "top", delay = 0 } = Astro.props;
       trigger.addEventListener(
         "focus",
         () => {
+          if (!isInlineTrigger && !trigger.matches(":focus-visible")) return;
           this.focused = true;
+          focusedInstance = this;
           this.open();
         },
         { signal },
@@ -475,6 +493,7 @@ const { side = "top", delay = 0 } = Astro.props;
         "blur",
         (event) => {
           this.focused = false;
+          if (focusedInstance === this) focusedInstance = null;
           this.dismissedByEscape = false;
           if (!this.hoverTrigger && !this.hoverContent) {
             const next = event.relatedTarget;
@@ -538,7 +557,7 @@ const { side = "top", delay = 0 } = Astro.props;
         (e) => {
           if (e.key === "Escape" && this.isOpen) {
             this.dismissedByEscape = true;
-            this.closeNow();
+            this.closeNow(false);
           }
         },
         { signal },
@@ -554,7 +573,7 @@ const { side = "top", delay = 0 } = Astro.props;
             this.hoverTrigger = false;
             this.hoverContent = false;
             this.dismissedByEscape = false;
-            this.closeNow();
+            this.closeNow(false);
           }
         },
         { signal },
@@ -616,7 +635,7 @@ const { side = "top", delay = 0 } = Astro.props;
       const outgoing = this.sharesGroup(previous) ? previous?.contentEl : null;
       const from = outgoing ? snapshot(outgoing) : undefined;
       if (previous && previous !== this) {
-        previous.closeNow();
+        previous.closeNow(false);
         outgoing?.getAnimations().forEach((a) => a.finish());
       }
       activeInstance = this;
@@ -634,7 +653,7 @@ const { side = "top", delay = 0 } = Astro.props;
       moveFrom(this.contentEl, from);
     }
 
-    closeNow() {
+    closeNow(restoreFocused = true) {
       window.clearTimeout(this.closeTimer);
       window.clearTimeout(this.openTimer);
       if (!this.isOpen || !this.triggerEl || !this.contentEl) return;
@@ -645,7 +664,18 @@ const { side = "top", delay = 0 } = Astro.props;
       }
       this.isOpen = false;
       delete this.triggerEl.dataset.tooltipOpen;
-      if (activeInstance === this) activeInstance = null;
+      if (activeInstance === this) {
+        activeInstance = null;
+        if (
+          restoreFocused &&
+          focusedInstance &&
+          focusedInstance !== this &&
+          focusedInstance.focused &&
+          !focusedInstance.dismissedByEscape
+        ) {
+          focusedInstance.open();
+        }
+      }
     }
 
     private scheduleClose() {
@@ -658,6 +688,11 @@ const { side = "top", delay = 0 } = Astro.props;
     }
 
     private cleanup() {
+      this.hoverTrigger = false;
+      this.hoverContent = false;
+      this.focused = false;
+      this.dismissedByEscape = false;
+      if (focusedInstance === this) focusedInstance = null;
       this.closeNow();
       this.ac?.abort();
       this.ac = null;

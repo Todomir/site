@@ -1,6 +1,6 @@
 ---
 import type { Locale } from "@/i18n";
-import { locales, ui } from "@/i18n";
+import { locales, stripTrailingSlash, ui } from "@/i18n";
 
 type Props = {
   locale: Locale;
@@ -9,6 +9,7 @@ type Props = {
 
 const { locale, localeHrefs } = Astro.props;
 const t = ui(locale).chrome;
+const pathname = stripTrailingSlash(Astro.url.pathname);
 ---
 
 <div
@@ -19,18 +20,20 @@ const t = ui(locale).chrome;
   {
     locales.map((targetLocale) => {
       const isCurrentLocale = targetLocale === locale;
+      const isCurrentPage =
+        isCurrentLocale && stripTrailingSlash(localeHrefs[targetLocale]) === pathname;
       const code = targetLocale === "en" ? "en" : "pt";
       return (
         <a
           href={localeHrefs[targetLocale]}
           hreflang={targetLocale}
           lang={targetLocale}
-          title={t.localeName[targetLocale]}
-          aria-current={isCurrentLocale ? "page" : undefined}
+          aria-label={`${code.toUpperCase()} — ${t.localeName[targetLocale]}`}
+          aria-current={isCurrentPage ? "page" : undefined}
           data-locale-switch-link
-          data-button-sound={isCurrentLocale ? undefined : "kvm-switch"}
+          data-button-sound={isCurrentPage ? undefined : "kvm-switch"}
           class:list={[
-            "relative flex h-9 min-w-7 items-center justify-center rounded-full px-1.5 transition-colors sm:min-w-7.5 sm:px-2",
+            "relative flex h-9 w-7 items-center justify-center rounded-full transition-colors sm:w-8",
             isCurrentLocale
               ? "text-on-inverse"
               : "text-copy hover:text-heading",

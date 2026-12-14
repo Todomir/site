@@ -107,6 +107,23 @@ const canonical = Astro.site
             muted = localStorage.getItem(MUTE_KEY) === "true";
           } catch {}
           element.toggleAttribute("data-sounds-muted", muted);
+          return muted;
+        };
+
+        const syncSwitches = (doc, scheme, muted) => {
+          const isDark = scheme === "dark";
+          for (const button of doc.querySelectorAll("[data-scheme-toggle]")) {
+            button.setAttribute("aria-checked", String(isDark));
+          }
+          for (const tip of doc.querySelectorAll("[data-to-dark]")) {
+            tip.textContent = isDark ? tip.dataset.toLight : tip.dataset.toDark;
+          }
+          for (const button of doc.querySelectorAll("[data-sound-toggle]")) {
+            button.setAttribute("aria-checked", String(!muted));
+          }
+          for (const tip of doc.querySelectorAll("[data-mute]")) {
+            tip.textContent = muted ? tip.dataset.unmute : tip.dataset.mute;
+          }
         };
 
         const chosen = () => {
@@ -118,8 +135,8 @@ const canonical = Astro.site
           }
         };
 
-        const active = () =>
-          chosen() ??
+        const active = (choice = chosen()) =>
+          choice ??
           (matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light");
@@ -130,8 +147,7 @@ const canonical = Astro.site
            both are cleared and the page follows the system again. */
         let settled = null;
 
-        const setScheme = (element) => {
-          const choice = chosen();
+        const setScheme = (element, choice = chosen()) => {
           if (choice) {
             element.dataset.scheme = choice;
             element.style.colorScheme = choice;
@@ -139,17 +155,19 @@ const canonical = Astro.site
             delete element.dataset.scheme;
             element.style.removeProperty("color-scheme");
           }
+          return active(choice);
         };
 
         const apply = () => {
-          const scheme = active();
+          const choice = chosen();
+          const scheme = active(choice);
           const switching = settled !== null && settled !== scheme;
 
           if (switching) {
             root.dataset.schemeSwitching = "";
           }
 
-          setScheme(root);
+          setScheme(root, choice);
 
           if (switching) {
             /* Flush style and layout synchronously while transitions are
@@ -159,11 +177,8 @@ const canonical = Astro.site
             delete root.dataset.schemeSwitching;
           }
 
-          for (const button of document.querySelectorAll(
-            "[data-scheme-toggle]",
-          )) {
-            button.setAttribute("aria-checked", String(scheme === "dark"));
-          }
+          const muted = setSoundState(root);
+          syncSwitches(document, scheme, muted);
 
           /* Only a real change is worth announcing. Re-running this after a
              navigation, or syncing a freshly rendered button, lands on the
@@ -178,7 +193,8 @@ const canonical = Astro.site
         };
 
         apply();
-        setSoundState(root);
+        window.__syncNavSwitches = () =>
+          syncSwitches(document, active(), setSoundState(root));
 
         if (!window.__schemeBound) {
           window.__schemeBound = true;
@@ -200,14 +216,16 @@ const canonical = Astro.site
           });
 
           /* The settings sheet measures layout as it reconnects, before
-             after-swap. Give it the saved palette on that first layout. */
+             after-swap. Give it the saved palette and switch states up front. */
           document.addEventListener("astro:before-swap", (event) => {
-            setScheme(event.newDocument.documentElement);
-            setSoundState(event.newDocument.documentElement);
+            const incoming = event.newDocument;
+            const scheme = setScheme(incoming.documentElement);
+            const muted = setSoundState(incoming.documentElement);
+            syncSwitches(incoming, scheme, muted);
           });
-          document.addEventListener("astro:after-swap", apply);
-          document.addEventListener("astro:page-load", apply);
-          document.addEventListener("DOMContentLoaded", apply);
+          document.addEventListener("DOMContentLoaded", () => {
+            window.__syncNavSwitches?.();
+          });
 
           /* Only reaches the button's label: with nothing stored the colours
              have already followed the system on their own. */

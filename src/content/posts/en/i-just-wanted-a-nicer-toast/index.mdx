@@ -95,15 +95,17 @@ The real fix was sizing the single-line tile down to `24px` with zero negative m
 
 ## Alignment and invisible hitboxes
 
-Try making the toast narrower. As the description wraps, the “Try again” button stays level with the title. I used Flexbox to put the icon, the text block and the button side by side and align their top edges. That way, only the text block gets taller.
+As the description wraps, the toast gets taller. I used Flexbox to line up the top edges of the icon tile, the text block, and the "Try again" button. That keeps the tile and the button from stretching.
 
-With just a title, I center everything vertically. The close button is as tall as one line of text (`1lh`), and the `×` itself is even smaller. I wanted to keep it that small without making you aim quite so carefully.
+In the "Title only" version, I center everything vertically. The close button is as tall as one line of text (`1lh`), and the `×` itself is even smaller. I wanted to keep it that small without making you aim quite so carefully.
 
-I gave the button an absolutely positioned `::after` with `inset: -4px`. It catches clicks just outside the visible edge without pushing the text or the icon a single pixel.
+I gave both buttons an invisible `::after` layer. With `position: absolute` and `inset: -4px`, it catches clicks just outside the button without taking up any space in the layout.
 
 <SlotLayoutDemo locale="en" />
 
-That round showed me how much vocabulary matters when working with AI. Models today are good enough to iterate with lazy prompts ("this feels cramped", "drop that line"), but asking for concentric radii, `1lh` alignment, a wider hitbox, or lined-up edges saves a lot of back-and-forth. Half the time I didn't even type: I recorded my screen while talking through what looked off and let the agent watch before taking another swing.
+You can tweak a layout with pretty lazy prompts like "this feels cramped" or "drop that line". Having the words for what I wanted saved me a lot of back-and-forth with the AI agent. I could ask for concentric radii or a larger hitbox. For an icon with no background, I asked the agent to use one line of text (`1lh`) as a guide for alignment. I also asked it to match the edges of the slot to those of the frame.
+
+Half the time I didn't even type. I recorded my screen while talking through what looked off and let the agent watch before the next try.
 
 ## The toast stack and the `interpolate-size` bug
 
