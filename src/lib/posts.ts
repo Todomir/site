@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import {
   blogPath,
   isLocale,
+  locales,
   pagePath,
   parseLocation,
   type Locale,
@@ -65,19 +66,16 @@ function translatedPost(
   locale: Locale,
 ): Post | undefined {
   return posts.find(
-    (post) =>
-      post.data.id === source.data.id &&
-      postLocale(post) === locale,
+    (post) => post.data.id === source.data.id && postLocale(post) === locale,
   );
 }
 
 function pathByLocale(
   pathForLocale: (locale: Locale) => string,
 ): Record<Locale, string> {
-  return {
-    en: pathForLocale("en"),
-    "pt-BR": pathForLocale("pt-BR"),
-  } satisfies Record<Locale, string>;
+  return Object.fromEntries(
+    locales.map((locale) => [locale, pathForLocale(locale)]),
+  ) as Record<Locale, string>;
 }
 
 function getLocaleHrefsFromPosts(

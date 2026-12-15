@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 
+import { defaultLocale, locales, localePath, parseLocation } from './src/i18n/locales.ts';
 import linkPreviews from './og/server.mjs';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -14,8 +15,10 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', { path: 'pt-BR', codes: ['pt-BR'] }],
+    defaultLocale,
+    locales: locales.map(locale => locale === defaultLocale
+      ? locale
+      : { path: localePath(locale), codes: [locale] }),
     routing: {
       prefixDefaultLocale: false,
     },
@@ -115,11 +118,10 @@ export default defineConfig({
     sitemap({
       // The router also emits redirects for slugs in the other language.
       filter(page) {
-        const post = new URL(page).pathname.match(/^\/(pt-BR\/)?blog\/([^/]+)\/?$/);
-        if (!post) return true;
-        const folder = post[1] ?? 'en/';
+        const post = parseLocation(new URL(page).pathname);
+        if (post.kind !== 'post') return true;
         return ['md', 'mdx'].some(ext =>
-          existsSync(new URL(`./src/content/posts/${folder}${post[2]}/index.${ext}`, import.meta.url))
+          existsSync(new URL(`./src/content/posts/${post.locale}/${post.slug}/index.${ext}`, import.meta.url))
         );
       },
     }),

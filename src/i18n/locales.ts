@@ -8,10 +8,9 @@ export const pageRoutes = ["home", "about", "projects", "blog"] as const;
 
 export type PageRoute = (typeof pageRoutes)[number];
 
-const localePath: Record<Locale, string> = {
-  en: "",
-  "pt-BR": "pt-BR",
-};
+export function localePath(locale: Locale): string {
+  return locale === defaultLocale ? "" : locale;
+}
 
 const pagePathByLocale: Record<PageRoute, Record<Locale, string>> = {
   home: { en: "", "pt-BR": "" },
@@ -20,18 +19,13 @@ const pagePathByLocale: Record<PageRoute, Record<Locale, string>> = {
   blog: { en: "blog", "pt-BR": "blog" },
 };
 
-const routeByPath: Record<Locale, Record<string, PageRoute>> = {
-  en: { "": "home", about: "about", projects: "projects", blog: "blog" },
-  "pt-BR": { "": "home", sobre: "about", projetos: "projects", blog: "blog" },
-};
-
 export type ParsedLocation =
   | { locale: Locale; kind: "page"; route: PageRoute }
   | { locale: Locale; kind: "post"; slug: string }
   | { locale: Locale; kind: "unknown" };
 
 export function isLocale(value: string | undefined): value is Locale {
-  return value === "en" || value === "pt-BR";
+  return locales.some((locale) => locale === value);
 }
 
 export function currentLocale(value: string | undefined): Locale {
@@ -51,18 +45,13 @@ export function ogLocale(locale: Locale): string {
   }
 }
 
-function prefix(locale: Locale): string {
-  const path = localePath[locale];
-  return path ? `/${path}` : "";
-}
-
 function joinPath(...parts: string[]): string {
   const joined = parts.filter(Boolean).join("/");
   return joined ? `/${joined}/` : "/";
 }
 
 export function pagePath(locale: Locale, route: PageRoute): string {
-  return joinPath(prefix(locale).slice(1), pagePathByLocale[route][locale]);
+  return joinPath(localePath(locale), pagePathByLocale[route][locale]);
 }
 
 export function blogPath(locale: Locale, slug: string): string {
@@ -77,19 +66,14 @@ export function stripTrailingSlash(pathname: string): string {
 }
 
 export function parseLocation(pathname: string): ParsedLocation {
-  const path = stripTrailingSlash(pathname);
-  let locale: Locale = defaultLocale;
-  let rest = path;
-
-  const ptPrefix = prefix("pt-BR");
-  if (path === ptPrefix || path.startsWith(`${ptPrefix}/`)) {
-    locale = "pt-BR";
-    rest = path.slice(ptPrefix.length) || "/";
-  }
-
-  const segments = rest.replace(/^\//, "").split("/").filter(Boolean);
+  const segments = pathname.split("/").filter(Boolean);
+  const locale =
+    locales.find((lang) => localePath(lang) === segments[0]) ?? defaultLocale;
+  if (locale !== defaultLocale) segments.shift();
   const head = segments[0] ?? "";
-  const route = routeByPath[locale][head];
+  const route = pageRoutes.find(
+    (key) => pagePathByLocale[key][locale] === head,
+  );
 
   if (route === "blog" && segments.length > 1) {
     return { locale, kind: "post", slug: segments.slice(1).join("/") };

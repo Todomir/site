@@ -1,3 +1,4 @@
+import { author } from "@/lib/site";
 import type { UiDictionary } from "./dictionary";
 import { formatYears } from "./experience";
 
@@ -62,7 +63,7 @@ export const en = {
       "How Abner Rodrigues went from a Java graduation project to building web interfaces with React and working as a front-end engineer at Topsort.",
     heading: "I almost quit before I learned the web.",
     lede: "I'm Abner, a front-end engineer at Topsort. I enjoy building for the web, and that wasn't always true.",
-    meAlt: "Abner Rodrigues",
+    meAlt: author,
     originHeading: "How I got here",
     p1: `At 13 I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
     p2: {

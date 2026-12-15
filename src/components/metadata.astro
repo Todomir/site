@@ -1,7 +1,9 @@
 ---
-import { requireSite } from "@/lib/site";
 import { defaultLocale, ogLocale, pagePath, ui } from "@/i18n";
-import { author, metadataFor, siteName, type LocalizedMetadata } from "@/lib/metadata";
+import { author, requireSite } from "@/lib/site";
+import { dimensions, faviconSize, icoSizes, touchSize } from "@/lib/icons";
+import { system } from "../../og-images.json";
+import { metadataFor, type LocalizedMetadata } from "@/lib/metadata";
 
 type Props = LocalizedMetadata;
 const { title, description, locale, post, noindex } = Astro.props;
@@ -10,19 +12,20 @@ const metadata = noindex ? undefined : await metadataFor(site, Astro.props);
 const image = metadata?.image;
 const feed = new URL(pagePath(locale, "home") + "rss.xml", site);
 const fallback = metadata?.alternates.find(({ lang }) => lang === defaultLocale);
+const siteName = site.hostname;
 const pageTitle = `${title} — ${siteName}`;
 ---
 
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+<link rel="icon" href="/favicon.ico" sizes={icoSizes.map(dimensions).join(" ")} />
+<link rel="icon" type="image/png" href={`/favicon-${dimensions(faviconSize)}.png`} sizes={dimensions(faviconSize)} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes={dimensions(touchSize)} href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fefbf6" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181410" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content={system.colors.light.background} />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content={system.colors.dark.background} />
 {metadata && (
   <>
     <meta name="author" content={author} />

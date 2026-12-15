@@ -5,6 +5,7 @@ export {
   defaultLocale,
   isLocale,
   locales,
+  localePath,
   ogLocale,
   pagePath,
   pageRoutes,

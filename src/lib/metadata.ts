@@ -1,4 +1,5 @@
 import { getImage } from "astro:assets";
+import { author } from "./site";
 import portrait from "@/assets/images/me.jpg";
 import { getCollection } from "astro:content";
 import {
@@ -25,15 +26,35 @@ export type LocalizedMetadata = PageMetadata & {
   localeHrefs: Record<Locale, string>;
 };
 
-export const author = "Abner Rodrigues";
-export const siteName = "abn.ooo";
-
 export async function metadataFor(site: URL, props: LocalizedMetadata) {
   const { title, description, locale, localeHrefs, post } = props;
   const absolute = (path: string) => new URL(path, site).href;
   const path = localeHrefs[locale];
   const canonical = absolute(path);
-  const image = shareImage(path, site);
+  let image = shareImage(path, site);
+  if (!image && post) {
+    const { src, alt } = post.data.thumbnail;
+    const width = Math.min(
+      1200,
+      src.width,
+      Math.floor((src.height * 1200) / 630),
+    );
+    const height = Math.round((width * 630) / 1200);
+    const preview = await getImage({
+      src,
+      width,
+      height,
+      fit: "cover",
+      format: "png",
+    });
+    image = {
+      url: absolute(preview.src),
+      width,
+      height,
+      alt,
+      video: undefined,
+    };
+  }
   const profile = absolute(pagePath(locale, "about"));
   const location = parseLocation(path);
   const route = location.kind === "page" ? location.route : "post";
@@ -42,6 +63,9 @@ export async function metadataFor(site: URL, props: LocalizedMetadata) {
     .filter((lang) => !post || parseLocation(localeHrefs[lang]).kind === "post")
     .map((lang) => ({ lang, href: absolute(localeHrefs[lang]) }));
 
+  const currentJob = (await getCollection("work"))
+    .filter(({ data }) => !data.end)
+    .sort((a, b) => compareContentDates(a.data.start, b.data.start))[0]?.data;
   const person = {
     "@type": "Person",
     "@id": absolute("/#person"),
@@ -53,14 +77,18 @@ export async function metadataFor(site: URL, props: LocalizedMetadata) {
             (await getImage({ src: portrait, width: 512, format: "webp" })).src,
           )
         : undefined,
-    jobTitle:
-      locale === "en" ? "Front-end Engineer" : "Engenheiro de front-end",
+    jobTitle: currentJob?.role[locale],
+    worksFor: currentJob && {
+      "@type": "Organization",
+      name: currentJob.company,
+      url: currentJob.url,
+    },
   };
   const website = {
     "@type": "WebSite",
     "@id": absolute("/#website"),
     url: site.href,
-    name: siteName,
+    name: site.hostname,
     inLanguage: locales,
     publisher: { "@id": person["@id"] },
   };
