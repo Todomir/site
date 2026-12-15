@@ -1,0 +1,332 @@
+{
+  "system": {
+    "template": "plate",
+    "color": "#000000",
+    "domain": "abn.ooo",
+    "font": {
+      "family": "Bakemono Text",
+      "titleWeight": 700,
+      "labelWeight": 500
+    },
+    "colors": {
+      "light": {
+        "background": "#fefbf6",
+        "ink": "#181410",
+        "label": "#746e67"
+      },
+      "dark": {
+        "background": "#181410",
+        "ink": "#fefbf6",
+        "label": "#aba59e"
+      },
+      "panel": "#fefbf6"
+    },
+    "margin": 56,
+    "textBottom": 80,
+    "panelGap": 48,
+    "panelWidth": 540,
+    "labelSize": 24,
+    "labelLineHeight": 1.3,
+    "labelGap": 48,
+    "lineHeight": 0.9,
+    "titleSize": {
+      "min": 40,
+      "max": 150
+    },
+    "maxLines": 4
+  },
+  "entries": [
+    {
+      "id": "home",
+      "path": "/",
+      "title": "I build interfaces people actually feel.",
+      "group": "English",
+      "theme": "dark",
+      "image": {
+        "src": "og/sources/home-controls.png",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "51c1d8aaa0c1",
+      "video": {
+        "src": "public/og/home.mp4",
+        "type": "video/mp4",
+        "width": 1920,
+        "height": 1008,
+        "version": "0f27426aaf0e"
+      },
+      "savedHash": "ac4bb753"
+    },
+    {
+      "id": "about",
+      "path": "/about",
+      "title": "About",
+      "group": "English",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/about-portrait.jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.32
+        }
+      },
+      "layout": "type-and-image",
+      "version": "bb63b4baafdf",
+      "savedHash": "ea59842e"
+    },
+    {
+      "id": "projects",
+      "path": "/projects",
+      "title": "Work & projects",
+      "group": "English",
+      "theme": "light",
+      "image": {
+        "sheet": [
+          "og/sources/projects-agradinho.png",
+          "og/sources/projects-astromart.png",
+          "og/sources/projects-leonardo-nutrition.png"
+        ],
+        "columns": 1
+      },
+      "layout": "type-and-image",
+      "version": "052c845931e5",
+      "savedHash": "c1462a97"
+    },
+    {
+      "id": "blog",
+      "path": "/blog",
+      "title": "Blog",
+      "group": "English · Blog",
+      "theme": "light",
+      "image": {
+        "sheet": [
+          "og/sources/blog-paper-plane.png",
+          "og/sources/blog-toast-close-up-tile.png",
+          "og/sources/blog-vertigo-tile.png",
+          "og/sources/blog-fast-page-tile.png"
+        ],
+        "columns": 2
+      },
+      "layout": "type-and-image",
+      "version": "3243bea371d3",
+      "savedHash": "bbec427a"
+    },
+    {
+      "id": "blog-i-just-wanted-a-nicer-toast",
+      "path": "/blog/i-just-wanted-a-nicer-toast",
+      "title": "I just wanted a nicer toast",
+      "group": "English · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-toast-close-up.png",
+        "focus": {
+          "x": 0.78,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "a52790ac88a3",
+      "savedHash": "657a760c"
+    },
+    {
+      "id": "blog-why-this-site-is-astro-again",
+      "path": "/blog/why-this-site-is-astro-again",
+      "title": "Why this site is Astro again",
+      "group": "English · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-paper-plane.png",
+        "focus": {
+          "x": 0.43,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "3564cb6007bb",
+      "savedHash": "726035e8"
+    },
+    {
+      "id": "blog-guide-web-animations-usability",
+      "path": "/blog/guide-web-animations-usability",
+      "title": "Web animations: a guide to not driving your users to insanity",
+      "group": "English · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-vertigo.png",
+        "focus": {
+          "x": 0.18,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "c0218b0d0c89",
+      "savedHash": "f87f2adf"
+    },
+    {
+      "id": "blog-building-fast-website-with-qwik",
+      "path": "/blog/building-fast-website-with-qwik",
+      "title": "Building a Lightning-Fast Website with Qwik: A Developer's Journey",
+      "group": "English · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-fast-page.png",
+        "focus": {
+          "x": 0.6,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "1656c5698cdc",
+      "savedHash": "f8cd1b0a"
+    },
+    {
+      "id": "pt-br",
+      "path": "/pt-BR",
+      "title": "Eu construo interfaces que as pessoas realmente sentem.",
+      "group": "Português",
+      "theme": "dark",
+      "image": {
+        "src": "og/sources/home-controls.png",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "f05352bf4c05",
+      "video": {
+        "src": "public/og/pt-br.mp4",
+        "type": "video/mp4",
+        "width": 1920,
+        "height": 1008,
+        "version": "243b646a3996"
+      },
+      "savedHash": "579304df"
+    },
+    {
+      "id": "pt-br-sobre",
+      "path": "/pt-BR/sobre",
+      "title": "Sobre",
+      "group": "Português",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/about-portrait.jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.32
+        }
+      },
+      "layout": "type-and-image",
+      "version": "a9992d9a3449",
+      "savedHash": "dc1a78f2"
+    },
+    {
+      "id": "pt-br-projetos",
+      "path": "/pt-BR/projetos",
+      "title": "Trabalho e\nprojetos",
+      "group": "Português",
+      "theme": "light",
+      "image": {
+        "sheet": [
+          "og/sources/projects-agradinho.png",
+          "og/sources/projects-astromart.png",
+          "og/sources/projects-leonardo-nutrition.png"
+        ],
+        "columns": 1
+      },
+      "layout": "type-and-image",
+      "version": "ff86fb8fc2f5",
+      "savedHash": "d11e8ea2"
+    },
+    {
+      "id": "pt-br-blog",
+      "path": "/pt-BR/blog",
+      "title": "Blog",
+      "group": "Português · Blog",
+      "theme": "light",
+      "image": {
+        "sheet": [
+          "og/sources/blog-toast-close-up-tile.png",
+          "og/sources/blog-paper-plane.png",
+          "og/sources/blog-fast-page-tile.png",
+          "og/sources/blog-vertigo-tile.png"
+        ],
+        "columns": 2
+      },
+      "layout": "type-and-image",
+      "version": "350109dbbe7f",
+      "savedHash": "338427f2"
+    },
+    {
+      "id": "pt-br-blog-eu-so-queria-um-toast-mais-bonito",
+      "path": "/pt-BR/blog/eu-so-queria-um-toast-mais-bonito",
+      "title": "Eu só queria um toast mais bonito",
+      "group": "Português · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-toast-close-up.png",
+        "focus": {
+          "x": 0.78,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "b0a5b2a1e3fd",
+      "savedHash": "d4d57ca2"
+    },
+    {
+      "id": "pt-br-blog-por-que-este-site-e-astro-de-novo",
+      "path": "/pt-BR/blog/por-que-este-site-e-astro-de-novo",
+      "title": "Por que este site é Astro de novo",
+      "group": "Português · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-paper-plane.png",
+        "focus": {
+          "x": 0.43,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "f0cdae7d5bc7",
+      "savedHash": "d5652b41"
+    },
+    {
+      "id": "pt-br-blog-guia-usabilidade-de-animacoes-web",
+      "path": "/pt-BR/blog/guia-usabilidade-de-animacoes-web",
+      "title": "Animações web: um guia para não enlouquecer seus usuários",
+      "group": "Português · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-vertigo.png",
+        "focus": {
+          "x": 0.18,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "0bac004b131e",
+      "savedHash": "fec206c2"
+    },
+    {
+      "id": "pt-br-blog-construindo-website-rapido-com-qwik",
+      "path": "/pt-BR/blog/construindo-website-rapido-com-qwik",
+      "title": "Construindo um site ultrarrápido com Qwik: a jornada de um desenvolvedor",
+      "group": "Português · Blog",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/blog-fast-page.png",
+        "focus": {
+          "x": 0.6,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "82ee0b660682",
+      "savedHash": "257a93b6"
+    }
+  ]
+}
