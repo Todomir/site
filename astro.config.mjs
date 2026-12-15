@@ -122,13 +122,6 @@ export default defineConfig({
           existsSync(new URL(`./src/content/posts/${folder}${post[2]}/index.${ext}`, import.meta.url))
         );
       },
-      i18n: {
-        defaultLocale: 'en',
-        locales: {
-          en: 'en',
-          'pt-BR': 'pt-BR',
-        },
-      },
     }),
   ],
 });

@@ -1,3 +1,4 @@
+import { compareContentDates } from "./date";
 import { getCollection, type CollectionEntry } from "astro:content";
 import {
   blogPath,
@@ -36,9 +37,9 @@ export function postSlug(post: Post): string {
 }
 
 export async function fetchPostsForLocale(locale: Locale): Promise<Post[]> {
-  return (await getCollection("posts")).filter(
-    (post) => postLocale(post) === locale,
-  );
+  return (await getCollection("posts"))
+    .filter((post) => postLocale(post) === locale)
+    .sort((a, b) => compareContentDates(a.data.date, b.data.date));
 }
 
 function translatedPost(

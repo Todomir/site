@@ -58,7 +58,7 @@ function prefix(locale: Locale): string {
 
 function joinPath(...parts: string[]): string {
   const joined = parts.filter(Boolean).join("/");
-  return joined ? `/${joined}` : "/";
+  return joined ? `/${joined}/` : "/";
 }
 
 export function pagePath(locale: Locale, route: PageRoute): string {
@@ -66,7 +66,7 @@ export function pagePath(locale: Locale, route: PageRoute): string {
 }
 
 export function blogPath(locale: Locale, slug: string): string {
-  return `${pagePath(locale, "blog")}/${slug}`;
+  return `${pagePath(locale, "blog")}${slug}/`;
 }
 
 export function stripTrailingSlash(pathname: string): string {

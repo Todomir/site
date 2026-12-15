@@ -1,21 +1,18 @@
 ---
 import PageLayout from "@/layout/page.astro";
 import PostCard from "@/components/post-card.astro";
-import { compareContentDates } from "@/lib/date";
 import { fetchPostsForLocale } from "@/lib/posts";
 import { currentLocale, ui } from "@/i18n";
 
 const locale = currentLocale(Astro.currentLocale);
 const t = ui(locale).blog;
-const posts = (await fetchPostsForLocale(locale)).sort((a, b) =>
-  compareContentDates(a.data.date, b.data.date),
-);
+const posts = await fetchPostsForLocale(locale);
 ---
 
 <PageLayout title={t.title} description={t.metaDescription}>
   <section class="flex w-full flex-col gap-6 pt-6">
     <h1 class="text-3xl/[1.1] font-bold tracking-tight text-heading">
-      {t.title}
+      {ui(locale).chrome.nav.blog}
     </h1>
     <p class="text-balance tracking-tight text-meta">
       {t.intro}

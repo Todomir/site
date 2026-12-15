@@ -44,9 +44,9 @@ export const ptBR = {
     },
   },
   home: {
-    title: "abn.ooo",
+    title: "Abner Rodrigues, engenheiro de front-end",
     metaDescription:
-      "Engenheiro de front-end construindo interfaces rápidas e táteis para plataformas de anúncios, vitrines e estúdios pequenos.",
+      "Abner Rodrigues cria interfaces rápidas e táteis para plataformas de anúncios e lojas virtuais. Veja projetos e artigos sobre desempenho, animação e acessibilidade.",
     heading: "Eu construo interfaces que as pessoas realmente sentem.",
     beforeDecorated: `Há ${years} anos transformando arquivos de design em`,
     fast: "rápidas,",
@@ -56,9 +56,9 @@ export const ptBR = {
     cta: "Fale comigo",
   },
   about: {
-    title: "Sobre",
+    title: "Sobre Abner Rodrigues",
     metaDescription:
-      "Engenheiro de front-end na Topsort. Quase desisti de programar no projeto de formatura em Java, em 2018. Refazer tudo em React e Node.js me manteve na web.",
+      "Como Abner Rodrigues passou de um projeto de formatura em Java à criação de interfaces com React e à engenharia de front-end na Topsort.",
     heading: "Quase desisti antes de aprender web de verdade.",
     lede: "Sou o Abner, engenheiro de front-end na Topsort. Hoje gosto muito de criar para a web, mas nem sempre foi assim.",
     meAlt: "Abner Rodrigues",
@@ -102,17 +102,17 @@ export const ptBR = {
     cta: "Me manda uma mensagem",
   },
   blog: {
-    title: "Blog",
+    title: "Blog de front-end de Abner Rodrigues",
     metaDescription:
-      "Notas sobre o ofício de interface, escritas sobretudo para eu não esquecer.",
+      "Artigos de Abner Rodrigues sobre front-end, animações acessíveis, componentes de interface e desenvolvimento com Astro e Qwik.",
     intro:
       "Notas sobre o ofício de interface, escritas sobretudo para eu não esquecer. Posto aqui de vez em quando.",
     back: "Voltar ao blog",
   },
   projects: {
-    title: "Trabalho e projetos",
+    title: "Trabalho e projetos de front-end de Abner Rodrigues",
     metaDescription:
-      "Trabalho de produto em tempo integral, mais builds freelance para vitrines e estúdios pequenos.",
+      "Conheça o trabalho de Abner Rodrigues como engenheiro de front-end na Topsort e os projetos Agradinho, Astromart e Leonardo Nutrition.",
     heading: "Trabalho e projetos",
     intro:
       "Trabalho de produto em tempo integral, mais builds freelance para vitrines e estúdios pequenos.",

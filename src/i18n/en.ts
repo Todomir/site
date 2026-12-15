@@ -45,9 +45,9 @@ export const en = {
     },
   },
   home: {
-    title: "abn.ooo",
+    title: "Abner Rodrigues, Front-end Engineer",
     metaDescription:
-      "Front-end engineer building fast, tactile interfaces for ad platforms, storefronts and small studios.",
+      "Abner Rodrigues builds fast, tactile interfaces for ad platforms and storefronts. Explore his projects and writing on web performance, motion and accessibility.",
     heading: "I build interfaces people actually feel.",
     beforeDecorated: `${years} years turning design files into`,
     fast: "fast,",
@@ -57,9 +57,9 @@ export const en = {
     cta: "Get in touch",
   },
   about: {
-    title: "About",
+    title: "About Abner Rodrigues",
     metaDescription:
-      "Front-end engineer at Topsort. I almost quit programming over a 2018 Java graduation project, rebuilt it in React and Node.js, and stayed on the web.",
+      "How Abner Rodrigues went from a Java graduation project to building web interfaces with React and working as a front-end engineer at Topsort.",
     heading: "I almost quit before I learned the web.",
     lede: "I'm Abner, a front-end engineer at Topsort. I enjoy building for the web, and that wasn't always true.",
     meAlt: "Abner Rodrigues",
@@ -103,17 +103,17 @@ export const en = {
     cta: "Send me a message",
   },
   blog: {
-    title: "Blog",
+    title: "Front-end engineering blog by Abner Rodrigues",
     metaDescription:
-      "Notes on interface craft, mostly written to stop myself forgetting.",
+      "Abner Rodrigues writes about front-end engineering, from accessible web animation and UI components to building with Astro and Qwik.",
     intro:
       "Notes on interface craft, mostly written to stop myself forgetting. I'll post here occasionally.",
     back: "Back to blog",
   },
   projects: {
-    title: "Work & projects",
+    title: "Front-end work and projects by Abner Rodrigues",
     metaDescription:
-      "Full-time product work, plus freelance builds for storefronts and small studios.",
+      "Explore Abner Rodrigues’s front-end work at Topsort and projects including Agradinho, Astromart and Leonardo Nutrition.",
     heading: "Work & projects",
     intro:
       "Full-time product work, plus freelance builds for storefronts and small studios.",

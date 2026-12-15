@@ -2,7 +2,7 @@
 import NavRow from "./nav-row.astro";
 import NavSettings from "./nav-settings.astro";
 import { navItemsFor } from "./nav-items";
-import { currentLocale, stripTrailingSlash, type Locale } from "@/i18n";
+import { currentLocale, type Locale } from "@/i18n";
 
 type Props = {
   locale?: Locale;
@@ -12,14 +12,14 @@ type Props = {
 const locale = Astro.props.locale ?? currentLocale(Astro.currentLocale);
 const { localeHrefs } = Astro.props;
 const navItems = navItemsFor(locale);
-const pathname = stripTrailingSlash(Astro.url.pathname);
+const pathname = Astro.url.pathname.replace(/\/?$/, "/");
 
 /* Nested routes such as /blog/a-post keep their section lit. Longest match
    wins, so "/" only claims paths no other item owns. */
 const active =
   navItems
     .map((item) => item.href)
-    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .filter((href) => pathname.startsWith(href))
     .sort((a, b) => b.length - a.length)[0] ?? pathname;
 ---
 

@@ -3,19 +3,17 @@ import BaseLayout from "./base.astro";
 import Nav from "@/components/nav.astro";
 import { fetchLocaleHrefs } from "@/lib/posts";
 import { currentLocale, type Locale } from "@/i18n";
+import type { PageMetadata } from "@/lib/metadata";
 
-type Props = {
-  title?: string;
-  description?: string;
+type Props = PageMetadata & {
   locale?: Locale;
   localeHrefs?: Record<Locale, string>;
 };
 
 const {
-  title,
-  description,
   locale: localeProp,
   localeHrefs: localeHrefsProp,
+  ...metadata
 } = Astro.props;
 const locale = localeProp ?? currentLocale(Astro.currentLocale);
 const localeHrefs =
@@ -23,8 +21,7 @@ const localeHrefs =
 ---
 
 <BaseLayout
-  title={title}
-  description={description}
+  {...metadata}
   locale={locale}
   localeHrefs={localeHrefs}
   class="bg-canvas p-6 pt-12 sm:p-12"
