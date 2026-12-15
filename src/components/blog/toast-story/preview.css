@@ -39,6 +39,11 @@
   border-radius: 8px;
 }
 
+.story-tile > svg {
+  width: 62.5%;
+  height: 62.5%;
+}
+
 .story-tile[data-tone] {
   color: light-dark(var(--color-stone-50), var(--color-stone-950));
 }
@@ -89,6 +94,11 @@
   border-radius: 8px;
 }
 
+.story-close > svg:not([data-timer]) {
+  width: 0.5lh;
+  height: 0.5lh;
+}
+
 .story-action,
 .story-clear {
   display: inline-flex;
@@ -110,8 +120,8 @@
 
 .story-clear {
   height: 32px;
-  padding-inline: calc(24px - 0.5lh) calc(20px - 0.5lh);
-  margin-inline-end: calc(0.5lh - 3px);
+  padding-inline: 14px 12px;
+  margin-inline-end: 5px;
   gap: 9px;
   border-radius: 16px;
 }

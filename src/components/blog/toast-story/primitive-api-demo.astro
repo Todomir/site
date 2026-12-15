@@ -14,17 +14,14 @@ const copy =
   locale === "pt-BR"
     ? {
         groupLabel: "Componentes construídos sobre a mesma receita de moldura",
-        rootTitle: "ds-slot-frame (slotFrameRecipe)",
-        rootSub: "bordas concêntricas · espaçamento · alinhamento",
+        rootTitle: "ds-slot-frame",
         hostFrameTitle: "SlotFrame",
-        hostFrameSub: "quebra por padrão",
         hostControlTitle: "Control",
-        hostControlSub: "size=\"auto\"",
         nodes: {
-          alert: { name: "Alert", owns: "status + tom" },
-          toast: { name: "Toast", owns: "timer + pilha" },
-          dialog: { name: "DialogHeader", owns: "título + foco" },
-          button: { name: "Button", owns: "ação + grupo" },
+          alert: "Alert",
+          toast: "Toast",
+          dialog: "DialogHeader",
+          button: "Button",
         },
         toastTitle: "Rascunho salvo",
         toastDesc: "Sincronizado no armazenamento local.",
@@ -41,21 +38,17 @@ const copy =
         buttonTitle: "Sincronizar agora",
         buttonDesc: "Última cópia há 2 minutos",
         buttonTag: "⌘S",
-        caption: "Selecione um nó para ver o preview e o JSX real.",
       }
     : {
         groupLabel: "Components built on the shared frame recipe",
-        rootTitle: "ds-slot-frame (slotFrameRecipe)",
-        rootSub: "concentric corners · spacing · alignment",
+        rootTitle: "ds-slot-frame",
         hostFrameTitle: "SlotFrame",
-        hostFrameSub: "wraps by default",
         hostControlTitle: "Control",
-        hostControlSub: "size=\"auto\"",
         nodes: {
-          alert: { name: "Alert", owns: "status + tone" },
-          toast: { name: "Toast", owns: "timer + stack" },
-          dialog: { name: "DialogHeader", owns: "title + focus" },
-          button: { name: "Button", owns: "action + group" },
+          alert: "Alert",
+          toast: "Toast",
+          dialog: "DialogHeader",
+          button: "Button",
         },
         toastTitle: "Draft saved",
         toastDesc: "Synced to local storage.",
@@ -72,7 +65,6 @@ const copy =
         buttonTitle: "Sync now",
         buttonDesc: "Last backup 2 minutes ago",
         buttonTag: "⌘S",
-        caption: "Select any node to inspect its preview and real JSX.",
       };
 ---
 
@@ -90,9 +82,6 @@ const copy =
           <div class="pa-root-pill rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold text-heading sm:px-5 sm:text-xs">
             {copy.rootTitle}
           </div>
-          <p class="mt-2 text-center text-[11px] leading-snug text-meta">
-            {copy.rootSub}
-          </p>
         </div>
 
         <!-- Connector 0 -> 1: Root (270) -> SlotFrame (178) & Control (454) -->
@@ -119,15 +108,13 @@ const copy =
         <!-- Tier 1: Mid-tier hosts (crisp HTML so labels stay legible on 360px mobile) -->
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div class="col-span-2 flex justify-center">
-            <div data-host-pill="frame" class="pa-host-pill w-full max-w-[164px]">
+            <div data-host-pill="frame" class="pa-host-pill w-full max-w-[144px]">
               <span class="pa-host-title">{copy.hostFrameTitle}</span>
-              <span class="pa-host-sub">{copy.hostFrameSub}</span>
             </div>
           </div>
           <div class="flex justify-center">
-            <div data-host-pill="control" class="pa-host-pill w-full max-w-[144px]">
+            <div data-host-pill="control" class="pa-host-pill w-full max-w-[128px]">
               <span class="pa-host-title">{copy.hostControlTitle}</span>
-              <span class="pa-host-sub">{copy.hostControlSub}</span>
             </div>
           </div>
         </div>
@@ -187,8 +174,7 @@ const copy =
           <div class="flex min-w-0 flex-col items-stretch">
             <button type="button" aria-pressed="false" data-node="alert" class="pa-node">
               <span class="pa-node-dot" aria-hidden="true"></span>
-              <span class="pa-node-title">{copy.nodes.alert.name}</span>
-              <span class="pa-node-owns">{copy.nodes.alert.owns}</span>
+              <span class="pa-node-title">{copy.nodes.alert}</span>
             </button>
 
             <div class="flex flex-col items-center py-0.5" aria-hidden="true">
@@ -200,23 +186,20 @@ const copy =
 
             <button type="button" aria-pressed="true" data-node="toast" class="pa-node">
               <span class="pa-node-dot" aria-hidden="true"></span>
-              <span class="pa-node-title">{copy.nodes.toast.name}</span>
-              <span class="pa-node-owns">{copy.nodes.toast.owns}</span>
+              <span class="pa-node-title">{copy.nodes.toast}</span>
             </button>
           </div>
 
           <!-- Column 2: DialogHeader -->
           <button type="button" aria-pressed="false" data-node="dialog" class="pa-node">
             <span class="pa-node-dot" aria-hidden="true"></span>
-            <span class="pa-node-title">{copy.nodes.dialog.name}</span>
-            <span class="pa-node-owns">{copy.nodes.dialog.owns}</span>
+            <span class="pa-node-title">{copy.nodes.dialog}</span>
           </button>
 
           <!-- Column 3: Button -->
           <button type="button" aria-pressed="false" data-node="button" class="pa-node">
             <span class="pa-node-dot" aria-hidden="true"></span>
-            <span class="pa-node-title">{copy.nodes.button.name}</span>
-            <span class="pa-node-owns">{copy.nodes.button.owns}</span>
+            <span class="pa-node-title">{copy.nodes.button}</span>
           </button>
         </div>
       </div>
@@ -392,10 +375,6 @@ const copy =
 <span class="pa-tag">&lt;/Button&gt;</span></code></pre>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta">
-    {copy.caption}
-  </figcaption>
 </figure>
 
 <style>
@@ -426,12 +405,10 @@ const copy =
 
   .pa-host-pill {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
     border-radius: 10px;
-    padding: 5px 8px;
+    padding: 5px 10px;
     background: var(--color-surface);
     border: 1px dashed var(--color-line);
     text-align: center;
@@ -444,25 +421,17 @@ const copy =
     line-height: 1.25;
     color: var(--color-lead);
   }
-  .pa-host-sub {
-    font-family: var(--font-sans);
-    font-size: 9.5px;
-    line-height: 1.25;
-    color: var(--color-meta);
-  }
 
   /* Clickable component buttons: raised tactile surface, solid border, radio dot */
   .pa-node {
     position: relative;
     display: flex;
     min-width: 0;
-    min-height: 54px;
-    flex-direction: column;
+    min-height: 40px;
     align-items: center;
     justify-content: center;
-    gap: 2px;
     border-radius: 12px;
-    padding: 13px 6px 9px;
+    padding: 10px 8px;
     background: var(--pa-card-bg);
     border: 1.25px solid var(--color-edge);
     box-shadow:
@@ -524,25 +493,16 @@ const copy =
   .pa-node[aria-pressed="true"] .pa-node-title {
     color: var(--tv-pad-fg);
   }
-  .pa-node-owns {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    line-height: 1.25;
-    color: var(--color-meta);
-  }
   @media (min-width: 640px) {
     .pa-host-title {
       font-size: 11px;
     }
     .pa-node {
-      padding: 10px 10px;
+      padding: 10px 12px;
     }
     .pa-node-title {
       font-size: 12px;
       letter-spacing: normal;
-    }
-    .pa-node-owns {
-      font-size: 10.5px;
     }
   }
 

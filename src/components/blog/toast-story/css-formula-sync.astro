@@ -5,32 +5,13 @@ type Props = {
   locale?: Locale;
 };
 
-const { locale = "en" } = Astro.props;
-
-const copy =
-  locale === "pt-BR"
-    ? {
-        hintIdle: "Selecione qualquer variável para destacar a peça correspondente.",
-        hintOuter: "--outer-radius (R): raio do canto externo do card.",
-        hintPad: "--padding (p): folga entre a borda do card e o ícone.",
-        hintInner: "--inner-radius (r): raio interno calculado para compartilhar o centro.",
-      }
-    : {
-        hintIdle: "Select any variable to highlight its matching piece on the corner.",
-        hintOuter: "--outer-radius (R): outer corner radius of the card.",
-        hintPad: "--padding (p): gap between the card edge and the inner tile.",
-        hintInner: "--inner-radius (r): computed inner radius sharing the same center.",
-      };
+void Astro.props;
 ---
 
 <figure
   class="not-prose my-7 sm:-mx-6"
   data-formula-sync
   data-active="none"
-  data-hint-idle={copy.hintIdle}
-  data-hint-outer={copy.hintOuter}
-  data-hint-pad={copy.hintPad}
-  data-hint-inner={copy.hintInner}
 >
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <div class="grid divide-y divide-hairline md:grid-cols-[0.95fr_1.05fr] md:divide-x md:divide-y-0">
@@ -113,7 +94,7 @@ const copy =
       </div>
 
       <!-- Interactive syntax-highlighted CSS -->
-      <div class="flex min-w-0 flex-col justify-center gap-3 p-5">
+      <div class="flex min-w-0 items-center p-5">
         <pre class="fs-pre" tabindex="0"><code><span class="fs-sel">.tile</span> <span class="fs-punc">{"{"}</span>
   <button type="button" class="fs-tok fs-tok--inner" data-part="inner" aria-pressed="false">--inner-radius</button><span class="fs-punc">:</span> <span class="fs-fn">max</span><span class="fs-punc">(</span>
     <span class="fs-fn">var</span><span class="fs-punc">(</span><button type="button" class="fs-tok fs-tok--outer" data-part="outer" aria-pressed="false">--outer-radius</button><span class="fs-punc">)</span>
@@ -121,9 +102,6 @@ const copy =
     <span class="fs-fn">min</span><span class="fs-punc">(</span><span class="fs-num">8px</span><span class="fs-punc">,</span> <span class="fs-fn">var</span><span class="fs-punc">(</span><span class="fs-tok fs-tok--outer" data-part="outer">--outer-radius</span><span class="fs-punc">)</span> <span class="fs-op">/</span> <span class="fs-num">2</span><span class="fs-punc">)</span>
   <span class="fs-punc">);</span>
 <span class="fs-punc">{"}"}</span></code></pre>
-        <p class="min-h-[3em] text-xs/[1.45] text-meta" data-fs-hint aria-live="polite">
-          {copy.hintIdle}
-        </p>
       </div>
     </div>
   </div>
@@ -236,20 +214,11 @@ const copy =
       if (root.dataset.ready === "true") return;
       root.dataset.ready = "true";
 
-      const hint = root.querySelector<HTMLElement>("[data-fs-hint]");
-      const hints: Record<string, string> = {
-        none: root.dataset.hintIdle ?? "",
-        outer: root.dataset.hintOuter ?? "",
-        pad: root.dataset.hintPad ?? "",
-        inner: root.dataset.hintInner ?? "",
-      };
-
       const targets = root.querySelectorAll<HTMLElement | SVGElement>("[data-part]");
       let pinned = "none";
 
       function apply(part: string) {
         root.dataset.active = part;
-        if (hint) hint.textContent = hints[part] ?? hints.none;
         targets.forEach((el) => {
           if (el.hasAttribute("aria-pressed")) {
             el.setAttribute(

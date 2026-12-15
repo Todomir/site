@@ -20,16 +20,8 @@ const copy =
         modeOptical: "Óptico",
         outerLabel: "Raio externo",
         paddingLabel: "Folga (p)",
-        straightTag: "reto",
-        diagonalTag: "curva",
         cardTitle: "Alterações salvas",
         cardDesc: "Sincronizado agora mesmo.",
-        captionSame:
-          "Com o mesmo raio (r = R), a distância na diagonal abre para além de p e o canto parece desencaixado.",
-        captionConcentric:
-          "Com r = max(R − p, min(8, R / 2)), a folga na curva acompanha a folga reta enquanto não bate no piso.",
-        captionOptical:
-          "No modo óptico (R = p + 8px), o raio externo acompanha o padding e mantém o ícone em 8px concêntricos. Funciona bem em cards, mas fica mais redondo do que botões padrão de 8px.",
       }
     : {
         groupLabel: "Demonstration mode",
@@ -38,27 +30,14 @@ const copy =
         modeOptical: "Optical",
         outerLabel: "Outer radius",
         paddingLabel: "Gap (p)",
-        straightTag: "edge",
-        diagonalTag: "bend",
         cardTitle: "Changes saved",
         cardDesc: "Synced just now.",
-        captionSame:
-          "With the same radius (r = R), the diagonal gap widens past p and the corner looks subtly off.",
-        captionConcentric:
-          "With r = max(R − p, min(8, R / 2)), the gap around the bend matches the straight edge until it hits the floor.",
-        captionOptical:
-          "In optical mode (R = p + 8px), the outer radius follows the padding and keeps the icon at a concentric 8px. Great on cards, noticeably rounder than standard 8px buttons.",
       };
 ---
 
 <figure
   class="not-prose my-8 sm:-mx-6"
   data-concentric-demo
-  data-caption-same={copy.captionSame}
-  data-caption-concentric={copy.captionConcentric}
-  data-caption-optical={copy.captionOptical}
-  data-straight-tag={copy.straightTag}
-  data-diagonal-tag={copy.diagonalTag}
 >
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Minimal segmented bar -->
@@ -257,10 +236,6 @@ const copy =
 <span class="cm-c-punc">{"}"}</span></code></pre>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-caption>
-    {copy.captionConcentric}
-  </figcaption>
 </figure>
 
 <style>
@@ -411,7 +386,6 @@ const copy =
         const sliderP = root.querySelector<HTMLInputElement>("[data-slider-p]")!;
         const valR = root.querySelector<HTMLElement>("[data-val-r]")!;
         const valP = root.querySelector<HTMLElement>("[data-val-p]")!;
-        const caption = root.querySelector<HTMLElement>("[data-caption]")!;
         const segmented = root.querySelector<HTMLFieldSetElement>("[data-cm-segmented]")!;
 
         const outerRect = root.querySelector<SVGPathElement>("[data-outer-rect]")!;
@@ -589,14 +563,6 @@ const copy =
           if (codeOptPad) codeOptPad.textContent = `${fmt(target.insetY)}px`;
           if (exprConc) exprConc.hidden = mode !== "concentric";
           if (exprSame) exprSame.hidden = mode !== "same";
-
-          if (mode === "same") {
-            caption.textContent = root.dataset.captionSame || "";
-          } else if (mode === "optical") {
-            caption.textContent = root.dataset.captionOptical || "";
-          } else {
-            caption.textContent = root.dataset.captionConcentric || "";
-          }
 
           window.cancelAnimationFrame(rafId);
           if (!animate || prefersReduced) {

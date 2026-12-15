@@ -11,15 +11,11 @@ const copy =
   locale === "pt-BR"
     ? {
         rareTitle: "Rare UI · Toast",
-        rareNote: "Ícone animado e proporção limpa do card",
         buninTitle: "BuninUX · Estudo de Toast",
-        buninNote: "Animação do botão de fechar com timer",
       }
     : {
         rareTitle: "Rare UI · Toast",
-        rareNote: "Animated icon tile and clean card proportions",
         buninTitle: "BuninUX · Toast study",
-        buninNote: "Close-button animation and countdown ring",
       };
 ---
 
@@ -44,18 +40,15 @@ const copy =
             <source src="/blog/toast-story/rareui-toast.mp4" type="video/mp4" />
           </video>
         </div>
-        <div class="flex items-center justify-between gap-2 border-t border-hairline bg-surface px-4 py-2.5">
-          <div class="min-w-0">
-            <a
-              href="https://www.rareui.com/components/toast"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block truncate text-xs font-medium text-heading underline decoration-line underline-offset-2 hover:decoration-heading"
-            >
-              {copy.rareTitle}
-            </a>
-            <p class="truncate text-[11px] text-meta">{copy.rareNote}</p>
-          </div>
+        <div class="flex items-center border-t border-hairline bg-surface px-4 py-2.5">
+          <a
+            href="https://www.rareui.com/components/toast"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block truncate text-xs font-medium text-heading underline decoration-line underline-offset-2 hover:decoration-heading"
+          >
+            {copy.rareTitle}
+          </a>
         </div>
       </div>
 
@@ -77,18 +70,15 @@ const copy =
             <source src="/blog/toast-story/buninux-toast.mp4" type="video/mp4" />
           </video>
         </div>
-        <div class="flex items-center justify-between gap-2 border-t border-hairline bg-surface px-4 py-2.5">
-          <div class="min-w-0">
-            <a
-              href="https://x.com/buninux/status/2131364671446024498"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block truncate text-xs font-medium text-heading underline decoration-line underline-offset-2 hover:decoration-heading"
-            >
-              {copy.buninTitle}
-            </a>
-            <p class="truncate text-[11px] text-meta">{copy.buninNote}</p>
-          </div>
+        <div class="flex items-center border-t border-hairline bg-surface px-4 py-2.5">
+          <a
+            href="https://x.com/buninux/status/2131364671446024498"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block truncate text-xs font-medium text-heading underline decoration-line underline-offset-2 hover:decoration-heading"
+          >
+            {copy.buninTitle}
+          </a>
         </div>
       </div>
     </div>

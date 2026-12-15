@@ -16,22 +16,16 @@ const copy =
     ? {
         sameLabel: "Mesmo raio",
         concLabel: "Concêntrico (R − p)",
-        toolbarLabel: "Geometria do canto",
         showCircles: "Mostrar círculos",
         pause: "Pausar",
         play: "Retomar",
-        caption:
-          "Uma régua percorrendo os dois cantos em sincronia. Com raios iguais, a distância na diagonal passa de 14 px; descontando a folga (R − p), o traço fica reto em 10,0 px.",
       }
     : {
         sameLabel: "Same radius",
         concLabel: "Concentric (R − p)",
-        toolbarLabel: "Corner geometry",
         showCircles: "Show circles",
         pause: "Pause",
         play: "Play",
-        caption:
-          "One ruler sweeping both corners in sync. Equal radii push the diagonal gap past 14 px; subtracting the gap (R − p) holds the trace flat at 10.0 px.",
       };
 ---
 
@@ -46,25 +40,22 @@ const copy =
   <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Toolbar -->
     <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline px-4 py-2.5">
-      <span class="text-xs font-medium text-meta">{copy.toolbarLabel}</span>
-      <div class="flex items-center gap-3.5">
-        <Tooltip side="top">
-          <button
-            type="button"
-            aria-label={copy.pause}
-            data-toggle-pause
-            data-paused="false"
-            data-button-sound="uhk-soft"
-            class="cr-pause-btn inline-flex size-8 items-center justify-center rounded-full bg-canvas text-heading hover:bg-surface-hover"
-          >
-            <PlayPauseIcon />
-          </button>
-          <TooltipContent data-pause-tooltip>{copy.pause}</TooltipContent>
-        </Tooltip>
-        <Switch surface="surface" data-toggle-circles>
-          {copy.showCircles}
-        </Switch>
-      </div>
+      <Tooltip side="top">
+        <button
+          type="button"
+          aria-label={copy.pause}
+          data-toggle-pause
+          data-paused="false"
+          data-button-sound="uhk-soft"
+          class="cr-pause-btn inline-flex size-8 items-center justify-center rounded-full bg-canvas text-heading hover:bg-surface-hover"
+        >
+          <PlayPauseIcon />
+        </button>
+        <TooltipContent data-pause-tooltip>{copy.pause}</TooltipContent>
+      </Tooltip>
+      <Switch surface="surface" data-toggle-circles>
+        {copy.showCircles}
+      </Switch>
     </div>
 
     <div class="grid divide-y divide-hairline sm:grid-cols-2 sm:divide-x sm:divide-y-0">
@@ -269,10 +260,6 @@ const copy =
       </div>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta">
-    {copy.caption}
-  </figcaption>
 </figure>
 
 <style>

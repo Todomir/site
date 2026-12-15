@@ -5,12 +5,14 @@ import ToastIcon from "./toast-icon.astro";
 import "./preview.css";
 
 type Locale = "pt-BR" | "en";
+type Variant = "alignment" | "wrap";
 
 type Props = {
   locale?: Locale;
+  variant?: Variant;
 };
 
-const { locale = "en" } = Astro.props;
+const { locale = "en", variant = "alignment" } = Astro.props;
 
 const copy =
   locale === "pt-BR"
@@ -18,57 +20,89 @@ const copy =
         groupLabel: "Conteúdo do toast",
         withDescription: "Com descrição",
         titleOnly: "Só título",
+        plainIcon: "Ícone sem fundo",
         guides: "Guias + hitbox",
         titleText: "Falha ao sincronizar",
         descText: "Não foi possível salvar o rascunho — verifique sua conexão.",
         oneLineText: "Preferências atualizadas.",
+        plainWrapText: "A conexão caiu enquanto salvávamos as suas últimas alterações.",
         actionLabel: "Tentar de novo",
         closeLabel: "Fechar",
-        hitPing: "Hitbox acionada!",
-        caption:
-          'As guias horizontais marcam a altura de uma linha de texto (1lh). Selecione "Só título" e clique entre a borda do botão e o contorno tracejado. Desligue as guias e clique de novo no mesmo lugar.',
+        wrapGroupLabel: "Modo de quebra do texto",
+        wrapFixed: "Coluna flex",
+        wrapAdaptive: "Flex + float",
+        wrapGuides: "Mostrar float + recuo",
+        wrapWidthLabel: "Largura do card",
+        wrapTitle: "Falha ao sincronizar",
+        wrapDesc:
+          "Salvamos o rascunho neste dispositivo. Verifique sua conexão e tente de novo para sincronizar nos outros aparelhos.",
+        wrapAction: "Tentar de novo",
+        wrapLines: "linhas",
+        wrapLine: "linha",
       }
     : {
         groupLabel: "Toast content",
         withDescription: "With description",
         titleOnly: "Title only",
+        plainIcon: "Plain icon",
         guides: "Guides + hitbox",
         titleText: "Sync failed",
         descText: "We couldn’t save your draft — check your connection.",
         oneLineText: "Preferences updated.",
+        plainWrapText: "Connection dropped while saving your latest changes.",
         actionLabel: "Try again",
         closeLabel: "Close",
-        hitPing: "Hitbox triggered!",
-        caption:
-          'The horizontal guides show the height of one line of text (1lh). Select "Title only" and click between the button’s edge and the dashed outline. Turn off the guides and click the same spot again.',
+        wrapGroupLabel: "Text wrapping mode",
+        wrapFixed: "Flex column",
+        wrapAdaptive: "Flex + float",
+        wrapGuides: "Show float + gutter",
+        wrapWidthLabel: "Card width",
+        wrapTitle: "Sync failed",
+        wrapDesc:
+          "We saved your draft on this device. Check your connection and try again to sync your latest changes across devices.",
+        wrapAction: "Try again",
+        wrapLines: "lines",
+        wrapLine: "line",
       };
 ---
 
-<figure class="not-prose my-7 sm:-mx-6" data-slot-demo data-hit-ping={copy.hitPing}>
+{variant === "alignment" ? (
+<figure class="not-prose my-7 sm:-mx-6" data-slot-demo>
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
-    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-6 max-[352px]:px-1.5 sm:px-8">
+    <div class="flex flex-col items-center gap-7 px-4 pt-4 pb-7 max-[352px]:px-1.5 sm:px-8">
       <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
-        <SegmentedControl label={copy.groupLabel} surface="canvas" data-sl-segmented>
+        <SegmentedControl label={copy.groupLabel} surface="canvas" wrap data-sl-segmented>
           <SegmentedControlItem value="two" checked>{copy.withDescription}</SegmentedControlItem>
           <SegmentedControlItem value="one">{copy.titleOnly}</SegmentedControlItem>
+          <SegmentedControlItem value="plain">{copy.plainIcon}</SegmentedControlItem>
         </SegmentedControl>
         <Switch surface="canvas" checked data-toggle-guides>
           {copy.guides}
         </Switch>
       </div>
 
-      <div class="flex min-h-[124px] w-full flex-col items-center justify-center gap-3">
-        {(["two", "one"] as const).map((mode) => (
+      <div class="flex min-h-[112px] w-full flex-col items-center justify-center">
+        {(["two", "one", "plain"] as const).map((mode) => (
           <div
             data-mode={mode}
             class="sl-panel story-preview story-frame story-row relative shadow-sm shadow-black/5 dark:shadow-black/20"
           >
-            <div class="story-tile" data-tone={mode === "one" ? "success" : "warn"}>
-              <ToastIcon name={mode === "one" ? "check" : "warn"} />
-            </div>
+            {mode === "plain" ? (
+              <span class="sl-plain-icon text-meta" aria-hidden="true">
+                <ToastIcon name="info" class="size-full" />
+              </span>
+            ) : (
+              <div class="story-tile" data-tone={mode === "one" ? "success" : "warn"}>
+                <ToastIcon name={mode === "one" ? "check" : "warn"} />
+              </div>
+            )}
             <div class="story-content">
               <span class="story-title text-heading">
-                {mode === "one" ? copy.oneLineText : copy.titleText}
+                {mode === "one"
+                  ? copy.oneLineText
+                  : mode === "plain"
+                    ? copy.plainWrapText
+                    : copy.titleText}
               </span>
               {mode === "two" && (
                 <span class="story-description text-meta">{copy.descText}</span>
@@ -78,49 +112,140 @@ const copy =
               type="button"
               data-demo-btn
               data-button-sound="uhk-soft"
-              aria-label={mode === "one" ? copy.closeLabel : undefined}
+              aria-label={mode === "two" ? undefined : copy.closeLabel}
               class:list={[
                 "sl-btn relative cursor-pointer text-heading",
-                mode === "one"
-                  ? "story-close hover:bg-surface-hover"
-                  : "story-action bg-surface-hover hover:bg-shade/60",
+                mode === "two"
+                  ? "story-action bg-surface-hover hover:bg-shade/60"
+                  : "story-close hover:bg-surface-hover",
               ]}
             >
-              {mode === "one" ? <ToastIcon name="close" /> : copy.actionLabel}
+              {mode === "two" ? copy.actionLabel : <ToastIcon name="close" />}
             </button>
             <div class="sl-guide-1lh pointer-events-none" aria-hidden="true">
               <span>1lh</span>
             </div>
           </div>
         ))}
-        <span
-          data-hit-status
-          role="status"
-          class="h-4 font-mono text-[11px] text-note-accent"
-        ></span>
       </div>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta">{copy.caption}</figcaption>
 </figure>
+) : (
+<figure
+  class="not-prose my-7 sm:-mx-6"
+  data-wrap-demo
+  data-wrap-mode="adaptive"
+  data-show-guides="true"
+  data-unit-lines={copy.wrapLines}
+  data-unit-line={copy.wrapLine}
+>
+  <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+      <SegmentedControl label={copy.wrapGroupLabel} surface="surface" wrap data-slw-segmented>
+        <SegmentedControlItem value="fixed">{copy.wrapFixed}</SegmentedControlItem>
+        <SegmentedControlItem value="adaptive" checked>{copy.wrapAdaptive}</SegmentedControlItem>
+      </SegmentedControl>
+      <Switch surface="surface" checked data-slw-guides>
+        {copy.wrapGuides}
+      </Switch>
+    </div>
+
+    <div class="flex min-h-[200px] flex-col items-center justify-center bg-canvas px-4 py-6 max-[352px]:px-1.5 sm:px-8">
+      <div
+        data-slw-card
+        class="slw-card story-preview story-frame relative shadow-sm shadow-black/5 dark:shadow-black/20"
+        style="--slw-width: 340px;"
+      >
+        <div class="slw-gutter pointer-events-none" aria-hidden="true"></div>
+        <div class="slw-dead-zone pointer-events-none" aria-hidden="true"></div>
+        <div class="slw-tile story-tile" data-tone="warn">
+          <ToastIcon name="warn" />
+        </div>
+        <div class="slw-content" data-slw-content>
+          <span class="story-title text-heading">{copy.wrapTitle}</span>
+          <span class="story-description text-meta">{copy.wrapDesc}</span>
+        </div>
+        <div class="slw-actions" data-slw-actions>
+          <button
+            type="button"
+            data-button-sound="uhk-soft"
+            class="sl-btn story-action relative cursor-pointer bg-surface-hover text-heading hover:bg-shade/60"
+          >
+            {copy.wrapAction}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-hairline bg-surface px-5 py-3.5">
+      <label class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-medium text-heading">{copy.wrapWidthLabel}</span>
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px] tabular-nums">
+            <span data-slw-lines class="text-meta"></span>
+            <span data-slw-status class="text-note-accent"></span>
+            <span data-slw-width-val class="text-heading">340px</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          min="220"
+          max="420"
+          step="2"
+          value="340"
+          autocomplete="off"
+          data-slw-width
+          class="slw-range"
+        />
+      </label>
+    </div>
+  </div>
+</figure>
+)}
 
 <style>
   .sl-panel {
     background: light-dark(white, var(--color-surface));
   }
   [data-slot-demo]:has(input[value="one"]:checked) [data-mode="two"],
-  [data-slot-demo]:has(input[value="two"]:checked) [data-mode="one"] {
+  [data-slot-demo]:has(input[value="one"]:checked) [data-mode="plain"],
+  [data-slot-demo]:has(input[value="two"]:checked) [data-mode="one"],
+  [data-slot-demo]:has(input[value="two"]:checked) [data-mode="plain"],
+  [data-slot-demo]:has(input[value="plain"]:checked) [data-mode="two"],
+  [data-slot-demo]:has(input[value="plain"]:checked) [data-mode="one"] {
     display: none;
   }
   .sl-panel[data-mode="one"] {
-    align-items: center;
+    align-items: flex-start;
   }
   .sl-panel[data-mode="one"] .story-tile {
     width: 24px;
   }
+  .sl-panel[data-mode="one"] .story-content,
+  .sl-panel[data-mode="one"] .story-close {
+    margin-block-start: calc((24px - 1lh) / 2);
+  }
   .sl-panel[data-mode="one"] .sl-guide-1lh {
-    top: calc(50% - 0.5lh);
+    top: calc(10px + (24px - 1lh) / 2);
+  }
+  .sl-panel[data-mode="plain"] {
+    max-width: 300px;
+    align-items: flex-start;
+  }
+  .sl-plain-icon {
+    --_plain-size: round(calc(1em + 1px), 2px);
+    --_plain-offset: calc((1lh - var(--_plain-size)) / 2);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--_plain-size);
+    height: var(--_plain-size);
+    margin: var(--_plain-offset);
+  }
+  .sl-panel[data-mode="plain"] .sl-btn::before {
+    transform: scale(0.54);
   }
   .sl-btn {
     --press-x: 0.99;
@@ -179,7 +304,9 @@ const copy =
   [data-slot-demo]:has([data-toggle-guides]:checked) .sl-btn:hover::before {
     background: color-mix(in oklch, var(--color-note-accent) 22%, transparent);
   }
-  [data-slot-demo]:has([data-toggle-guides]:checked) .sl-btn[data-ping]::before {
+  .sl-btn[data-ping]::before {
+    opacity: 1;
+    transform: scale(1);
     background: color-mix(in oklch, var(--color-note-accent) 34%, transparent);
     scale: 1.06;
   }
@@ -255,12 +382,196 @@ const copy =
     .sl-guide-1lh::before,
     .sl-guide-1lh::after,
     .sl-guide-1lh span,
-    .sl-btn {
+    .sl-btn,
+    .slw-range::-webkit-slider-thumb,
+    .slw-range::-moz-range-thumb {
       transition: none !important;
     }
     .sl-btn:active {
       scale: none !important;
     }
+  }
+
+  /* Default SlotFrame vs wrapAroundActions (ds-slot-wrap on ds-slot-frame in styles/slot-wrap.css) */
+  .slw-card {
+    --slot-px: 10px;
+    --slot-gap: 10px;
+    --_tile-size: calc(1lh + 2px + var(--small-leading));
+    --_action-height: max(24px, calc(var(--small-leading) + 8px));
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--slot-gap);
+    padding: var(--slot-px);
+    padding-inline-start: calc(var(--slot-px) + var(--_tile-size) + var(--slot-gap));
+    width: min(100%, var(--slw-width, 340px));
+    max-width: 100%;
+    background: light-dark(white, var(--color-surface));
+  }
+  .slw-tile {
+    position: absolute;
+    inset-inline-start: var(--slot-px);
+    top: var(--slot-px);
+    z-index: 1;
+  }
+  .slw-content {
+    margin: 0;
+    padding-inline: 0;
+    min-block-size: var(--_tile-size);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .slw-actions {
+    margin: 0;
+    flex: none;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+  }
+  .slw-actions > button {
+    min-block-size: 24px;
+    block-size: auto;
+    max-inline-size: 100%;
+    white-space: normal;
+    text-wrap-style: balance;
+    overflow-wrap: anywhere;
+    padding-block: 3px;
+  }
+
+  [data-wrap-demo][data-wrap-mode="fixed"] .slw-content {
+    display: flex;
+    flex: 1 1 7em;
+    min-inline-size: min(100%, 7em);
+    flex-direction: column;
+    gap: 2px;
+  }
+  [data-wrap-demo][data-wrap-mode="fixed"] .slw-content > .story-title {
+    text-wrap-style: balance;
+  }
+  [data-wrap-demo][data-wrap-mode="fixed"] .slw-content > .story-description {
+    text-wrap-style: pretty;
+  }
+
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-card {
+    container-type: inline-size;
+    column-gap: 0;
+  }
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-content {
+    --_action-reserve: calc(
+      sign(max(0px, 100cqi - 100%)) * max(0.02px, var(--slot-gap))
+    );
+    display: block;
+    flex: 1 1 min-content;
+    min-inline-size: min(100%, 7em + var(--slot-gap));
+  }
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-content > * {
+    display: block;
+    inline-size: var(--_slot-clip-width, max(100%, 100cqi));
+    overflow-wrap: anywhere;
+    white-space-collapse: preserve-breaks;
+  }
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-content > .story-title {
+    text-wrap-style: balance;
+    overflow-wrap: break-word;
+  }
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-content > .story-description {
+    margin-block-start: 2px;
+    text-wrap-style: pretty;
+  }
+  [data-wrap-demo][data-wrap-mode="adaptive"] .slw-content::before {
+    content: "";
+    float: inline-end;
+    inline-size: var(--_action-reserve);
+    block-size: calc(var(--_action-height) + var(--slot-gap));
+  }
+
+  /* Guides: reserved icon gutter, real ::before float box, and fixed-column unused strip */
+  .slw-gutter,
+  .slw-dead-zone {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .slw-gutter {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--slot-px) + var(--_tile-size) + var(--slot-gap));
+    border-inline-end: 1px dashed var(--color-warn-accent);
+    background: color-mix(in oklch, var(--color-warn-accent) 7%, transparent);
+    border-start-start-radius: 18px;
+    border-end-start-radius: 18px;
+  }
+  .slw-dead-zone {
+    top: calc(var(--slot-px) + var(--_action-height) + var(--slot-gap));
+    bottom: var(--slot-px);
+    inset-inline-end: var(--slot-px);
+    width: var(--slw-action-w, 0px);
+    border: 1.5px dashed var(--color-warn-accent);
+    background: color-mix(in oklch, var(--color-warn-accent) 12%, transparent);
+    border-radius: 6px;
+  }
+  [data-wrap-demo][data-show-guides="true"] .slw-gutter {
+    opacity: 1;
+  }
+  [data-wrap-demo][data-show-guides="true"][data-wrap-mode="fixed"][data-has-dead-zone="true"] .slw-dead-zone {
+    opacity: 1;
+  }
+  [data-wrap-demo][data-show-guides="true"][data-wrap-mode="adaptive"] .slw-content::before {
+    background: color-mix(in oklch, var(--color-note-accent) 22%, transparent);
+    outline: 1.5px dashed var(--color-note-accent);
+    outline-offset: -1px;
+    border-radius: 4px;
+  }
+
+  .slw-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slw-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .slw-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .slw-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 999px;
+    background: var(--color-heading);
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 1px 3px var(--color-shade);
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slw-range::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+  }
+  .slw-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--color-heading);
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 1px 3px var(--color-shade);
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slw-range::-moz-range-thumb:hover {
+    transform: scale(1.14);
   }
 </style>
 
@@ -270,13 +581,11 @@ const copy =
       if (root.dataset.ready === "true") return;
       root.dataset.ready = "true";
 
-      const status = root.querySelector<HTMLElement>("[data-hit-status]")!;
       let pingTimer = 0;
 
       function clearHit() {
         window.clearTimeout(pingTimer);
         root.querySelector("[data-ping]")?.removeAttribute("data-ping");
-        status.textContent = "";
       }
 
       root.querySelector("[data-sl-segmented]")!.addEventListener("change", clearHit);
@@ -284,10 +593,68 @@ const copy =
         button.addEventListener("click", () => {
           clearHit();
           button.toggleAttribute("data-ping", true);
-          status.textContent = root.dataset.hitPing ?? "";
-          pingTimer = window.setTimeout(clearHit, 1200);
+          pingTimer = window.setTimeout(clearHit, 600);
         });
       });
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-wrap-demo]").forEach((root) => {
+      if (root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const segmented = root.querySelector<HTMLFieldSetElement>("[data-slw-segmented]")!;
+      const guidesToggle = root.querySelector<HTMLInputElement>("[data-slw-guides]")!;
+      const slider = root.querySelector<HTMLInputElement>("[data-slw-width]")!;
+      const widthVal = root.querySelector<HTMLElement>("[data-slw-width-val]")!;
+      const linesEl = root.querySelector<HTMLElement>("[data-slw-lines]")!;
+      const statusEl = root.querySelector<HTMLElement>("[data-slw-status]")!;
+      const card = root.querySelector<HTMLElement>("[data-slw-card]")!;
+      const content = root.querySelector<HTMLElement>("[data-slw-content]")!;
+      const actions = root.querySelector<HTMLElement>("[data-slw-actions]")!;
+
+      function syncWrap() {
+        const mode =
+          (segmented.querySelector<HTMLInputElement>("input:checked")?.value as
+            | "fixed"
+            | "adaptive") || "adaptive";
+        root.dataset.wrapMode = mode;
+        root.dataset.showGuides = String(guidesToggle.checked);
+        card.style.setProperty("--slw-width", `${slider.value}px`);
+
+        const cardRect = card.getBoundingClientRect();
+        const contentRect = content.getBoundingClientRect();
+        const actionRect = actions.getBoundingClientRect();
+        widthVal.textContent = `${Math.round(cardRect.width)}px`;
+        card.style.setProperty("--slw-action-w", `${actionRect.width.toFixed(1)}px`);
+
+        const lineCount = Array.from(content.children).reduce((sum, child) => {
+          const lh = Number.parseFloat(getComputedStyle(child).lineHeight) || 16;
+          return sum + Math.round(child.getBoundingClientRect().height / lh);
+        }, 0);
+        const unit = lineCount === 1 ? root.dataset.unitLine : root.dataset.unitLines;
+        linesEl.textContent = `${lineCount} ${unit ?? ""}`;
+
+        const stacked = actionRect.top >= contentRect.bottom - 1;
+        const deadHeight = cardRect.bottom - 11 - (actionRect.bottom + 10);
+        root.dataset.hasDeadZone = String(mode === "fixed" && !stacked && deadHeight > 6);
+
+        if (mode === "fixed") {
+          statusEl.textContent = "";
+        } else {
+          const flow = getComputedStyle(content, "::before");
+          const fw = Math.round(Number.parseFloat(flow.width) || 0);
+          const fh = Math.round(Number.parseFloat(flow.height) || 0);
+          statusEl.textContent = `::before ${fw}×${fh}px`;
+        }
+      }
+
+      segmented.addEventListener("change", syncWrap);
+      guidesToggle.addEventListener("change", syncWrap);
+      slider.addEventListener("input", syncWrap);
+      const ro = new ResizeObserver(syncWrap);
+      ro.observe(card);
+      document.addEventListener("astro:before-swap", () => ro.disconnect(), { once: true });
+      syncWrap();
     });
   }
 

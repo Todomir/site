@@ -22,10 +22,6 @@ const copy =
         t1Desc: "Tentaremos reenviar em instantes.",
         t2Title: "Backup concluído",
         t2Desc: "3 arquivos atualizados sem conflito.",
-        captionOff:
-          "Com padding padrão na pílula, o × do \"Limpar tudo\" fica deslocado em relação aos toasts abaixo.",
-        captionOn:
-          "Ajustando o recuo lateral da pílula para bater com o padding do card, todos os × caem no mesmo eixo vertical.",
       }
     : {
         groupLabel: "Clear all button alignment",
@@ -36,10 +32,6 @@ const copy =
         t1Desc: "We will retry sending in a moment.",
         t2Title: "Backup complete",
         t2Desc: "3 files updated without conflicts.",
-        captionOff:
-          "With default pill padding, the \"Clear all\" × drifts away from the close buttons beneath it.",
-        captionOn:
-          "Matching the pill's trailing inset to the card padding drops every × onto the exact same vertical axis.",
       };
 ---
 
@@ -47,8 +39,6 @@ const copy =
   class="not-prose my-7 sm:-mx-6"
   data-align-demo
   data-aligned="true"
-  data-caption-off={copy.captionOff}
-  data-caption-on={copy.captionOn}
 >
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Centered floating pill above stage (Direction A) -->
@@ -62,8 +52,8 @@ const copy =
         <div class="ca-rail ca-rail--target" aria-hidden="true"></div>
         <!-- Secondary guide line tracking the Clear all × when misaligned -->
         <div class="ca-rail ca-rail--pill" aria-hidden="true"></div>
-        <!-- Inline 8px offset callout anchored right between the two rails when misaligned -->
-        <span class="ca-offset-tag" aria-hidden="true">8px</span>
+        <!-- Inline 4px offset callout anchored right between the two rails when misaligned -->
+        <span class="ca-offset-tag" aria-hidden="true">4px</span>
 
         <!-- Clear all pill row -->
         <div class="ca-clear-row mb-[7px] flex justify-end">
@@ -104,10 +94,6 @@ const copy =
       </div>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-ca-caption>
-    {copy.captionOn}
-  </figcaption>
 </figure>
 
 <style>
@@ -129,7 +115,7 @@ const copy =
     transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   [data-align-demo][data-aligned="false"] .ca-clear-pill {
-    transform: translateX(8px);
+    transform: translateX(4px);
   }
 
   /* Alignment rails spanning top to bottom behind/over the × icons */
@@ -143,14 +129,16 @@ const copy =
     transition: opacity 220ms ease, border-color 220ms ease;
   }
   .ca-rail--target {
-    right: calc(10.25px + 0.5lh);
+    right: calc(11px + 0.5lh);
+    transform: translateX(50%);
     border-right: 1.5px dashed var(--tv-inner-stroke);
   }
   [data-align-demo][data-aligned="false"] .ca-rail--target {
     border-right-color: var(--color-line);
   }
   .ca-rail--pill {
-    right: calc(2.25px + 0.5lh);
+    right: calc(7px + 0.5lh);
+    transform: translateX(50%);
     border-right: 1.5px dashed var(--tv-offset-stroke);
     opacity: 0;
   }
@@ -161,7 +149,7 @@ const copy =
   .ca-offset-tag {
     position: absolute;
     top: -19px;
-    right: 6px;
+    right: 8px;
     z-index: 3;
     pointer-events: none;
     font-family: var(--font-mono);
@@ -197,15 +185,11 @@ const copy =
       root.dataset.ready = "true";
 
       const segmented = root.querySelector<HTMLFieldSetElement>("[data-ca-segmented]");
-      const caption = root.querySelector<HTMLElement>("[data-ca-caption]");
-      if (!segmented || !caption) return;
+      if (!segmented) return;
 
       const sync = () => {
         const aligned = segmented.querySelector<HTMLInputElement>("input:checked")?.value !== "off";
         root.dataset.aligned = String(aligned);
-        caption.textContent = aligned
-          ? root.dataset.captionOn || ""
-          : root.dataset.captionOff || "";
       };
 
       segmented.addEventListener("change", sync);

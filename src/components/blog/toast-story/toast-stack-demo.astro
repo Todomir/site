@@ -21,9 +21,6 @@ const copy =
         reset: "Resetar",
         clearAll: "Limpar tudo",
         closeLabel: "Fechar",
-        empty: "Pilha vazia. Use Resetar.",
-        caption:
-          "Dispense o primeiro toast para ver o próximo subir, ative o timer no botão de ação ou simule o bug de interpolate-size.",
         toasts: [
           {
             id: 1,
@@ -56,9 +53,6 @@ const copy =
         reset: "Reset",
         clearAll: "Clear all",
         closeLabel: "Close",
-        empty: "Stack empty. Use Reset.",
-        caption:
-          "Dismiss the front toast to watch the next one slide up, turn on the timer around the action button, or simulate the interpolate-size bug.",
         toasts: [
           {
             id: 1,
@@ -150,10 +144,17 @@ const copy =
         >
           <div
             data-empty-msg
-            aria-hidden="true"
-            class="ts-empty-msg pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-meta opacity-0"
+            inert
+            class="ts-empty-msg pointer-events-none absolute inset-0 flex items-center justify-center opacity-0"
           >
-            {copy.empty}
+            <button
+              type="button"
+              data-btn-empty-reset
+              data-button-sound="uhk-soft"
+              class="ts-btn inline-flex h-8 items-center justify-center rounded-full bg-surface px-3.5 text-xs font-medium text-heading hover:bg-surface-hover"
+            >
+              {copy.reset}
+            </button>
           </div>
 
           {copy.toasts.map((toast) => (
@@ -218,10 +219,6 @@ const copy =
       </div>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta">
-    {copy.caption}
-  </figcaption>
 </figure>
 
 <style>
@@ -420,6 +417,7 @@ const copy =
       const btnBug = root.querySelector<HTMLInputElement>("[data-btn-bug]")!;
       const btnTimerAction = root.querySelector<HTMLInputElement>("[data-btn-timer-action]")!;
       const btnReset = root.querySelector<HTMLButtonElement>("[data-btn-reset]")!;
+      const btnEmptyReset = root.querySelector<HTMLButtonElement>("[data-btn-empty-reset]")!;
       const btnClearAll = root.querySelector<HTMLButtonElement>("[data-btn-clear-all]")!;
 
       const stage = root.querySelector<HTMLElement>(".ts-stage")!;
@@ -467,8 +465,10 @@ const copy =
         clearWrap.dataset.visible = String(showClear);
         clearWrap.inert = !showClear;
 
-        emptyMsg.style.opacity = count === 0 ? "1" : "0";
-        emptyMsg.setAttribute("aria-hidden", String(count > 0));
+        const isEmpty = count === 0;
+        emptyMsg.style.opacity = isEmpty ? "1" : "0";
+        emptyMsg.style.pointerEvents = isEmpty ? "auto" : "none";
+        emptyMsg.inert = !isEmpty;
 
         const gap = 12;
         const peek = 14;
@@ -559,14 +559,17 @@ const copy =
         btnReset.focus();
       });
 
-      btnReset.addEventListener("click", () => {
+      const resetStack = () => {
         active = cards;
         expanded = false;
         bugOn = false;
         timerOnAction = false;
         sync(true);
         restartTimer();
-      });
+      };
+
+      btnReset.addEventListener("click", resetStack);
+      btnEmptyReset.addEventListener("click", resetStack);
 
       const observer = new ResizeObserver(() => sync());
       cards.forEach(({ inner }) => observer.observe(inner));

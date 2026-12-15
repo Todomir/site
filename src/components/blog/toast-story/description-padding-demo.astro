@@ -16,28 +16,20 @@ const copy =
     ? {
         groupLabel: "Espaçamento vertical em botão com descrição a 328px",
         btnTrimmed: "1cap na descrição",
-        btnBalanced: "1lh inteiro (final)",
+        btnBalanced: "1lh inteiro",
         title: "Histórico de backups",
         desc: "Sincronizações automáticas e pontos de restauração locais salvos nos últimos dias.",
         tagTrimmed: "6,31px",
         tagBalanced: "11px",
-        captionTrimmed:
-          "Observe a diferença nas faixas sombreadas: o texto encolhe para 6,31px enquanto o bloco continua em 11px.",
-        captionBalanced:
-          "Com 1lh inteiro, as duas faixas voltam a empatar em 11px no topo e na base.",
       }
     : {
         groupLabel: "Vertical spacing on a wrapping button with description at 328px",
         btnTrimmed: "1cap with description",
-        btnBalanced: "Full 1lh (final)",
+        btnBalanced: "Full 1lh",
         title: "Backup history",
         desc: "Automatic syncs and local restore points saved over the last few days.",
         tagTrimmed: "6.31px",
         tagBalanced: "11px",
-        captionTrimmed:
-          "Compare the shaded bands: text padding shrinks to 6.31px while the icon tile stays at 11px.",
-        captionBalanced:
-          "With full 1lh, both bands match at 11px top and bottom.",
       };
 ---
 
@@ -47,8 +39,6 @@ const copy =
   data-mode="trimmed"
   data-tag-trimmed={copy.tagTrimmed}
   data-tag-balanced={copy.tagBalanced}
-  data-caption-trimmed={copy.captionTrimmed}
-  data-caption-balanced={copy.captionBalanced}
 >
   <div class="overflow-hidden rounded-2xl bg-canvas ring-1 ring-edge shadow-sm shadow-black/5 dark:shadow-none">
     <!-- Stage with centered floating pill (Direction A) -->
@@ -73,7 +63,7 @@ const copy =
           <span data-dp-tag-bot>{copy.tagTrimmed}</span>
         </div>
 
-        <div class="story-tile relative z-10 bg-note text-note-accent">
+        <div class="dp-tile story-tile relative z-10 bg-note text-note-accent">
           <ToastIcon name="sync" />
         </div>
 
@@ -91,10 +81,6 @@ const copy =
       </div>
     </div>
   </div>
-
-  <figcaption class="mt-3 text-sm tracking-tight text-meta" data-dp-caption aria-live="polite">
-    {copy.captionTrimmed}
-  </figcaption>
 </figure>
 
 <style>
@@ -119,6 +105,9 @@ const copy =
 
   .dp-card {
     background: var(--dp-card-bg);
+  }
+  .dp-tile {
+    border-radius: calc(8px * 7 / 12);
   }
   .dp-text {
     margin-block: var(--dp-text-pull);
@@ -206,7 +195,6 @@ const copy =
       root.dataset.ready = "true";
 
       const segmented = root.querySelector<HTMLFieldSetElement>("[data-dp-segmented]");
-      const caption = root.querySelector<HTMLElement>("[data-dp-caption]");
       const tagTop = root.querySelector<HTMLElement>("[data-dp-tag-top]");
       const tagBot = root.querySelector<HTMLElement>("[data-dp-tag-bot]");
       if (!segmented) return;
@@ -222,11 +210,6 @@ const copy =
         const tag = balanced ? root.dataset.tagBalanced || "" : root.dataset.tagTrimmed || "";
         if (tagTop) tagTop.textContent = tag;
         if (tagBot) tagBot.textContent = tag;
-        if (caption) {
-          caption.textContent = balanced
-            ? root.dataset.captionBalanced || ""
-            : root.dataset.captionTrimmed || "";
-        }
       }
 
       segmented.addEventListener("change", () => setMode(currentMode()));
