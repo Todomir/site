@@ -4,11 +4,11 @@ export type TooltipSide = "top" | "bottom" | "start" | "end";
 type Props = {
   /** Preferred side relative to the anchor. Flips automatically if clipped by the viewport. */
   side?: TooltipSide;
-  /** Optional open delay in milliseconds on pointer hover (keyboard focus opens immediately). */
+  /** Open delay in milliseconds on pointer hover (keyboard focus opens immediately). */
   delay?: number;
 };
 
-const { side = "top", delay = 0 } = Astro.props;
+const { side = "top", delay = 500 } = Astro.props;
 ---
 
 <ab-tooltip data-side={side} data-delay={delay > 0 ? String(delay) : undefined}>
