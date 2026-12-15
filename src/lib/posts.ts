@@ -1,3 +1,4 @@
+import { TaggedError } from "./tagged-error";
 import { compareContentDates } from "./date";
 import { getCollection, type CollectionEntry } from "astro:content";
 import {
@@ -19,10 +20,26 @@ type BlogSlugPath = {
   props: BlogPageProps;
 };
 
+export class InvalidPostLocaleError extends TaggedError(
+  "InvalidPostLocaleError",
+)<{ postId: string }> {
+  get message() {
+    return `Post ${this.postId} is not under a locale folder`;
+  }
+}
+
+export class MissingPostSlugError extends TaggedError("MissingPostSlugError")<{
+  postId: string;
+}> {
+  get message() {
+    return `Post ${this.postId} is missing a slug`;
+  }
+}
+
 export function postLocale(post: Post): Locale {
   const [locale] = post.id.split("/");
   if (!isLocale(locale)) {
-    throw new Error(`Post ${post.id} is not under a locale folder`);
+    throw new InvalidPostLocaleError({ postId: post.id });
   }
   return locale;
 }
@@ -31,7 +48,7 @@ export function postSlug(post: Post): string {
   const [, ...rest] = post.id.split("/");
   const slug = rest.join("/");
   if (!slug) {
-    throw new Error(`Post ${post.id} is missing a slug`);
+    throw new MissingPostSlugError({ postId: post.id });
   }
   return slug;
 }

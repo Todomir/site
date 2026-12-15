@@ -1,5 +1,9 @@
+import { TaggedError } from "../src/lib/tagged-error.ts";
 import { frame, sourceURL } from "./templates.mjs";
 import { fitsFrame, layout } from "./shared.mjs";
+
+const PreviewAssetError = TaggedError("PreviewAssetError");
+const PreviewCaptureError = TaggedError("PreviewCaptureError");
 
 export function dataURL(blob) {
   return new Promise((resolve, reject) => {
@@ -11,7 +15,12 @@ export function dataURL(blob) {
 }
 async function fetchBlob(url) {
   const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw Error("Could not load " + url + ".");
+  if (!response.ok)
+    throw new PreviewAssetError({
+      url,
+      status: response.status,
+      message: `Could not load ${url}.`,
+    });
   return response.blob();
 }
 let fonts;
@@ -35,7 +44,10 @@ async function inlineFonts(family) {
         .getPropertyValue("src")
         .match(/url\(["']?([^"')]+)/)?.[1];
       if (!path)
-        throw Error("Could not find the " + family + " font on this page.");
+        throw new PreviewAssetError({
+          family,
+          message: `Could not find the ${family} font on this page.`,
+        });
       const src = await dataURL(
         await fetchBlob(new URL(path, sheet.href || document.baseURI)),
       );
@@ -73,9 +85,11 @@ export async function capture(e, s) {
   }
   const { root, valid } = frame(e, s);
   if (!valid)
-    throw Error(
-      "The title doesn’t fit, even at 40px. Shorten it or break it differently, then save.",
-    );
+    throw new PreviewCaptureError({
+      id: e.id,
+      message:
+        "The title doesn’t fit, even at 40px. Shorten it or break it differently, then save.",
+    });
   const host = document.createElement("div");
   host.inert = true;
   host.setAttribute("aria-hidden", "true");
@@ -86,8 +100,12 @@ export async function capture(e, s) {
   try {
     await Promise.all(
       [...root.querySelectorAll("img")].map(async (img) => {
-        await img.decode().catch(() => {
-          throw Error("Could not load " + img.src + ".");
+        await img.decode().catch((cause) => {
+          throw new PreviewAssetError({
+            url: img.src,
+            cause,
+            message: `Could not load ${img.src}.`,
+          });
         });
         img.src = await dataURL(await fetchBlob(img.currentSrc || img.src));
       }),
@@ -113,7 +131,10 @@ export async function capture(e, s) {
       view.getUint32(16) !== 2400 ||
       view.getUint32(20) !== 1260
     )
-      throw Error("The capture must be 2400×1260.");
+      throw new PreviewCaptureError({
+        id: e.id,
+        message: "The capture must be 2400×1260.",
+      });
     return png;
   } finally {
     host.remove();

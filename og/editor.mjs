@@ -1,6 +1,12 @@
+import { TaggedError } from "../src/lib/tagged-error.ts";
 import { canonical, definition, templates, layout, isMp4 } from "./shared.mjs";
 import { frame, fit, sourceURL } from "./templates.mjs";
 import { capture, dataURL } from "./capture.mjs";
+
+const PreviewApiError = TaggedError("PreviewApiError");
+const InvalidVideoError = TaggedError("InvalidVideoError");
+const UploadSizeError = TaggedError("UploadSizeError");
+const UnsavedPreviewError = TaggedError("UnsavedPreviewError");
 
 const $ = (s) => document.querySelector(s);
 const nav = $("nav"),
@@ -40,7 +46,12 @@ async function api(action, data) {
       : {},
   );
   const json = await res.json();
-  if (!res.ok) throw Error(json.error);
+  if (!res.ok)
+    throw new PreviewApiError({
+      action,
+      status: res.status,
+      message: json.error,
+    });
   return json;
 }
 const { system, entries, sources, files } = await api("state");
@@ -540,13 +551,16 @@ const size = (n) => (n / 1e6).toFixed(n < 1e5 ? 2 : 1) + " MB";
 async function sendVideo(id, file) {
   if (!file) return api("video", { id, remove: true });
   if (file.size > 8 * 1024 ** 2)
-    throw Error(
-      "Videos can be up to 8.4 MB. This one is " + size(file.size) + ".",
-    );
+    throw new UploadSizeError({
+      bytes: file.size,
+      message:
+        "Videos can be up to 8.4 MB. This one is " + size(file.size) + ".",
+    });
   if (!isMp4(new Uint8Array(await file.slice(0, 12).arrayBuffer())))
-    throw Error(
-      "That isn’t an MP4 video. Export it as MP4 (H.264) and try again.",
-    );
+    throw new InvalidVideoError({
+      message:
+        "That isn’t an MP4 video. Export it as MP4 (H.264) and try again.",
+    });
   const video = document.createElement("video");
   video.muted = true;
   video.preload = "metadata";
@@ -555,9 +569,15 @@ async function sendVideo(id, file) {
     await new Promise((resolve, reject) => {
       video.onloadedmetadata = resolve;
       video.onerror = () =>
-        reject(Error("This browser can’t read that video."));
+        reject(
+          new InvalidVideoError({
+            message: "This browser can’t read that video.",
+            cause: video.error,
+          }),
+        );
     });
-    if (!video.videoWidth) throw Error("This video has no picture.");
+    if (!video.videoWidth)
+      throw new InvalidVideoError({ message: "This video has no picture." });
     return await api(
       "video?id=" +
         id +
@@ -668,7 +688,10 @@ function page(e) {
     try {
       if (video) {
         if (!saved.has(e.id))
-          throw Error("Save this page’s image before adding a video.");
+          throw new UnsavedPreviewError({
+            id: e.id,
+            message: "Save this page’s image before adding a video.",
+          });
         const result = await sendVideo(e.id, file);
         files[e.id].video = result.bytes ?? 0;
         saved.get(e.id).video = result.video;
@@ -682,7 +705,10 @@ function page(e) {
         if (view === e.id) render();
       } else {
         if (file.size > 10 * 1024 ** 2)
-          throw Error("Images can be up to 10 MB.");
+          throw new UploadSizeError({
+            bytes: file.size,
+            message: "Images can be up to 10 MB.",
+          });
         const { source } = await api("upload", {
           name: file.name,
           data: await dataURL(file),
@@ -753,7 +779,11 @@ function page(e) {
 }
 function render() {
   if (!active() && view !== "Template") view = "All";
-  history.replaceState(null, "", location.pathname + (view === "All" ? "" : "#" + view));
+  history.replaceState(
+    null,
+    "",
+    location.pathname + (view === "All" ? "" : "#" + view),
+  );
   resize.disconnect();
   const top = nav.scrollTop;
   nav.replaceChildren();

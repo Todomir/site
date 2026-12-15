@@ -1,3 +1,4 @@
+import { requireSite } from "./site";
 import type { APIRoute } from "astro";
 import { blogPath, pagePath, ui, type Locale } from "@/i18n";
 import { fetchPostsForLocale, postSlug } from "./posts";
@@ -10,8 +11,8 @@ function xml(text: string) {
 }
 
 export function blogFeed(locale: Locale): APIRoute {
-  return async ({ site }) => {
-    if (!site) throw new Error("The RSS feed needs an absolute site URL.");
+  return async ({ site: configuredSite }) => {
+    const site = requireSite(configuredSite);
     const blog = ui(locale).blog;
     const posts = await fetchPostsForLocale(locale);
     const items = posts.map((post) => {

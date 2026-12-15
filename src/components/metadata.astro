@@ -1,13 +1,14 @@
 ---
+import { requireSite } from "@/lib/site";
 import { defaultLocale, ogLocale, pagePath, ui } from "@/i18n";
 import { author, metadataFor, siteName, type LocalizedMetadata } from "@/lib/metadata";
 
 type Props = LocalizedMetadata;
 const { title, description, locale, post, noindex } = Astro.props;
-if (!Astro.site) throw new Error("Set Astro's site URL to generate absolute metadata.");
-const metadata = noindex ? undefined : await metadataFor(Astro.site, Astro.props);
+const site = requireSite(Astro.site);
+const metadata = noindex ? undefined : await metadataFor(site, Astro.props);
 const image = metadata?.image;
-const feed = new URL(pagePath(locale, "home") + "rss.xml", Astro.site);
+const feed = new URL(pagePath(locale, "home") + "rss.xml", site);
 const fallback = metadata?.alternates.find(({ lang }) => lang === defaultLocale);
 const pageTitle = `${title} — ${siteName}`;
 ---

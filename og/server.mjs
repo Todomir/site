@@ -1,3 +1,4 @@
+import { TaggedError } from "../src/lib/tagged-error.ts";
 import {
   readFile,
   writeFile,
@@ -27,8 +28,9 @@ const size = (file) =>
     .then((s) => (s.isFile() ? s.size : 0))
     .catch(() => 0);
 const load = async () => JSON.parse(await readFile(manifest, "utf8"));
+const PreviewRequestError = TaggedError("PreviewRequestError");
 function check(ok, message, status = 400) {
-  if (!ok) throw Object.assign(new Error(message), { status });
+  if (!ok) throw new PreviewRequestError({ message, status });
 }
 async function atomic(file, data) {
   const temp = file + "." + randomUUID() + ".tmp";
@@ -390,12 +392,15 @@ export default function linkPreviews() {
             );
           next();
         } catch (e) {
-          res.statusCode = e.status || 500;
-          if (!e.status) server.config.logger.error(String(e));
+          if (e instanceof PreviewRequestError) {
+            res.statusCode = e.status;
+            return send({ error: e.message });
+          }
+          res.statusCode = 500;
+          server.config.logger.error(String(e));
           send({
-            error: e.status
-              ? e.message
-              : "The change could not be saved. Your draft is still here. Try again.",
+            error:
+              "The change could not be saved. Your draft is still here. Try again.",
           });
         }
       });
