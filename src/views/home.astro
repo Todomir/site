@@ -4,7 +4,8 @@ import WorkProjects from "@/components/work-projects.astro";
 import { currentLocale, ui } from "@/i18n";
 
 const locale = currentLocale(Astro.currentLocale);
-const t = ui(locale).home;
+const dict = ui(locale);
+const t = dict.home;
 ---
 
 <PageLayout title={t.title} description={t.metaDescription}>
@@ -21,31 +22,43 @@ const t = ui(locale).home;
 
         <p class="text-balance text-lg/[1.4] tracking-tight text-body">
           {t.beforeDecorated}
-          <span class="whitespace-nowrap italic text-lead">
-            <svg
+          <span class="whitespace-nowrap italic text-lead"
+            ><svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
               aria-hidden="true"
-              class="inline-block size-[1.2cap] align-[-0.1cap] text-glyph-warm"
+              class="mr-1 inline-block size-[1.2cap] align-[-0.1cap] text-glyph-warm"
             >
               <path d="M2 5.75Q2 3 4.25 4.5L11.25 9.25V5.75Q11.25 3 13.5 4.5L21.5 10.25Q23.5 12 21.5 13.75L13.5 19.5Q11.25 21 11.25 18.25V14.75L4.25 19.5Q2 21 2 18.25Z" />
-            </svg>
-            {t.fast}</span
-          >
-          <span class="whitespace-nowrap font-mono text-lead">
-            <svg
+            </svg>{t.fast}</span
+          >{t.betweenDecorated && ` ${t.betweenDecorated}`}
+          <span class="whitespace-nowrap font-mono text-lead"
+            ><svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
               aria-hidden="true"
-              class="inline-block size-[1.2cap] align-[-0.05cap] text-glyph-cool"
+              class="mr-1 inline-block size-[1.2cap] align-[-0.05cap] text-glyph-cool"
             >
               <path d="M7.75 11V3.75A2.25 2.25 0 0 1 12.25 3.75V8L17.5 9Q21 9.75 21 13.25V15A7.5 7.5 0 0 1 13.5 22.5H12.75Q8.75 22.5 6.5 18L3.25 11.5Q2.5 10 4 9.5Q5.25 9 6.5 10Z" />
-            </svg>
-            {t.tactile}</span
+            </svg>{t.tactile}</span
           >
-          {t.afterDecorated}
+          {t.beforeTopsort}
+          <a
+            href="https://topsort.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whitespace-nowrap font-medium text-lead transition-colors hover:text-primary-text"
+          ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              aria-hidden="true"
+              class="mr-1 inline-block size-[1.2cap] align-[-0.1cap]"
+            >
+              <path d="M15 9h34v11H38v17H26V20H15z" class="fill-[#0891b2] dark:fill-[#7cebff]" />
+              <path d="M4 26h11v11H4zm45 0h11v11H49zM15 43h34v11H15z" fill="currentColor" />
+            </svg>{t.topsort}<span class="sr-only"> {dict.chrome.opensNewTab}</span></a>{t.afterTopsort}
         </p>
       </div>
 

@@ -43,8 +43,11 @@ export type UiDictionary = {
     heading: string;
     beforeDecorated: string;
     fast: string;
+    betweenDecorated: string;
     tactile: string;
-    afterDecorated: string;
+    beforeTopsort: string;
+    topsort: string;
+    afterTopsort: string;
     cta: string;
   };
   about: {

@@ -46,23 +46,25 @@ export const en = {
     },
   },
   home: {
-    title: "Abner Rodrigues, Front-end Engineer",
+    title: "Abner Rodrigues, Design & Product Engineering",
     metaDescription:
-      "Abner Rodrigues builds fast, tactile interfaces for ad platforms and storefronts. Explore his projects and writing on web performance, motion and accessibility.",
-    heading: "I build interfaces people actually feel.",
-    beforeDecorated: `${years} years turning design files into`,
+      "Abner Rodrigues works in design and product engineering, building fast, tactile web products. Currently at Topsort, working on Auction Manager, Toppie and T-Brain.",
+    heading: "I build products people actually feel.",
+    beforeDecorated: `${years} years in design and product engineering, building`,
     fast: "fast,",
+    betweenDecorated: "",
     tactile: "tactile",
-    afterDecorated:
-      "front-end applications. For ad platforms, storefronts and small studios.",
+    beforeTopsort: "web products. Currently at",
+    topsort: "Topsort",
+    afterTopsort: ", working on Auction Manager, Toppie and T-Brain.",
     cta: "Get in touch",
   },
   about: {
     title: "About Abner Rodrigues",
     metaDescription:
-      "How Abner Rodrigues went from a Java graduation project to building web interfaces with React and working as a front-end engineer at Topsort.",
+      "How Abner Rodrigues went from a Java graduation project to design and product engineering at Topsort.",
     heading: "I almost quit before I learned the web.",
-    lede: "I'm Abner, a front-end engineer at Topsort. I enjoy building for the web, and that wasn't always true.",
+    lede: "I'm Abner, working across design and product engineering at Topsort. I enjoy building for the web, and that wasn't always true.",
     meAlt: author,
     originHeading: "How I got here",
     p1: `At 13 I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
@@ -100,24 +102,25 @@ export const en = {
       "Abner Rodrigues posing with a thumbs up with a colleague at Topsort Developer Day 2025",
     closeLead: `${years} years in,`,
     closeEm: "I'm still building on the web.",
-    closeBody: "Working on a site or web app? I'd like to hear about it.",
+    closeBody:
+      "Want to compare notes on a product or interface? Say hi.",
     cta: "Send me a message",
   },
   blog: {
-    title: "Front-end engineering blog by Abner Rodrigues",
+    title: "Blog by Abner Rodrigues",
     metaDescription:
-      "Abner Rodrigues writes about front-end engineering, from accessible web animation and UI components to building with Astro and Qwik.",
+      "Abner Rodrigues writes about design and product engineering.",
     intro:
-      "Notes on interface craft, mostly written to stop myself forgetting. I'll post here occasionally.",
+      "Notes on design and product engineering, mostly written so I don't forget what worked and what I cut.",
     back: "Back to blog",
   },
   projects: {
-    title: "Front-end work and projects by Abner Rodrigues",
+    title: "Work and projects by Abner Rodrigues",
     metaDescription:
-      "Explore Abner Rodrigues’s front-end work at Topsort and projects including Agradinho, Astromart and Leonardo Nutrition.",
+      "Abner Rodrigues’s design and product engineering work at Topsort and web projects including Agradinho, Astromart and Leonardo Nutrition.",
     heading: "Work & projects",
     intro:
-      "Full-time product work, plus freelance builds for storefronts and small studios.",
+      "Full-time design and product engineering alongside side projects and select client builds.",
     workHeading: "Work",
     projectsHeading: "Projects",
   },

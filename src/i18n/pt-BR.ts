@@ -45,23 +45,25 @@ export const ptBR = {
     },
   },
   home: {
-    title: "Abner Rodrigues, engenheiro de front-end",
+    title: "Abner Rodrigues, Design e Product Engineering",
     metaDescription:
-      "Abner Rodrigues cria interfaces rápidas e táteis para plataformas de anúncios e lojas virtuais. Veja projetos e artigos sobre desempenho, animação e acessibilidade.",
-    heading: "Eu construo interfaces que as pessoas realmente sentem.",
-    beforeDecorated: `Há ${years} anos transformando arquivos de design em`,
-    fast: "rápidas,",
-    tactile: "táteis",
-    afterDecorated:
-      "aplicações de front-end. Para plataformas de anúncios, vitrines e estúdios pequenos.",
+      "Abner Rodrigues atua em design e product engineering, criando produtos web rápidos e táteis. Hoje na Topsort, trabalhando no Auction Manager, Toppie e T-Brain.",
+    heading: "Eu construo produtos que as pessoas realmente sentem.",
+    beforeDecorated: `Há ${years} anos em design e product engineering, criando produtos web`,
+    fast: "rápidos",
+    betweenDecorated: "e",
+    tactile: "táteis.",
+    beforeTopsort: "Hoje na",
+    topsort: "Topsort",
+    afterTopsort: ", trabalhando no Auction Manager, Toppie e T-Brain.",
     cta: "Fale comigo",
   },
   about: {
     title: "Sobre Abner Rodrigues",
     metaDescription:
-      "Como Abner Rodrigues passou de um projeto de formatura em Java à criação de interfaces com React e à engenharia de front-end na Topsort.",
+      "Como Abner Rodrigues passou de um projeto de formatura em Java ao design e product engineering na Topsort.",
     heading: "Quase desisti antes de aprender web de verdade.",
-    lede: "Sou o Abner, engenheiro de front-end na Topsort. Hoje gosto muito de criar para a web, mas nem sempre foi assim.",
+    lede: "Sou o Abner, atuando em design e product engineering na Topsort. Hoje gosto muito de criar para a web, mas nem sempre foi assim.",
     meAlt: author,
     originHeading: "Como cheguei aqui",
     p1: `Aos 13 anos entrei no curso técnico do Instituto Federal da Bahia (<abbr title="Instituto Federal da Bahia">IFBA</abbr>), então já escrevia código anos antes de saber se gostava daquilo.`,
@@ -99,24 +101,25 @@ export const ptBR = {
       "Abner Rodrigues fazendo joinha com um colega no Developer Day da Topsort 2025",
     closeLead: `Há ${years} anos nessa,`,
     closeEm: "sigo construindo na web.",
-    closeBody: "Se você estiver fazendo um site ou app, me conta.",
+    closeBody:
+      "Se quiser trocar ideia sobre algum produto ou interface, me manda um oi.",
     cta: "Me manda uma mensagem",
   },
   blog: {
-    title: "Blog de front-end de Abner Rodrigues",
+    title: "Blog de Abner Rodrigues",
     metaDescription:
-      "Artigos de Abner Rodrigues sobre front-end, animações acessíveis, componentes de interface e desenvolvimento com Astro e Qwik.",
+      "Textos de Abner Rodrigues sobre design e product engineering.",
     intro:
-      "Notas sobre o ofício de interface, escritas sobretudo para eu não esquecer. Posto aqui de vez em quando.",
+      "Notas sobre design e product engineering, escritas sobretudo para eu não esquecer o que funcionou e o que cortei.",
     back: "Voltar ao blog",
   },
   projects: {
-    title: "Trabalho e projetos de front-end de Abner Rodrigues",
+    title: "Trabalho e projetos de Abner Rodrigues",
     metaDescription:
-      "Conheça o trabalho de Abner Rodrigues como engenheiro de front-end na Topsort e os projetos Agradinho, Astromart e Leonardo Nutrition.",
+      "Trabalho de Abner Rodrigues em design e product engineering na Topsort e projetos web como Agradinho, Astromart e Leonardo Nutrition.",
     heading: "Trabalho e projetos",
     intro:
-      "Trabalho de produto em tempo integral, mais builds freelance para vitrines e estúdios pequenos.",
+      "Trabalho em tempo integral com design e product engineering, projetos próprios e entregas pontuais para clientes.",
     workHeading: "Trabalho",
     projectsHeading: "Projetos",
   },
