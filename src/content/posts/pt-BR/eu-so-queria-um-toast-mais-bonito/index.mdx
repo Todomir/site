@@ -27,7 +27,7 @@ import PrimitiveApiDemo from "@/components/blog/toast-story/primitive-api-demo.a
 import DescriptionPaddingDemo from "@/components/blog/toast-story/description-padding-demo.astro";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/tooltip";
 
-Numa terça-feira cheia de coisa mais importante na fila, bati o olho numa notificação do meu próprio app e pensei: "esse toast está meio sem graça, vou dar uma polida rápida". Meia hora, no máximo.
+Numa terça-feira cheia de coisa mais importante na fila, bati o olho numa notificação do meu próprio app e pensei: "esse toast está meio sem graça, vou dar uma polida rápida". Meia hora, no máximo. Levou um dia, rodando em paralelo ao resto da fila enquanto agentes de IA tocavam a pesquisa e a implementação.
 
 Estou construindo um app desktop em Electron com design system próprio sobre [Base UI](https://base-ui.com/), aproveitando muito do trabalho do Diego Haz no [Ariakit](https://ariakit.org/). O toast antigo funcionava; só parecia improvisado perto do resto da interface.
 
@@ -111,7 +111,7 @@ Dispensar o toast da frente faz o próximo subir suave, e expandir a pilha revel
 
 O anel de contagem regressiva do BuninUX nasceu preso no botão de fechar. Bastou trocar o `×` por "Desfazer" para o relógio sumir bem quando importava, então desacoplei o anel para contornar qualquer controle que esteja no toast.
 
-O pior bug da semana foi culpa minha. Como o app roda em Electron (Chromium garantido), eu tinha ligado `interpolate-size: allow-keywords` no `:root` para animar alturas sem gambiarra. Expandir a pilha fez os cards se sobreporem.
+O pior bug do dia foi culpa minha. Como o app roda em Electron (Chromium garantido), eu tinha ligado `interpolate-size: allow-keywords` no `:root` para animar alturas sem gambiarra. Expandir a pilha fez os cards se sobreporem.
 
 Enquanto recolhida, a pilha trava os toasts de trás na altura menor do da frente. Para expandir e calcular deslocamentos, o Base UI aplica `height: auto` e lê `offsetHeight` de forma síncrona. Com `allow-keywords` global, mudar para `auto` disparava uma transição a partir da altura recolhida, então o Base UI media um toast de `60px` no meio do caminho em `46px` e empilhava o resto sobre esse número errado.
 
@@ -231,7 +231,7 @@ Bons primitivos dão o triplo do trabalho de um remendo local; quase sempre só 
 
 ## Como não se enganar quando a IA refatora seu CSS
 
-Antes da migração para o `SlotFrame`, dias de ajustes deixaram o CSS inchado. Pedi para o agente mover regras de componente para utilitários Tailwind e receitas `tv()` sobre a camada compartilhada de slots.
+Antes da migração para o `SlotFrame`, horas de ajustes deixaram o CSS inchado. Pedi para o agente mover regras de componente para utilitários Tailwind e receitas `tv()` sobre a camada compartilhada de slots.
 
 Diffs de UI feitos por IA sempre parecem limpos. Na primeira rodada ele apagou 510 linhas em 15 arquivos de CSS, mas o CSS gerado **cresceu** de `138,2 kB` para `149,1 kB` por seletores repetidos. Medir a saída, deixar só o Vite minificar para o Chromium (`−4,8 kB` de cara) e cortar regras duplicadas baixou para `137,9 kB` (`−423` linhas de CSS fonte no commit final).
 
@@ -264,4 +264,4 @@ No fim, 200 pares de capturas estabilizadas (92 do app claro/escuro + 108 do cat
 
 Ninguém vai me mandar mensagem elogiando o piso do raio concêntrico ou notando que o `×` do "Limpar tudo" fica na mesma linha dos toasts de baixo. A gente só repara nessas coisas quando faltam, quando uma tela parece meio torta sem dar para apontar exatamente o porquê.
 
-A polida de meia hora engoliu metade da minha fila da semana, mas valeu cada minuto. O desvio em si foi divertido de explorar, e o retorno fica no app inteiro: todo alerta, banner, popover ou diálogo novo já nasce com cantos concêntricos, ícones alinhados, texto que contorna ações e áreas clicáveis generosas, sem precisar reabrir essas contas de layout.
+A polida de meia hora levou um dia sem atrasar o backlog. Deixar a pesquisa e o código com agentes de IA me liberou para focar nas decisões e na verificação. O desvio em si foi divertido de explorar, e o retorno fica no app inteiro: todo alerta, banner, popover ou diálogo novo já nasce com cantos concêntricos, ícones alinhados, texto que contorna ações e áreas clicáveis generosas, sem precisar reabrir essas contas de layout.

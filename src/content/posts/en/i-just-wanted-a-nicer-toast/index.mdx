@@ -27,7 +27,7 @@ import PrimitiveApiDemo from "@/components/blog/toast-story/primitive-api-demo.a
 import DescriptionPaddingDemo from "@/components/blog/toast-story/description-padding-demo.astro";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/tooltip";
 
-On a Tuesday with plenty of real work in the queue, I glanced at a notification in my own app and thought: "this toast looks kind of sad, I'll give it a quick polish." Thirty minutes, tops.
+On a Tuesday with plenty of real work in the queue, I glanced at a notification in my own app and thought: "this toast looks kind of sad, I'll give it a quick polish." Thirty minutes, tops. It took a day, running alongside the rest of the queue while AI agents handled the research and implementation.
 
 I'm building an Electron desktop app with its own design system on [Base UI](https://base-ui.com/), leaning heavily on Diego Haz's work in [Ariakit](https://ariakit.org/). The old toast worked fine; it just looked slapped together next to the rest of the UI.
 
@@ -111,7 +111,7 @@ Dismissing the front toast slides the next one up, and expanding the stack revea
 
 The countdown ring from BuninUX started hardcoded on the close button. As soon as an Undo button replaced `×`, the timer vanished right when you needed it, so I decoupled the ring to wrap whichever control sits on the toast.
 
-The worst bug of the week was on me. Because the app ships on Electron (guaranteed Chromium), I had turned on `interpolate-size: allow-keywords` on `:root` to animate heights cleanly. Expanding the toast stack made the cards overlap.
+The worst bug of the day was on me. Because the app ships on Electron (guaranteed Chromium), I had turned on `interpolate-size: allow-keywords` on `:root` to animate heights cleanly. Expanding the toast stack made the cards overlap.
 
 While collapsed, rear toasts clamp to the front toast's shorter height. To expand and compute offsets, Base UI briefly sets `height: auto` and reads `offsetHeight` synchronously. With global `allow-keywords`, switching to `auto` started transitioning from the clamped height, so Base UI measured a `60px` toast mid-flight at `46px` and stacked the cards above it on that wrong number.
 
@@ -231,7 +231,7 @@ Good primitives take three times longer than a local patch; I usually find the r
 
 ## How not to fool yourself when AI refactors your CSS
 
-Before the `SlotFrame` migration, days of tweaking left the CSS bloated. I asked the agent to move component rules into Tailwind utilities and `tv()` recipes over the shared slot layer.
+Before the `SlotFrame` migration, hours of tweaking left the CSS bloated. I asked the agent to move component rules into Tailwind utilities and `tv()` recipes over the shared slot layer.
 
 AI UI diffs always look tidy. On the first pass the agent cut 510 lines across 15 CSS files, yet the built stylesheet **grew** from `138.2 kB` to `149.1 kB` from repeated selectors. Measuring the output, letting Vite minify once for Chromium (`−4.8 kB` alone), and trimming duplicate rules brought it down to `137.9 kB` (`−423` authored CSS lines in the final commit).
 
@@ -264,4 +264,4 @@ In the end, 200 stabilized screenshot pairs (92 app light/dark + 108 workbench) 
 
 Nobody is going to message me praising the concentric floor on an icon tile or noticing that the `×` on "Clear all" lines up with the toasts underneath. You only notice this stuff when it's missing, when a screen feels slightly off and you can't quite say why.
 
-That thirty-minute polish ate half my week's feature queue, and it was worth every minute. Falling down the rabbit hole was genuinely fun, and the payoff carries across the whole app: every new alert, banner, popover, or dialog now gets concentric corners, aligned icons, text that wraps around actions, and forgiving hitboxes for free, without having to re-solve that layout math again.
+That thirty-minute polish took a day without holding up the backlog. Letting AI agents handle the research and code left me free to steer decisions and verify the result. Falling down the rabbit hole was genuinely fun, and the payoff carries across the whole app: every new alert, banner, popover, or dialog now gets concentric corners, aligned icons, text that wraps around actions, and forgiving hitboxes for free, without having to re-solve that layout math again.
