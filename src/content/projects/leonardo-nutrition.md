@@ -3,8 +3,8 @@ title:
   en: Leonardo Nutrition
   pt-BR: Leonardo Nutrition
 description:
-  en: CMS integration and testimonials with social login for a nutritionist and dietitian in Brazil.
-  pt-BR: Integração de CMS e depoimentos com login social para um nutricionista no Brasil.
+  en: Wired up Contentful so a Brazilian nutritionist could publish and update content on his own without touching code. Also built the social-login flow for patient testimonials to keep reviews tied to real accounts.
+  pt-BR: Configurei o Contentful para um nutricionista publicar e atualizar conteúdo por conta própria, sem depender de código a cada edição. Também implementei o fluxo de depoimentos de pacientes autenticados com login social para manter as avaliações reais.
 stack:
   - React
   - TypeScript
