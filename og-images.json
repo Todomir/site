@@ -39,7 +39,7 @@
     {
       "id": "home",
       "path": "/",
-      "title": "I build interfaces people actually feel.",
+      "title": "I build products people actually feel.",
       "group": "English",
       "theme": "dark",
       "image": {
@@ -50,7 +50,7 @@
         }
       },
       "layout": "type-and-image",
-      "version": "51c1d8aaa0c1",
+      "version": "7b65b23f42da",
       "video": {
         "src": "public/og/home.mp4",
         "type": "video/mp4",
@@ -58,7 +58,7 @@
         "height": 1008,
         "version": "0f27426aaf0e"
       },
-      "savedHash": "ac4bb753"
+      "savedHash": "ea0faaff"
     },
     {
       "id": "about",
@@ -185,7 +185,7 @@
     {
       "id": "pt-br",
       "path": "/pt-BR",
-      "title": "Eu construo interfaces que as pessoas realmente sentem.",
+      "title": "Eu construo produtos que as pessoas realmente sentem.",
       "group": "Português",
       "theme": "dark",
       "image": {
@@ -196,7 +196,7 @@
         }
       },
       "layout": "type-and-image",
-      "version": "f05352bf4c05",
+      "version": "b3677feb8507",
       "video": {
         "src": "public/og/pt-br.mp4",
         "type": "video/mp4",
@@ -204,7 +204,7 @@
         "height": 1008,
         "version": "243b646a3996"
       },
-      "savedHash": "579304df"
+      "savedHash": "08f276e9"
     },
     {
       "id": "pt-br-sobre",
