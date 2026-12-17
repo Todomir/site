@@ -46,15 +46,16 @@ export const en = {
     },
   },
   home: {
-    title: "Abner Rodrigues, Design & Product Engineering",
+    title: "Abner Rodrigues, Design & Product Engineer",
     metaDescription:
-      "Abner Rodrigues works in design and product engineering, building fast, tactile web products. Currently at Topsort, working on Auction Manager, Toppie and T-Brain.",
+      "Abner Rodrigues works in front-end, building fast, tactile web products and websites across design engineering and product engineering. Currently at Topsort, working on Auction Manager, Toppie and T-Brain.",
     heading: "I build products people actually feel.",
-    beforeDecorated: `${years} years in design and product engineering, building`,
+    beforeDecorated: `${years} years in front-end, building`,
     fast: "fast,",
     betweenDecorated: "",
     tactile: "tactile",
-    beforeTopsort: "web products. Currently at",
+    beforeTopsort:
+      "web products and websites across design engineering and product engineering. Currently at",
     topsort: "Topsort",
     afterTopsort: ", working on Auction Manager, Toppie and T-Brain.",
     cta: "Get in touch",
@@ -62,9 +63,9 @@ export const en = {
   about: {
     title: "About Abner Rodrigues",
     metaDescription:
-      "How Abner Rodrigues went from a Java graduation project to design and product engineering at Topsort.",
+      "How Abner Rodrigues went from a Java graduation project to front-end, design engineering and product engineering at Topsort.",
     heading: "I almost quit before I learned the web.",
-    lede: "I'm Abner, working across design and product engineering at Topsort. I enjoy building for the web, and that wasn't always true.",
+    lede: "I'm Abner, a front-end engineer at Topsort working across design engineering and product engineering. I enjoy building for the web, and that wasn't always true.",
     meAlt: author,
     originHeading: "How I got here",
     p1: `At 13 I started a technical course at the Federal Institute of Bahia (<abbr title="Federal Institute of Bahia">IFBA</abbr>), which meant I was writing code years before I knew whether I liked it.`,
@@ -90,7 +91,7 @@ export const en = {
       "Abner Rodrigues with three InfoJr teammates on a lawn, arms around each other",
     p6: `InfoJr was volunteer work and mostly marketing pages, where I was already the one teaching. My career really took shape at <a href="https://www.kmee.com.br" target="_blank" rel="noopener noreferrer">KMEE<span class="sr-only"> (opens in a new tab)</span></a>, working on paid enterprise projects. Most of the team built UIs with Odoo templates and I was the only front-end developer with a design background, so I owned the interface end to end: designing from scratch and turning ERP screens into web apps. That forced me to grow fast. On a real-time kitchen display for TGI Fridays, I had to ship zero freezes and zero inconsistencies with React mandated, even when better tools existed. I spent much of that project pushing work straight to the DOM until React was almost just a way to use JSX as a template language. Between that work and Astromart, I learned how to scale web apps, sharpened my instinct for performance, and started feeling genuinely proud of how I solved hard problems.`,
     p7: `Around then I left UFBA. I was in computer science, and the curriculum no longer matched what I wanted or what I was already shipping every week. By then I was only part-time at KMEE, so I took on a second job in parallel at <a href="https://cleveradvertising.com" target="_blank" rel="noopener noreferrer">Clever Advertising<span class="sr-only"> (opens in a new tab)</span></a>. Both were remote during the pandemic, and I wanted to get good faster than one job would let me (and I needed the cash). That's where I started building design systems. They had a working PHP and Phalcon front-end they wanted to migrate to React while modernizing the UI. There I had to grow past designing individual screens and start thinking in systems. Keeping everything consistent and making the new components easy to use became my main priority.`,
-    p8: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a>, on the auction manager that retailers and marketplaces use to run ads on their own sites. It's still the same job: someone opens a page, and it either feels good or it doesn't.`,
+    p8: `Now I work at <a href="https://topsort.com" target="_blank" rel="noopener noreferrer">Topsort<span class="sr-only"> (opens in a new tab)</span></a> across Auction Manager, where marketplaces run ads on their own sites, Toppie, where brands and agencies manage campaigns across retailers, and T-Brain, Topsort's commerce intelligence for search and recommendations. Alongside full-time product work, I still build websites and side projects. It's the same job either way: someone opens a page, and it either feels good or it doesn't.`,
     topsortCaption: "Me and my colleagues at Topsort.",
     topsortAlt1:
       "The Topsort team grouped in front of a Developer Day 2026 backdrop",
@@ -103,24 +104,24 @@ export const en = {
     closeLead: `${years} years in,`,
     closeEm: "I'm still building on the web.",
     closeBody:
-      "Want to compare notes on a product or interface? Say hi.",
+      "Want to talk about a product, website or interface? Say hi.",
     cta: "Send me a message",
   },
   blog: {
     title: "Blog by Abner Rodrigues",
     metaDescription:
-      "Abner Rodrigues writes about design and product engineering.",
+      "Abner Rodrigues writes about front-end, design engineering and product engineering.",
     intro:
-      "Notes on design and product engineering, mostly written so I don't forget what worked and what I cut.",
+      "Notes on design engineering and product engineering, mostly written so I don't forget what worked and what I cut.",
     back: "Back to blog",
   },
   projects: {
     title: "Work and projects by Abner Rodrigues",
     metaDescription:
-      "Abner Rodrigues’s design and product engineering work at Topsort and web projects including Agradinho, Astromart and Leonardo Nutrition.",
+      "Abner Rodrigues’s front-end and product engineering work at Topsort, alongside websites and web projects including Agradinho, Astromart and Leonardo Nutrition.",
     heading: "Work & projects",
     intro:
-      "Full-time design and product engineering alongside side projects and select client builds.",
+      "Full-time front-end and product engineering at Topsort, alongside websites and side projects.",
     workHeading: "Work",
     projectsHeading: "Projects",
   },
