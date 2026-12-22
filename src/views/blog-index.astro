@@ -10,11 +10,11 @@ const posts = await fetchPostsForLocale(locale);
 ---
 
 <PageLayout title={t.title} description={t.metaDescription}>
-  <section class="flex w-full flex-col gap-6 pt-6">
+  <section class="flex w-full flex-col gap-5 pt-6">
     <h1 class="text-3xl/[1.1] font-bold tracking-tight text-heading">
       {ui(locale).chrome.nav.blog}
     </h1>
-    <p class="text-balance tracking-tight text-meta">
+    <p class="text-balance text-lg/[1.4] tracking-tight text-body">
       {t.intro}
     </p>
   </section>

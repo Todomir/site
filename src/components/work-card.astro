@@ -39,17 +39,20 @@ const range = formatDateRange(start, locale, t.present, end);
           )
         }
       </h3>
+
+      <span
+        class:list={[
+          "text-sm tracking-tight whitespace-nowrap tabular-nums",
+          /* The tint hangs past the margin so every date ends on one edge. */
+          current
+            ? "-my-0.5 -me-1.5 rounded-lg bg-live-surface px-1.5 py-0.5 text-live"
+            : "text-meta",
+        ]}>{range}</span
+      >
     </div>
 
     <p class="text-sm tracking-tight text-meta">
       {role}
-      <span aria-hidden="true" class="text-line"> - </span>
-      <span
-        class:list={[
-          "text-xs tracking-normal",
-          current && "text-live bg-live-surface px-1.5 py-0.5 rounded-lg",
-        ]}>{range}</span
-      >
     </p>
   </div>
 
