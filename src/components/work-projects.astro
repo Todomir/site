@@ -21,8 +21,8 @@ const projects = (await getCollection("projects")).sort((a, b) =>
 );
 ---
 
-<div class:list={["flex w-full flex-col", className]}>
-  <hr class="groove my-14" />
+<div data-vt-shared="work-list" class:list={["flex w-full flex-col", className]}>
+  <hr data-vt-shared="rule" class="groove my-14" />
 
   <section class="flex flex-col gap-5" aria-labelledby="work-heading">
     <h2

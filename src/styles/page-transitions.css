@@ -4,6 +4,13 @@
   }
 }
 
+/* Headings take focus after a navigation so reading starts there. They are not
+   controls, so they get no ring. */
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 ::view-transition-group(*) {
   animation-duration: 240ms;
   /* Sampled off the reference at 60fps: 46% of the travel lands in the first
@@ -51,6 +58,16 @@
   animation: none;
 }
 
+/* The less there is to move, the further it can go without shaking the whole
+   field of view. */
+:root {
+  --vt-distance: 24px;
+
+  @media (width >= 40rem) {
+    --vt-distance: 10px;
+  }
+}
+
 /* Directional page transition matching navbar section order:
    - Outgoing: glides gently in the travel direction as it fades out.
    - Incoming: enters from the opposite side after exit clears (no text overlap)
@@ -69,14 +86,14 @@
   }
   to {
     opacity: 0;
-    transform: translate3d(calc(var(--vt-dir, 1) * -10px), 0, 0);
+    transform: translate3d(calc(var(--vt-dir, 1) * var(--vt-distance) * -1), 0, 0);
   }
 }
 
 @keyframes vt-page-in {
   0% {
     opacity: 0;
-    transform: translate3d(calc(var(--vt-dir, 1) * 10px), 0, 0);
+    transform: translate3d(calc(var(--vt-dir, 1) * var(--vt-distance)), 0, 0);
   }
   45% {
     opacity: 1;
@@ -109,6 +126,21 @@
     80ms both;
 }
 
+/* The page took too long for a slide to answer the click, so it only fades in. */
+:root[data-nav-late]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-nav-late]::view-transition-new(root) {
+  animation: vt-fade-in 160ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+[data-vt-active][data-vt-shared="rule"] {
+  view-transition-name: page-rule;
+}
+[data-vt-active][data-vt-shared="work-list"] {
+  view-transition-name: work-list;
+}
 [data-vt-active] [data-vt-post="date"] {
   view-transition-name: post-date;
 }
@@ -131,14 +163,16 @@
   }
 }
 
-:root[data-blog-transition]::view-transition-old(root) {
-  animation: vt-fade-out 80ms ease-out both;
+:root[data-shared-transition]::view-transition-old(root) {
+  animation: vt-fade-out 90ms ease-out both;
 }
 
-:root[data-blog-transition]::view-transition-new(root) {
-  animation: vt-fade-in 140ms ease-out 110ms both;
+:root[data-shared-transition]::view-transition-new(root) {
+  animation: vt-fade-in 180ms ease-out 60ms both;
 }
 
+::view-transition-group(page-rule),
+::view-transition-group(work-list),
 ::view-transition-group(post-cover),
 ::view-transition-group(post-title),
 ::view-transition-group(post-description),
@@ -182,11 +216,19 @@
   animation: vt-fade-in 100ms ease-out 60ms both;
 }
 
+/* Nothing travels; the page crossfades in place. Astro turns every view
+   transition animation off here with `!important`, hence the same in return. */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
+  ::view-transition-old(*) {
+    display: none;
+  }
+
+  :root:not([data-locale-change], [data-nav-late])::view-transition-old(root) {
+    display: block;
+    animation: vt-fade-out 150ms linear both !important;
+  }
+
+  :root:not([data-locale-change])::view-transition-new(root) {
+    animation: vt-fade-in 150ms linear both !important;
   }
 }

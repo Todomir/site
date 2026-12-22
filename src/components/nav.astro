@@ -76,6 +76,15 @@ const active =
     border-radius: 1.5rem;
   }
 
+  /* Show the live dock throughout instead of crossfading two pictures of it. */
+  ::view-transition-old(nav-dock) {
+    display: none;
+  }
+
+  ::view-transition-new(nav-dock) {
+    animation: none;
+  }
+
   /* Groups stack in the order the old page captured them, which leaves the pill
      above any icon that preceded it there. Ordering them by hand keeps the
      content over the indicator whichever direction you navigate.

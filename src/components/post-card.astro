@@ -32,6 +32,7 @@ const postPath = blogPath(locale, slug);
     >
       <a
         href={postPath}
+        data-astro-prefetch="viewport"
         data-button-sound="raddy-low"
         class:list={[
           "rounded-sm transition-colors group-hover:text-primary-text",
