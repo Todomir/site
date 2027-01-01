@@ -54,8 +54,13 @@ export function postSlug(post: Post): string {
   return slug;
 }
 
+/** Drafts show up in development and stay out of production builds. */
+function fetchPosts(): Promise<Post[]> {
+  return getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft);
+}
+
 export async function fetchPostsForLocale(locale: Locale): Promise<Post[]> {
-  return (await getCollection("posts"))
+  return (await fetchPosts())
     .filter((post) => postLocale(post) === locale)
     .sort((a, b) => compareContentDates(a.data.date, b.data.date));
 }
@@ -114,12 +119,12 @@ function getLocaleHrefsFromPosts(
 export async function fetchLocaleHrefs(
   pathname: string,
 ): Promise<Record<Locale, string>> {
-  return getLocaleHrefsFromPosts(pathname, await getCollection("posts"));
+  return getLocaleHrefsFromPosts(pathname, await fetchPosts());
 }
 
 export function getBlogStaticPaths(locale: Locale) {
   return async (): Promise<BlogSlugPath[]> => {
-    const posts = await getCollection("posts");
+    const posts = await fetchPosts();
     const postsInLocale = posts.filter((post) => postLocale(post) === locale);
     const postsInOtherLocales = posts.filter(
       (post) => postLocale(post) !== locale,

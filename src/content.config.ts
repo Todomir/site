@@ -59,6 +59,7 @@ const posts = defineCollection({
       title: z.string(),
       description: z.string(),
       date: contentDate,
+      draft: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       thumbnail: z.object({
         src: image(),
