@@ -1,0 +1,105 @@
+/* What the text wears until the web fonts arrive, sized so that it takes the same
+   room. The widths come from the site's own copy: Arial and Kecal drift apart by
+   weight, so one `size-adjust` for the family would rewrap the headings. Arial
+   covers Apple and Windows, its metric twins cover Linux, Roboto covers Android.
+   Measure again when a font in `src/assets/fonts` changes. */
+@font-face {
+  font-family: "Kecal Arial";
+  font-weight: 400 499;
+  font-style: normal;
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 93.1%;
+  ascent-override: 94.03%;
+  descent-override: 24.17%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Arial";
+  font-weight: 500 599;
+  font-style: normal;
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 93.6%;
+  ascent-override: 93.53%;
+  descent-override: 24.04%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Arial";
+  font-weight: 600 900;
+  font-style: normal;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 91.0%;
+  ascent-override: 96.20%;
+  descent-override: 24.73%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Arial";
+  font-weight: 400 900;
+  font-style: italic;
+  src: local("Arial Italic"), local("Liberation Sans Italic"), local("Arimo Italic");
+  size-adjust: 102.0%;
+  ascent-override: 85.82%;
+  descent-override: 22.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Roboto";
+  font-weight: 400 499;
+  font-style: normal;
+  src: local("Roboto"), local("Roboto Regular");
+  size-adjust: 93.5%;
+  ascent-override: 93.63%;
+  descent-override: 24.06%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Roboto";
+  font-weight: 500 599;
+  font-style: normal;
+  src: local("Roboto Medium");
+  size-adjust: 94.2%;
+  ascent-override: 92.93%;
+  descent-override: 23.89%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Roboto";
+  font-weight: 600 900;
+  font-style: normal;
+  src: local("Roboto Bold");
+  size-adjust: 97.1%;
+  ascent-override: 90.15%;
+  descent-override: 23.17%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Kecal Roboto";
+  font-weight: 400 900;
+  font-style: italic;
+  src: local("Roboto Italic");
+  size-adjust: 104.6%;
+  ascent-override: 83.69%;
+  descent-override: 21.51%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Recursive Mono Menlo";
+  font-weight: 400;
+  font-style: normal;
+  src: local("Menlo Regular"), local("DejaVu Sans Mono"), local("Droid Sans Mono"), local("Liberation Mono");
+  size-adjust: 88.35%;
+  ascent-override: 99.04%;
+  descent-override: 25.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Recursive Mono Consolas";
+  font-weight: 400;
+  font-style: normal;
+  src: local("Consolas");
+  size-adjust: 96.75%;
+  ascent-override: 90.44%;
+  descent-override: 23.28%;
+  line-gap-override: 0%;
+}

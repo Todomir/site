@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "shadow-plugin/unprefixed";
 @import "@evilmartians/harmony/tailwind.css";
+@import "./font-fallbacks.css";
 @import "./page-transitions.css";
 
 /* Same two paths as `--scheme-turn` below: an explicit dark choice, or the
@@ -81,7 +82,7 @@
 }
 
 /* `inline` so the family names resolve where they are used: Astro defines these
-   variables at runtime, together with its generated metric fallbacks. */
+   variables at runtime. Their fallbacks are drawn in `font-fallbacks.css`. */
 @theme inline {
   --font-sans: var(--font-kecal);
   --font-mono: var(--font-recursive-mono);

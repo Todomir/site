@@ -57,17 +57,22 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Kecal',
       cssVariable: '--font-kecal',
+      // Drawn in `src/styles/font-fallbacks.css`. Astro's own fallback has one
+      // size for every weight and only knows Arial.
+      fallbacks: ['Kecal Arial', 'Kecal Roboto', 'sans-serif'],
+      optimizedFallbacks: false,
       options: {
         variants: [
           {
             src: ['./src/assets/fonts/Kecal.woff2'],
+            display: 'optional',
             weight: '400 700',
             style: 'normal',
           },
           // Kecal has no italic, so Recursive draws it at the same size.
           {
             src: ['./src/assets/fonts/Recursive-Italic.woff2'],
-            weight: '400 700',
+            weight: '400 500',
             style: 'italic',
           },
         ],
@@ -77,7 +82,8 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Recursive Mono',
       cssVariable: '--font-recursive-mono',
-      fallbacks: ['monospace'],
+      fallbacks: ['Recursive Mono Menlo', 'Recursive Mono Consolas', 'monospace'],
+      optimizedFallbacks: false,
       options: {
         variants: [
           {
