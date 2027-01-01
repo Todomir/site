@@ -120,10 +120,7 @@ for (const path of new Set(
   initial.set(id, canonical(e));
   entries.push(e);
 }
-await Promise.all([
-  document.fonts.load('700 150px "Bakemono Text"'),
-  document.fonts.load('500 24px "Bakemono Text"'),
-]);
+await document.fonts.load('700 150px "Kecal"');
 await document.fonts.ready;
 function change(target, values, key = "", redraw = true) {
   if (

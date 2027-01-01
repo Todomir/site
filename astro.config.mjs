@@ -55,38 +55,19 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Bakemono Text',
-      cssVariable: '--font-bakemono-text',
+      name: 'Kecal',
+      cssVariable: '--font-kecal',
       options: {
         variants: [
           {
-            src: ['./src/assets/fonts/Bakemono-Text-Regular.woff2'],
-            weight: 400,
+            src: ['./src/assets/fonts/Kecal.woff2'],
+            weight: '400 700',
             style: 'normal',
           },
+          // Kecal has no italic, so Recursive draws it at the same size.
           {
-            src: ['./src/assets/fonts/Bakemono-Text-Italic.woff2'],
-            weight: 400,
-            style: 'italic',
-          },
-          {
-            src: ['./src/assets/fonts/Bakemono-Text-Medium.woff2'],
-            weight: 500,
-            style: 'normal',
-          },
-          {
-            src: ['./src/assets/fonts/Bakemono-Text-Medium-Italic.woff2'],
-            weight: 500,
-            style: 'italic',
-          },
-          {
-            src: ['./src/assets/fonts/Bakemono-Text-Bold.woff2'],
-            weight: 700,
-            style: 'normal',
-          },
-          {
-            src: ['./src/assets/fonts/Bakemono-Text-Bold-Italic.woff2'],
-            weight: 700,
+            src: ['./src/assets/fonts/Recursive-Italic.woff2'],
+            weight: '400 700',
             style: 'italic',
           },
         ],
@@ -94,13 +75,13 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'Bakemono Mono',
-      cssVariable: '--font-bakemono-mono',
+      name: 'Recursive Mono',
+      cssVariable: '--font-recursive-mono',
       fallbacks: ['monospace'],
       options: {
         variants: [
           {
-            src: ['./src/assets/fonts/Bakemono-Mono-Regular.woff2'],
+            src: ['./src/assets/fonts/Recursive-Mono.woff2'],
             weight: 400,
             style: 'normal',
           },

@@ -4,7 +4,7 @@
     "color": "#000000",
     "domain": "abn.ooo",
     "font": {
-      "family": "Bakemono Text",
+      "family": "Kecal",
       "titleWeight": 700,
       "labelWeight": 500
     },
@@ -50,15 +50,15 @@
         }
       },
       "layout": "type-and-image",
-      "version": "7b65b23f42da",
+      "version": "9ab362a2ffa6",
       "video": {
         "src": "public/og/home.mp4",
         "type": "video/mp4",
         "width": 1920,
         "height": 1008,
-        "version": "0f27426aaf0e"
+        "version": "f33dbb48aef6"
       },
-      "savedHash": "ea0faaff"
+      "savedHash": "7a53343a"
     },
     {
       "id": "about",
@@ -74,8 +74,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "bb63b4baafdf",
-      "savedHash": "ea59842e"
+      "version": "d0c5d13f2c58",
+      "savedHash": "99bff4b7"
     },
     {
       "id": "projects",
@@ -92,8 +92,8 @@
         "columns": 1
       },
       "layout": "type-and-image",
-      "version": "052c845931e5",
-      "savedHash": "c1462a97"
+      "version": "3ec67fbe6c36",
+      "savedHash": "16c7863a"
     },
     {
       "id": "blog",
@@ -111,8 +111,8 @@
         "columns": 2
       },
       "layout": "type-and-image",
-      "version": "3243bea371d3",
-      "savedHash": "bbec427a"
+      "version": "a5a677e3d38f",
+      "savedHash": "45c4a841"
     },
     {
       "id": "blog-i-just-wanted-a-nicer-toast",
@@ -128,8 +128,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "a52790ac88a3",
-      "savedHash": "657a760c"
+      "version": "2597a44d66aa",
+      "savedHash": "147956ed"
     },
     {
       "id": "blog-why-this-site-is-astro-again",
@@ -145,8 +145,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "3564cb6007bb",
-      "savedHash": "726035e8"
+      "version": "ce2a605cb48a",
+      "savedHash": "8261909b"
     },
     {
       "id": "blog-guide-web-animations-usability",
@@ -162,8 +162,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "c0218b0d0c89",
-      "savedHash": "f87f2adf"
+      "version": "48b61d9b1032",
+      "savedHash": "f3e4e306"
     },
     {
       "id": "blog-building-fast-website-with-qwik",
@@ -179,8 +179,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "1656c5698cdc",
-      "savedHash": "f8cd1b0a"
+      "version": "25d214212691",
+      "savedHash": "ad07dabd"
     },
     {
       "id": "pt-br",
@@ -196,15 +196,15 @@
         }
       },
       "layout": "type-and-image",
-      "version": "b3677feb8507",
+      "version": "46b58633616b",
       "video": {
         "src": "public/og/pt-br.mp4",
         "type": "video/mp4",
         "width": 1920,
         "height": 1008,
-        "version": "243b646a3996"
+        "version": "1da672b0f6b6"
       },
-      "savedHash": "08f276e9"
+      "savedHash": "ca3d066a"
     },
     {
       "id": "pt-br-sobre",
@@ -220,8 +220,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "a9992d9a3449",
-      "savedHash": "dc1a78f2"
+      "version": "5e188a6ea8bd",
+      "savedHash": "dc6e13d7"
     },
     {
       "id": "pt-br-projetos",
@@ -238,8 +238,8 @@
         "columns": 1
       },
       "layout": "type-and-image",
-      "version": "ff86fb8fc2f5",
-      "savedHash": "d11e8ea2"
+      "version": "7faf787fe1a8",
+      "savedHash": "51b139f1"
     },
     {
       "id": "pt-br-blog",
@@ -257,8 +257,8 @@
         "columns": 2
       },
       "layout": "type-and-image",
-      "version": "350109dbbe7f",
-      "savedHash": "338427f2"
+      "version": "3ded3ff54f2e",
+      "savedHash": "c3671159"
     },
     {
       "id": "pt-br-blog-eu-so-queria-um-toast-mais-bonito",
@@ -274,8 +274,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "b0a5b2a1e3fd",
-      "savedHash": "d4d57ca2"
+      "version": "4b6420894e75",
+      "savedHash": "617a1cfb"
     },
     {
       "id": "pt-br-blog-por-que-este-site-e-astro-de-novo",
@@ -291,8 +291,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "f0cdae7d5bc7",
-      "savedHash": "d5652b41"
+      "version": "8893f93afdde",
+      "savedHash": "4c9cbcac"
     },
     {
       "id": "pt-br-blog-guia-usabilidade-de-animacoes-web",
@@ -308,8 +308,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "0bac004b131e",
-      "savedHash": "fec206c2"
+      "version": "089f595b0394",
+      "savedHash": "e843f757"
     },
     {
       "id": "pt-br-blog-construindo-website-rapido-com-qwik",
@@ -325,8 +325,8 @@
         }
       },
       "layout": "type-and-image",
-      "version": "82ee0b660682",
-      "savedHash": "257a93b6"
+      "version": "9e518ca5ae12",
+      "savedHash": "857de071"
     }
   ]
 }

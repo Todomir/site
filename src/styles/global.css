@@ -83,8 +83,8 @@
 /* `inline` so the family names resolve where they are used: Astro defines these
    variables at runtime, together with its generated metric fallbacks. */
 @theme inline {
-  --font-sans: var(--font-bakemono-text);
-  --font-mono: var(--font-bakemono-mono);
+  --font-sans: var(--font-kecal);
+  --font-mono: var(--font-recursive-mono);
 }
 
 /* Every colour the site paints with is named for the job it does, and each name
@@ -95,7 +95,10 @@
 @theme {
   /* The reading column, as `max-w-measure`. The nav is capped at the same value
      so the bar stays aligned with the text. */
-  --container-measure: 55ch;
+  --container-measure: 36.85em;
+
+  /* Kecal is already narrow, so this is looser than Tailwind's default. */
+  --tracking-tight: -0.015em;
 
   /* -- Surfaces, from the page backdrop upward ----------------------------- */
 
@@ -595,10 +598,7 @@ html {
      overscroll past either end of the page exposes the UA's own canvas. */
   background-color: var(--color-canvas);
   font-family: var(--font-sans);
-  font-feature-settings:
-    "ss02" 1,
-    "ss03" 1,
-    "zero" 1;
+  font-feature-settings: "zero" 1;
   scroll-padding-block-end: calc(5.5rem + env(safe-area-inset-bottom));
 
   @media (width >= 40rem) {

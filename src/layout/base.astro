@@ -20,13 +20,10 @@ const { class: className, ...metadata } = Astro.props;
     <Metadata {...metadata} />
 
     <Font
-      cssVariable="--font-bakemono-text"
-      preload={[
-        { weight: 400, style: "normal" },
-        { weight: 700, style: "normal" },
-      ]}
+      cssVariable="--font-kecal"
+      preload={[{ style: "normal" }]}
     />
-    <Font cssVariable="--font-bakemono-mono" />
+    <Font cssVariable="--font-recursive-mono" />
 
     {
       /* Inline and in the head so the stored choice is on the root before the

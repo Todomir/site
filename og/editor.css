@@ -1,17 +1,7 @@
 @font-face {
-  font-family: "Bakemono Text";
-  font-weight: 400;
-  src: url(/src/assets/fonts/Bakemono-Text-Regular.woff2);
-}
-@font-face {
-  font-family: "Bakemono Text";
-  font-weight: 500;
-  src: url(/src/assets/fonts/Bakemono-Text-Medium.woff2);
-}
-@font-face {
-  font-family: "Bakemono Text";
-  font-weight: 700;
-  src: url(/src/assets/fonts/Bakemono-Text-Bold.woff2);
+  font-family: "Kecal";
+  font-weight: 400 700;
+  src: url(/src/assets/fonts/Kecal.woff2);
 }
 .lp {
   --surface: white;
@@ -32,7 +22,7 @@
   background: var(--surface);
   color: var(--text);
   font:
-    400 14px/20px "Bakemono Text",
+    400 14px/20px "Kecal",
     system-ui,
     sans-serif;
   -webkit-font-smoothing: antialiased;
