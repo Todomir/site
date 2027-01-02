@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 
 const sender = "letter@abn.ooo";
 
@@ -6,6 +6,7 @@ export default defineConfig({
   worker: {
     name: "abn-ooo",
     compatibilityDate: "2026-12-17",
+    triggers: [triggers.fetch({ pattern: "abn.ooo/*", zone: "abn.ooo" })],
     assets: {
       notFoundHandling: "404-page",
       // Without JavaScript the letter is posted as a page visit, and those are

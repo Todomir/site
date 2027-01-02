@@ -172,6 +172,19 @@ const { class: className, ...metadata } = Astro.props;
     </script>
 
     <ClientRouter />
+
+    {
+      /* Counts visits in Cloudflare Web Analytics, with the public token the site
+        has always used. Cloudflare only accepts it from abn.ooo. */
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "ba6f3dbc516b421da0fabd5aec8bbecf"}'
+        />
+      )
+    }
   </head>
   <body
     class:list={[
