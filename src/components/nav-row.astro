@@ -23,7 +23,6 @@ const { items, active, pathname, locale } = Astro.props;
       return (
         <a
           href={href}
-          data-astro-prefetch="viewport"
           aria-label={label}
           aria-current={isCurrentPage ? "page" : undefined}
           data-button-sound={!isCurrentPage ? "popper-empty" : undefined}

@@ -24,9 +24,9 @@ const posts = await fetchPostsForLocale(locale);
 
     <ul class="flex flex-col gap-20">
       {
-        posts.map((post) => (
+        posts.map((post, index) => (
           <li>
-            <PostCard post={post} />
+            <PostCard post={post} loading={index === 0 ? "eager" : "lazy"} />
           </li>
         ))
       }

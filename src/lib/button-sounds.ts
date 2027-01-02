@@ -106,7 +106,8 @@ function fetchBytes(name: ButtonSoundName): Promise<ArrayBuffer | null> {
   const { src } = SOUNDS[name];
   let pending = rawBytesCache.get(src);
   if (!pending) {
-    pending = fetch(src)
+    // Pages come first when the network is slow.
+    pending = fetch(src, { priority: "low" })
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .catch(() => null)
       .then((bytes) => {

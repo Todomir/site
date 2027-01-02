@@ -7,9 +7,11 @@ import { postSlug, type Post } from "@/lib/posts";
 
 type Props = {
   post: Post;
+  /** The cover of a card that shows without scrolling should be "eager". */
+  loading?: "eager" | "lazy";
 };
 
-const { post } = Astro.props;
+const { post, loading = "lazy" } = Astro.props;
 const locale = currentLocale(Astro.currentLocale);
 const { title, description, date, tags, thumbnail } = post.data;
 const slug = postSlug(post);
@@ -32,7 +34,6 @@ const postPath = blogPath(locale, slug);
     >
       <a
         href={postPath}
-        data-astro-prefetch="viewport"
         data-button-sound="raddy-low"
         class:list={[
           "rounded-sm transition-colors group-hover:text-primary-text",
@@ -68,7 +69,7 @@ const postPath = blogPath(locale, slug);
       widths={[400, 640, 960]}
       sizes="(min-width: 640px) 36rem, calc(100vw - 6rem)"
       class="aspect-video w-full object-cover"
-      loading="lazy"
+      loading={loading}
     />
   </div>
 </article>

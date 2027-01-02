@@ -24,6 +24,9 @@ export default defineConfig({
   // Nothing here uses sessions, and leaving them on provisions a KV namespace.
   session: false,
 
+  // `src/lib/page-store.ts` keeps the pages instead.
+  prefetch: false,
+
   i18n: {
     defaultLocale,
     locales: locales.map(locale => locale === defaultLocale
