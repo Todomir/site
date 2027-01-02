@@ -154,6 +154,13 @@
   --color-hairline: light-dark(var(--color-stone-200), var(--color-stone-800));
 
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
+  /* The same edge drawn on an image by `image-edge`: the tint is blended into
+     the picture, the floor holds where there is nothing to tint. */
+  --color-edge-tint: light-dark(oklch(0 0 0 / 0.25), oklch(1 0 0 / 0.55));
+  --color-edge-floor: light-dark(oklch(0 0 0 / 0.03), oklch(1 0 0 / 0.07));
+  /* How much of the tint is left between the two lit corners. Only its alpha
+     counts: on paper the line is even, at night it is a glint. */
+  --color-edge-between: light-dark(oklch(0 0 0), oklch(0 0 0 / 0.4));
   --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
   /* What a raised button throws on the page below it. */
   --color-cast: light-dark(oklch(0.3 0.02 60 / 0.1), oklch(0 0 0 / 0.5));
@@ -378,6 +385,42 @@
   border: 0;
   border-top: 1px solid var(--groove-shadow);
   border-bottom: 1px solid var(--groove-highlight);
+}
+
+/* A 1px edge inside an image, in the image's own colours. The page picks the
+   line: dark on a light page, and on a dark one a rim of light that is
+   brightest at the top left and bottom right, like glass. `soft-light` fits it
+   to the image pixel by pixel, lifting dark pictures more than pale ones. It
+   can't move pure white or pure black, which is what the plain line beneath it
+   is for.
+
+   Goes on the clipped, rounded box around the image, not on the image. */
+@utility image-edge {
+  position: relative;
+  /* Blend with the image only, never with the page behind it. */
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  &::before {
+    box-shadow: inset 0 0 0 1px var(--color-edge-floor);
+  }
+  &::after {
+    box-shadow: inset 0 0 0 1px var(--color-edge-tint);
+    mask-image: linear-gradient(
+      to bottom right,
+      #000,
+      var(--color-edge-between) 35% 65%,
+      #000
+    );
+    mix-blend-mode: soft-light;
+  }
 }
 
 /* Inner pills inside the floating nav dock: held off pure white in light mode
