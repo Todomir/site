@@ -171,6 +171,15 @@ const { class: className, ...metadata } = Astro.props;
       })();
     </script>
 
+    {
+      /* On its own and ahead of the other scripts, so Astro inlines it and the
+        next pages start loading without waiting for another file. */
+    }
+    <script>
+      import { initPageStore } from "@/lib/page-store";
+      initPageStore();
+    </script>
+
     <ClientRouter />
 
     {
