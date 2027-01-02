@@ -38,8 +38,9 @@ const postPath = blogPath(locale, slug);
         class:list={[
           "rounded-sm transition-colors group-hover:text-primary-text",
           /* Stretch the link over the whole card so the image is clickable too,
-             while the accessible name stays just the title. */
-          "after:absolute after:inset-0 after:content-['']",
+             while the accessible name stays just the title. Above the cover,
+             which is a stacking context of its own. */
+          "after:absolute after:inset-0 after:z-1 after:content-['']",
         ]}
       >
         {title}
@@ -58,8 +59,8 @@ const postPath = blogPath(locale, slug);
 
   <div
     class:list={[
-      "overflow-hidden rounded-xl bg-surface",
-      "ring-1 ring-edge shadow-xl shadow-shade",
+      "image-edge overflow-hidden rounded-xl bg-surface",
+      "shadow-xl shadow-shade",
     ]}
     data-vt-post="cover"
   >
