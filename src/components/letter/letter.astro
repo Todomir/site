@@ -47,9 +47,7 @@ const transitions = {
   <p role="status" data-announcer class="sr-only"></p>
 
   {/* Where the endpoint sends the browser back to when there is no JavaScript. */}
-  <p id="message-sent" class="aftermath with-icon tracking-tight text-body"><StateIcon id="sent" state="done" />{t.sent}</p>
   <p id="message-failed" class="aftermath with-icon tracking-tight text-problem"><StateIcon id="failed" state="problem" />{t.failedBack}</p>
-  <p id="message-full" class="aftermath with-icon tracking-tight text-problem"><StateIcon id="full" state="problem" />{t.fullBack}</p>
 
   <dialog id="letter" class="letter" aria-labelledby="letter-title">
     {/* For a pointer only: the keyboard has Esc, and everyone has the button below. */}
@@ -110,6 +108,9 @@ const transitions = {
         </div>
 
         <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="turnstile" data-turnstile></div>
+        <noscript><p class="remark no-script">{t.noScript}</p></noscript>
 
         <div class="failure remark with-icon" aria-hidden="true">
           <StateIcon id="failure" still />
@@ -456,11 +457,19 @@ const transitions = {
     margin-top: var(--between);
     font-style: normal;
   }
-  .failure {
+  .failure,
+  .no-script,
+  .turnstile[data-asking] {
     margin-top: var(--between);
   }
   .failure:has(p:empty) {
     display: none;
+  }
+  /* Only a frame, so there is no text to trim nor a line to leave room for. */
+  .turnstile,
+  .turnstile :global(*) {
+    line-height: 0;
+    text-box: normal;
   }
   /* Sent again, it is out of sight but keeps its place, so the button pressed stays put. */
   form:not([data-state="failed"], [data-state="full"]) > .failure {
