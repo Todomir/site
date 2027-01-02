@@ -54,7 +54,7 @@ const MAX_PLAYBACK_DELAY_MS = 150;
 const PRESS_DURATION_S = 0.19;
 const RELEASE_OFFSET_S = 0.2;
 const RELEASE_DURATION_S = 0.79;
-const TOGGLE_RELEASE_DELAY_S = 0.09;
+const RELEASE_DELAY_S = 0.09;
 const SOUND_ATTR = "data-button-sound";
 const MUTE_KEY = "sounds-muted";
 
@@ -224,7 +224,7 @@ function playToggleCue(
     const release = playSlice(ctx, buffer, name, "release", {
       sample,
       rate,
-      delayS: TOGGLE_RELEASE_DELAY_S,
+      delayS: RELEASE_DELAY_S,
     });
 
     if (closeAfter) {
@@ -240,6 +240,7 @@ function playToggleCue(
 export function playButtonSound(
   name: ButtonSoundName,
   phase: ButtonSoundPhase,
+  delayS = 0,
 ): void {
   if (soundsMuted) return;
   const ctx = getAudioContext();
@@ -256,7 +257,7 @@ export function playButtonSound(
       ctx === audioContext &&
       performance.now() - triggeredAt <= MAX_PLAYBACK_DELAY_MS
     ) {
-      playSlice(ctx, buffer, name, phase);
+      playSlice(ctx, buffer, name, phase, { delayS });
     }
   });
 }
@@ -317,10 +318,20 @@ function prepareSound(event: Event): void {
   });
 }
 
+/* A finger landing on a button may be starting a scroll, and only the click
+   tells a tap apart. Until then the touched button waits here. */
+let touched: ReturnType<typeof resolveSoundTarget> = null;
+
 function handlePointerDown(event: PointerEvent): void {
+  touched = null;
   if (event.pointerType === "mouse" && event.button !== 0) return;
   const match = resolveSoundTarget(event.target);
   if (!match || isCheckedRadio(match.element)) return;
+
+  if (event.pointerType !== "mouse") {
+    touched = match;
+    return;
+  }
 
   const { name } = match;
   const { pointerId } = event;
@@ -346,7 +357,17 @@ function handlePointerDown(event: PointerEvent): void {
   window.addEventListener("pointercancel", onCancel);
 }
 
+function handleClick(event: MouseEvent): void {
+  if (!touched) return;
+  const { element, name } = touched;
+  touched = null;
+  if (!(event.target instanceof Node) || !element.contains(event.target)) return;
+  playButtonSound(name, "press");
+  playButtonSound(name, "release", RELEASE_DELAY_S);
+}
+
 function handleKeyDown(event: KeyboardEvent): void {
+  touched = null;
   if (event.repeat) return;
   const match = resolveSoundTarget(event.target);
   if (!match) return;
@@ -401,5 +422,7 @@ export function bindButtonSounds(): void {
   document.addEventListener("pointerover", prepareSound);
   document.addEventListener("focusin", prepareSound);
   document.addEventListener("pointerdown", handlePointerDown);
+  // Captured, so the sound starts before the button's own work.
+  document.addEventListener("click", handleClick, true);
   document.addEventListener("keydown", handleKeyDown);
 }
