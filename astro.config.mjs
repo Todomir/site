@@ -6,6 +6,7 @@ import { defaultLocale, locales, localePath, parseLocation } from './src/i18n/lo
 import linkPreviews from './og/server.mjs';
 import tailwindcss from '@tailwindcss/vite';
 
+import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
@@ -13,6 +14,15 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://abn.ooo',
   devToolbar: { enabled: false },
+
+  adapter: cloudflare({
+    // Share images and the sitemap read files from the repository.
+    prerenderEnvironment: 'node',
+    // Every page is prerendered, so Sharp keeps doing the work at build time.
+    imageService: 'compile',
+  }),
+  // Nothing here uses sessions, and leaving them on provisions a KV namespace.
+  session: false,
 
   i18n: {
     defaultLocale,

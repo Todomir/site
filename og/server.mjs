@@ -382,7 +382,9 @@ export default function linkPreviews() {
           }
           if (action === "sitemap.xml")
             return send(
-              await readFile("dist/sitemap-0.xml").catch(() => "<urlset/>"),
+              await readFile(
+                ".cloudflare/output/v1/workers/default/assets/sitemap-0.xml",
+              ).catch(() => "<urlset/>"),
               "application/xml",
             );
           if (!action)

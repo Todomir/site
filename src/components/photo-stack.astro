@@ -28,20 +28,13 @@ const keysId = `${stackId}-keys`;
 const buttonClass = [
   "relative z-10",
   "raised raised-muted-ledge flex size-9 items-center justify-center rounded-full bg-muted text-muted-label",
-  "ring ring-muted-line/20",
+  "ring-muted-line/20",
   /* A control surface, not a reading surface: a thumb working the buttons
     must never double as a scroll gesture, or every tap that lands with a
     little movement drags the page along with the photos. */
   "touch-none",
   "hover:bg-muted-hover",
-  "active:bg-muted-active active:ring-muted-line/60",
-  "data-pressed:bg-muted-active data-pressed:ring-muted-line/60",
-  "data-pressed:[--raised-travel:var(--raised-depth)]",
-  "data-pressed:[--raised-color:var(--raised-ledge-active)]",
-  "data-pressed:duration-100",
-  "dark:ring-muted-line-inverse/20",
-  "dark:active:ring-muted-line-inverse",
-  "dark:data-pressed:ring-muted-line-inverse",
+  "dark:ring-transparent",
 ];
 
 const remoteClass = [
@@ -55,9 +48,11 @@ const remoteClass = [
   "before:shadow-[inset_0_1px_0_1px_var(--color-lip),inset_0_-1px_1px_var(--color-shade)]",
 ];
 
+/* Faces and ledges together are centred in the housing, so the faces alone sit
+   half a ledge high, and the light beside them with them. */
 const wellClass = [
-  "relative flex items-center gap-1 rounded-full p-0.5 -translate-y-1",
-  "after:pointer-events-none after:absolute after:inset-0 after:translate-y-1 after:rounded-full",
+  "relative flex items-center gap-1 rounded-full p-0.5 -translate-y-0.5",
+  "after:pointer-events-none after:absolute after:inset-0 after:translate-y-0.5 after:rounded-full",
   "after:bg-canvas after:shadow-[inset_0_1px_2px_var(--color-shade)]",
 ];
 
@@ -143,7 +138,7 @@ const ledClass = [
         aria-describedby={`${liveId} ${keysId}`}
         class:list={["col-start-2 row-start-2 mt-3", ...remoteClass]}
       >
-        <span class="flex items-center gap-1" aria-hidden="true">
+        <span class="flex -translate-y-0.5 items-center gap-1" aria-hidden="true">
           <span data-remote-ir class:list={irClass} />
           <span data-remote-led class:list={ledClass} />
         </span>

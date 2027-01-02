@@ -1,0 +1,19 @@
+---
+import Letter from "@/components/letter/letter.astro";
+
+type Props = {
+  label: string;
+  /** Its colours, and its `--height` and `--px`. */
+  class: string;
+};
+
+const { label, class: look } = Astro.props;
+---
+
+<Letter
+  label={label}
+  class:list={[
+    "raised inline-flex h-(--height) w-fit cursor-pointer items-center rounded-xl px-(--px) font-medium tracking-tight",
+    look,
+  ]}
+/>

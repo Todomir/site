@@ -29,6 +29,12 @@
      including the toggle's icons, which ride it into and out of view. */
   --scheme-turn: 0;
 
+  /* A key let go: a mass on a spring, damped at 0.55. */
+  --raised-release: linear(
+    0, 0.045, 0.157, 0.308, 0.473, 0.634, 0.778, 0.898, 0.992, 1.059, 1.101,
+    1.122, 1.126, 1.119, 1.103, 1.084, 1.063, 1.043, 1.025, 1.01, 0.999, 0.991,
+    0.99, 0.995, 1
+  );
   --icon-spring: linear(
     0,
     0.011 1.1%,
@@ -45,14 +51,12 @@
     1
   );
 
-  /* How far the raised ledge travels on hover and press, and how bright its top
-     lip sits. Light is the default; dark starts from a ledge with far less room
-     beneath it, so it gets a fraction of the drop -- enough to feel the press,
-     not enough to punch a hole in the page -- and a dimmed lip, because an edge
+  /* How much the raised ledge darkens on hover, and how bright its top lip sits.
+     Light is the default; dark starts from a ledge with far less room beneath
+     it, so it gets a fraction of the drop, and a dimmed lip, because an edge
      that reads as catching the light in day reads as a seam of daylight at
      night. */
   --raised-hover-drop: 0.07;
-  --raised-active-drop: 0.32;
   --raised-highlight-lightness: 0.985;
   --raised-highlight-alpha: 80%;
 
@@ -67,7 +71,6 @@
   :root:not([data-scheme="light"]) {
     --scheme-turn: 1;
     --raised-hover-drop: 0.025;
-    --raised-active-drop: 0.06;
     --raised-highlight-lightness: 0.72;
     --raised-highlight-alpha: 25%;
   }
@@ -76,7 +79,6 @@
 :root[data-scheme="dark"] {
   --scheme-turn: 1;
   --raised-hover-drop: 0.05;
-  --raised-active-drop: 0.06;
   --raised-highlight-lightness: 1;
   --raised-highlight-alpha: 8%;
 }
@@ -120,6 +122,19 @@
   --color-inverse: light-dark(var(--color-stone-900), var(--color-stone-100));
   --color-on-inverse: light-dark(var(--color-stone-50), var(--color-stone-950));
 
+  /* The same flip as a raised button. Its lip and edge cannot be shared with
+     the pale buttons: what catches the light on paper glares on ink. */
+  --color-inverse-hover: light-dark(
+    oklch(from var(--color-stone-900) calc(l + 0.05) c h),
+    var(--color-stone-200)
+  );
+  --color-inverse-ledge: light-dark(
+    var(--color-stone-950),
+    var(--color-stone-500)
+  );
+  --color-inverse-lip: light-dark(oklch(1 0 0 / 0.14), oklch(1 0 0 / 0.7));
+  --color-inverse-line: var(--color-stone-950);
+
   /* -- Text, strongest to faintest ----------------------------------------- */
 
   --color-title: light-dark(var(--color-stone-950), var(--color-stone-50));
@@ -140,6 +155,8 @@
 
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
   --color-shade: light-dark(oklch(0 0 0 / 0.03), oklch(0 0 0 / 0.4));
+  /* What a raised button throws on the page below it. */
+  --color-cast: light-dark(oklch(0.3 0.02 60 / 0.1), oklch(0 0 0 / 0.5));
   --color-lip: light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.1));
 
   /* -- Accents -------------------------------------------------------------- */
@@ -167,15 +184,6 @@
 
   /* -- Interactive: primary and muted ---------------------------------------- */
 
-  --color-primary: light-dark(var(--color-orange-100), var(--color-orange-800));
-  --color-primary-hover: light-dark(
-    var(--color-orange-200),
-    var(--color-orange-900)
-  );
-  --color-primary-label: light-dark(
-    var(--color-orange-700),
-    var(--color-orange-100)
-  );
   --color-primary-line: light-dark(
     oklch(from var(--color-orange-500) calc(l - 0.1) calc(c + 0.08) h),
     var(--color-orange-100)
@@ -184,10 +192,10 @@
     var(--color-orange-100),
     var(--color-orange-950)
   );
-  --color-primary-ledge: light-dark(
-    oklch(from var(--color-orange-100) calc(l - 0.03) calc(c + 0.06) h),
-    var(--color-orange-900)
-  );
+
+  /* Red, and not the orange next to it, so it can't pass for the focus ring. */
+  --color-problem: light-dark(var(--color-red-700), var(--color-red-400));
+  --color-field-line: var(--color-stone-600);
 
   --color-primary-text: light-dark(
     var(--color-amber-700),
@@ -204,13 +212,9 @@
     oklch(from var(--color-stone-900) calc(l - 0.05) c h),
     var(--color-stone-50)
   );
-  --color-muted-line-inverse: light-dark(
-    var(--color-stone-50),
-    var(--color-black)
-  );
   --color-muted-ledge: light-dark(
-    var(--color-stone-300),
-    oklch(from var(--color-stone-900) calc(l - 0.07) c h)
+    oklch(from var(--color-stone-300) calc(l - 0.07) c h),
+    oklch(from var(--color-stone-900) calc(l - 0.055) c h)
   );
 
   /* -- Callouts ------------------------------------------------------------- */
@@ -248,11 +252,8 @@
   );
 }
 
-/* Travel and ledge colour are registered so they interpolate. The face
-   translate and the shadow height both read --raised-travel, so they stay
-   locked: the composite sits still and only the 3D thickness changes.
-   Transitioning box-shadow or translate on their own lets the two drift,
-   and the button appears to slide down. */
+/* Travel and ledge colour are registered so they interpolate. Everything that
+   tells the depth reads --raised-travel, so it all moves as one. */
 @property --raised-travel {
   syntax: "<length>";
   inherits: false;
@@ -265,65 +266,96 @@
   initial-value: transparent;
 }
 
-/* Tactile button: inner top highlight + a solid bottom ledge that compresses on
-   hover and bottoms out on press.
-   Only --tw-shadow is written, which paints beneath every ring layer, so the
-   border stays crisp on top of the highlight.
+/* Tactile button: a solid seen from above and in front, so two of its faces
+   show. The top one points up and carries the label; the front one points at the
+   reader. They are one body: the edge where they meet catches the light, one
+   shadow falls from both, and a press on either is a press on the button.
 
-   The ledge colour belongs to the button, not to the effect, so it has no
+   Pressed, the foot of the button stays put and the top goes down towards it,
+   label and all. The front loses what the top travels, pixel for pixel, and the
+   shadow closes in with the height. The light on the top doesn't change. A
+   line of the front is left at the bottom, where the button meets its stop.
+   Nothing moves until the button is pressed: hover only changes its colours.
+
+   `data-pressed` holds the button down after the finger has left.
+
+   The front's colour belongs to the button, not to the effect, so it has no
    default here: pair this with `raised-<color>` -- `raised raised-muted-ledge`.
-   Without one there is nothing to derive the shades from and no ledge is
-   painted, which is the intended failure. */
+   Without one no front is painted, which is the intended failure. The outline
+   of the top takes its colour from `ring-<color>`; leave the bare `ring` out,
+   as it would draw a line between the two faces. */
 @utility raised {
   --raised-depth: 4px;
-  /* Hover/press shades and the highlight are derived from the ledge color so a
+  /* The hover shade and the highlight are derived from the ledge color so a
      single color drives the whole effect. Override any of them directly; the
      per-scheme depths they read live on the root, since a number cannot ride in
      a `light-dark()` pair the way the colours do. */
   --raised-ledge-hover: oklch(
     from var(--raised-ledge) calc(l - var(--raised-hover-drop)) c h
   );
-  --raised-ledge-active: oklch(
-    from var(--raised-ledge) calc(l - var(--raised-active-drop)) c h
-  );
   --raised-highlight: oklch(
     from var(--raised-ledge) var(--raised-highlight-lightness) calc(c* 0.25) h /
       var(--raised-highlight-alpha)
   );
 
-  /* The top face travels down while the front face loses the same height,
-     keeping the composite button anchored along its bottom edge. */
+  --raised-stop: calc(var(--raised-depth) - 1px);
   --raised-travel: 0px;
-  --raised-travel-hover: calc(var(--raised-depth) / 3);
+  --raised-front: calc(var(--raised-depth) - var(--raised-travel));
   --raised-color: var(--raised-ledge);
+  /* The pseudos can't read the travel, which is registered not to inherit. */
+  --raised-top: calc(var(--raised-travel) * -1);
+  --raised-line: var(--tw-ring-color, transparent);
 
-  --tw-shadow:
-    inset 0 1px 0 1px var(--raised-highlight),
-    0 calc(var(--raised-depth) - var(--raised-travel)) 0 var(--raised-color);
   box-shadow:
-    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow);
+    inset 0 -1px 0 0 var(--raised-highlight),
+    0 var(--raised-front) 0 var(--raised-color),
+    0 calc(var(--raised-front) * 1.6) calc(var(--raised-front) * 0.75)
+      var(--color-cast);
 
-  translate: 0 var(--raised-travel);
-  transition-property: --raised-travel, --raised-color;
-  transition-timing-function: var(--default-transition-timing-function);
-  transition-duration: 300ms;
-
-  &:hover {
-    --raised-travel: var(--raised-travel-hover);
-    --raised-color: var(--raised-ledge-hover);
-    transition-duration: 200ms;
+  /* The outline of the top. It is drawn inside, so both faces are exactly as wide
+     as the body, and gives way to the lit edge on its way to the front. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--raised-line);
+    mask-image: linear-gradient(#000 45%, #0000 85%);
+  }
+  /* Where the whole body stood at rest: what can be pressed, and what the focus
+     ring goes around. The top leaves the pointer behind on its way down, and a
+     click that ends outside the button doesn't count. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: var(--raised-top) 0 calc(var(--raised-front) * -1);
+    border-radius: inherit;
   }
 
-  &:active {
-    --raised-travel: var(--raised-depth);
-    --raised-color: var(--raised-ledge-active);
-    transition-duration: 100ms;
+  translate: 0 var(--raised-travel);
+  /* Let go, it is thrown back by its spring and passes its rest a little. */
+  transition:
+    --raised-travel 320ms var(--raised-release),
+    --raised-color 200ms var(--default-transition-timing-function);
+
+  &:hover {
+    --raised-color: var(--raised-ledge-hover);
+  }
+
+  /* Pushed, it goes as fast as the finger and stops dead. */
+  &:is(:active, [data-pressed]) {
+    --raised-travel: var(--raised-stop);
+    transition-duration: 70ms, 200ms;
+    transition-timing-function: cubic-bezier(0.3, 0.5, 0.6, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0s;
+  }
+  /* High contrast drops the shadows that draw both faces. */
+  @media (forced-colors: active) {
+    outline: 1px solid;
+    outline-offset: -1px;
   }
 }
 
@@ -639,6 +671,19 @@ html {
   &:focus-visible {
     outline: 3px solid var(--focus-inner-color);
     box-shadow: 0 0 0 10px var(--focus-outer-color);
+  }
+}
+/* A raised button keeps its front while focused, and the ring goes around both
+   faces. Out here because the rule above, in no layer, beats any utility. */
+.raised:focus-visible {
+  outline: none;
+  box-shadow: revert-layer;
+
+  &::after {
+    outline: 3px solid var(--focus-inner-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 10px var(--focus-outer-color);
+    z-index: -1;
   }
 }
 *,

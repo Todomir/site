@@ -1,5 +1,6 @@
 ---
 import PageLayout from "@/layout/page.astro";
+import Contact from "@/components/contact.astro";
 import WorkProjects from "@/components/work-projects.astro";
 import { currentLocale, ui } from "@/i18n";
 
@@ -62,20 +63,10 @@ const t = dict.home;
         </p>
       </div>
 
-      <a
-        href="mailto:abnerluis1001@gmail.com"
-        data-button-sound="hi75-space"
-        class:list={[
-          "raised raised-muted-ledge w-fit rounded-xl bg-muted px-2.75 py-2 font-medium tracking-tight text-muted-label",
-          "ring ring-muted-line/20",
-          "hover:bg-muted-hover",
-          "active:bg-muted-active active:ring-muted-line/60",
-          "dark:ring-muted-line-inverse/20",
-          "dark:active:ring-muted-line-inverse",
-        ]}
-      >
-        {t.cta}
-      </a>
+      <Contact
+        label={t.cta}
+        class="raised-muted-ledge bg-muted text-muted-label ring-muted-line/20 [--height:2.125rem] [--px:0.6875rem] hover:bg-muted-hover dark:ring-transparent"
+      />
     </div>
   </section>
 

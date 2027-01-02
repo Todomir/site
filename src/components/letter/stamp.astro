@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import me from "@/assets/images/me.jpg";
+---
+
+<div class="stamp" aria-hidden="true">
+  <div><Image src={me} alt="" width={176} height={208} loading="lazy" /></div>
+  <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <circle cx="32" cy="32" r="28" />
+    <circle cx="32" cy="32" r="20" />
+    <path d="M66 18q8-6 16 0t16 0 16 0M66 32q8-6 16 0t16 0 16 0M66 46q8-6 16 0t16 0 16 0" />
+  </svg>
+</div>
+
+<style>
+  .stamp {
+    position: absolute;
+    top: 0;
+    right: var(--pad);
+    height: calc(var(--air) + var(--line) - 4px);
+    aspect-ratio: 84 / 100;
+    filter: drop-shadow(0 0 0.5px oklch(0 0 0 / 0.45))
+      drop-shadow(0 1px 1px oklch(0 0 0 / 0.12));
+  }
+  .stamp > div {
+    height: 100%;
+    padding: 7px;
+    --hole: radial-gradient(circle at center, #000 2.6px, transparent 3px);
+    background: light-dark(white, var(--color-stone-300));
+    mask:
+      var(--hole) -4px -4px / 8px 8px,
+      linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px)
+        no-repeat;
+    mask-composite: add;
+  }
+  .stamp img {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+
+  /* The postmark comes down on the stamp once the letter is delivered. */
+  .stamp svg {
+    position: absolute;
+    left: -12px;
+    top: 30px;
+    width: 120px;
+    color: var(--color-stone-950);
+    mix-blend-mode: multiply;
+    opacity: 0;
+    rotate: -12deg;
+    scale: 1.35;
+  }
+  :global(form[data-state="sent"]) .stamp svg {
+    opacity: 0.85;
+    scale: 1;
+    transition:
+      opacity 60ms,
+      scale 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(form[data-state="sent"]) .stamp svg {
+      transition: none;
+    }
+  }
+</style>
