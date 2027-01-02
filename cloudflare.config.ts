@@ -26,6 +26,7 @@ export default defineConfig({
       CONTACT_FROM: bindings.text(sender),
       // Where letters arrive. A secret, because this repository is public.
       CONTACT_TO: bindings.secret(),
+      TURNSTILE_SECRET: bindings.secret(),
     },
   },
 });

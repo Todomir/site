@@ -123,7 +123,7 @@ export const ptBR = {
     failedClosed: "Não enviada. Reabrir a mensagem",
     failedBack: "Sua mensagem não foi enviada. Volte uma página para recuperar o texto.",
     full: "Já chegaram mensagens demais hoje. Tente amanhã.",
-    fullBack: "Já chegaram mensagens demais hoje, e a sua não foi enviada. Volte uma página para recuperar o texto.",
+    noScript: "Ative o JavaScript para enviar. É assim que eu barro os robôs.",
   },
   blog: {
     title: "Blog de Abner Rodrigues",

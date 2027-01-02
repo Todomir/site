@@ -102,7 +102,7 @@ export type UiDictionary = {
     failedClosed: string;
     failedBack: string;
     full: string;
-    fullBack: string;
+    noScript: string;
   };
   blog: {
     title: string;

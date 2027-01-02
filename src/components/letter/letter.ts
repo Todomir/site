@@ -4,6 +4,7 @@ import { mask } from "torph/plugins/mask";
 import { words } from "torph/plugins/words";
 import { createMachine } from "./machine";
 import { springs } from "./springs";
+import { createTurnstile } from "./turnstile";
 
 /* The shadow reaches past the sheet itself. */
 const CLEARANCE_PX = 64;
@@ -46,6 +47,7 @@ function bind(root: HTMLElement) {
   const status = find("[role=status][data-status]");
   const fields = [...form.querySelectorAll<Field>("[required]")];
   const message = find<HTMLTextAreaElement>("textarea");
+  const turnstile = createTurnstile(find("[data-turnstile]"));
 
   /* A line that changes carries its letters over from one text to the next, unless
      given other plugins. The icon beside it, if any, goes from one shape to the
@@ -192,6 +194,8 @@ function bind(root: HTMLElement) {
       opener.focus({ preventScroll: true });
       dialog.showModal();
       fit();
+      // If it can't be reached now, sending tries again and says so.
+      turnstile.start().catch(() => {});
     }
     if (!wasVisible) side = "below";
     measure();
@@ -234,7 +238,7 @@ function bind(root: HTMLElement) {
     "idle",
     {
       idle: { on: { send: "sending" } },
-      sending: { on: { delivered: "sent", rejected: "failed", refused: "full" }, enter: post },
+      sending: { on: { delivered: "sent", rejected: "failed", refused: "full" }, enter: deliver },
       sent: {
         on: { gone: "idle", reopen: "idle" },
         enter() {
@@ -302,18 +306,22 @@ function bind(root: HTMLElement) {
     return problem === "";
   }
 
-  function post() {
-    const request = {
-      method: "POST",
-      body: new FormData(form),
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
-    };
-    void fetch(form.action, request)
-      .then(({ ok, status }) => (ok ? "delivered" : status === 429 ? "refused" : "rejected"))
+  async function post() {
+    const signal = AbortSignal.timeout(ANSWER_TIMEOUT_MS);
+    const body = new FormData(form);
+    body.set("token", await turnstile.token(signal));
+    const headers = { accept: "application/json" };
+    const { ok, status } = await fetch(form.action, { method: "POST", body, headers, signal });
+    return ok ? "delivered" : status === 429 ? "refused" : "rejected";
+  }
+
+  function deliver() {
+    void post()
       .catch(() => "rejected" as const)
       .then((answer) => {
-        if (root.isConnected) letter.send(answer);
+        if (!root.isConnected) return;
+        turnstile.renew();
+        letter.send(answer);
       });
   }
 
@@ -387,6 +395,7 @@ function bind(root: HTMLElement) {
       unbind.abort();
       letter.stop();
       button.stop();
+      turnstile.stop();
       y.destroy();
       shade.destroy();
       for (const morph of morphs) morph.destroy();

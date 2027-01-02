@@ -124,7 +124,7 @@ export const en = {
     failedClosed: "Not sent. Reopen your message",
     failedBack: "Your message wasn’t sent. Go back one page to recover it.",
     full: "Too many messages today. Try again tomorrow.",
-    fullBack: "Too many messages today, so yours wasn’t sent. Go back one page to recover it.",
+    noScript: "Turn on JavaScript to send your message. It’s how I keep robots out.",
   },
   blog: {
     title: "Blog by Abner Rodrigues",

@@ -5,6 +5,9 @@ export const prerender = false;
 
 const LIMITS = { message: 5000, email: 254 };
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+/* Cloudflare's own secret that always passes, paired with the development key. */
+const TEST_SECRET = "1x0000000000000000000000000000000AA";
 
 function readLetter(data: FormData) {
   const message = data.get("message");
@@ -13,6 +16,22 @@ function readLetter(data: FormData) {
   if (message.trim() === "" || message.length > LIMITS.message) return null;
   if (email.length > LIMITS.email || !EMAIL.test(email)) return null;
   return { message, email };
+}
+
+/** Asks Turnstile about the token. Without a clear yes, the letter doesn't go. */
+async function isPerson(token: FormDataEntryValue | null, visitor: string) {
+  if (typeof token !== "string") return false;
+  const secret = import.meta.env.DEV ? TEST_SECRET : env.TURNSTILE_SECRET;
+  const body = new URLSearchParams({ secret, response: token, remoteip: visitor });
+  try {
+    const response = await fetch(SITEVERIFY, { method: "POST", body });
+    const answer = await response.json<{ success: boolean; "error-codes"?: string[] }>();
+    if (!answer.success) console.warn("contact: turned away", answer["error-codes"]);
+    return answer.success;
+  } catch (error) {
+    console.error("contact: no answer from Turnstile", error);
+    return false;
+  }
 }
 
 /** Resolves to true only once the e-mail service has accepted the message. */
@@ -45,6 +64,8 @@ async function receive(request: Request, visitor: string) {
   const letter = readLetter(data);
   if (!letter) return 422;
 
+  if (!(await isPerson(data.get("token"), visitor))) return 403;
+
   const postbox = exports.Postbox.getByName("letters");
   const id = await postbox.admit(visitor);
   if (id === null) return 429;
@@ -56,18 +77,17 @@ async function receive(request: Request, visitor: string) {
 
 export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   const status = await receive(request, clientAddress);
-  const ok = status === 200;
 
   if (request.headers.get("accept") === "application/json") {
-    return Response.json({ ok }, { status });
+    return Response.json({ ok: status === 200 }, { status });
   }
 
-  // Without JavaScript the browser goes back to the page it came from.
+  // Without JavaScript there is no token, so the letter never goes. The browser
+  // returns to the page it came from.
   const back = new URL(request.headers.get("referer") ?? "/", url);
   const page = back.origin === url.origin ? back.pathname : "/";
-  const outcome = ok ? "sent" : status === 429 ? "full" : "failed";
   return new Response(null, {
     status: 303,
-    headers: { location: `${page}#message-${outcome}` },
+    headers: { location: `${page}#message-failed` },
   });
 };
