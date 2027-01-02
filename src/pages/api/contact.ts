@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -42,8 +42,7 @@ async function receive(data: FormData, visitor: string) {
   const letter = readLetter(data);
   if (!letter) return 422;
 
-  const { success } = await env.CONTACT_LIMIT.limit({ key: visitor });
-  if (!success) return 429;
+  if (!(await exports.Postbox.getByName("letters").admit(visitor))) return 429;
 
   return (await deliver(letter)) ? 200 : 502;
 }

@@ -1,4 +1,5 @@
-import { bindings, defineConfig, triggers } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
+import * as entrypoint from "./src/worker.ts" with { type: "cf-worker" };
 
 const sender = "letter@abn.ooo";
 
@@ -6,6 +7,8 @@ export default defineConfig({
   worker: {
     name: "abn-ooo",
     compatibilityDate: "2026-12-17",
+    entrypoint,
+    exports: { Postbox: exports.durableObject({ storage: "sqlite" }) },
     triggers: [triggers.fetch({ pattern: "abn.ooo/*", zone: "abn.ooo" })],
     assets: {
       notFoundHandling: "404-page",
@@ -23,8 +26,6 @@ export default defineConfig({
       CONTACT_FROM: bindings.text(sender),
       // Where letters arrive. A secret, because this repository is public.
       CONTACT_TO: bindings.secret(),
-      // Letters one visitor may send a minute. Room to retry, not to flood.
-      CONTACT_LIMIT: bindings.rateLimit({ namespace: "1", simple: { limit: 5, period: 60 } }),
     },
   },
 });
