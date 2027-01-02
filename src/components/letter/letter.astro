@@ -220,7 +220,7 @@ const transitions = {
   }
   /* On its way, the sheet reaches past the screen, and that is not to be scrolled. */
   .letter[data-moving] {
-    overflow-y: hidden;
+    overflow: clip;
   }
   /* `data-visible` outlives `open`, so the sheet can be seen leaving. */
   .letter:is([open], [data-visible]) {

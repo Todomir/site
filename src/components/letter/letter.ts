@@ -114,19 +114,32 @@ function bind(root: HTMLElement) {
     dialog.style.setProperty("--blur", `${clamp(shade.get()) * PAGE.blur}px`);
   }
 
-  function renderSheet() {
-    dialog.toggleAttribute("data-moving", y.get() !== 0);
-    if (reducedMotion.matches) {
-      sheet.style.transform = "none";
-      sheet.style.opacity = String(shown());
-      return;
+  /* Browsers scroll the dialog to reach what has just taken the focus, and a sheet on
+     its way would move by both. So nothing scrolls until it rests: how far down it had
+     been read is `held` meanwhile, as part of where the sheet is drawn. */
+  let held = 0;
+  function hold(isMoving: boolean) {
+    if (isMoving === "moving" in dialog.dataset) return;
+    if (isMoving) {
+      held = dialog.scrollTop;
+      dialog.scrollTop = 0;
+      dialog.dataset.moving = "";
+    } else {
+      delete dialog.dataset.moving;
+      dialog.scrollTop = held;
+      held = 0;
     }
-    sheet.style.opacity = "1";
-    sheet.style.transform = `translateY(${y.get()}px)`;
+  }
+
+  function renderSheet() {
+    hold(y.get() !== 0);
+    const offset = reducedMotion.matches ? 0 : y.get();
+    sheet.style.opacity = reducedMotion.matches ? String(shown()) : "1";
+    sheet.style.transform = `translateY(${offset - held}px)`;
   }
 
   function measure() {
-    const top = sheet.offsetTop - dialog.scrollTop;
+    const top = sheet.offsetTop - dialog.scrollTop - held;
     const distance = side === "above" ? top + sheet.offsetHeight : innerHeight - dialog.offsetTop - top;
     travel = distance + CLEARANCE_PX;
   }
@@ -170,7 +183,10 @@ function bind(root: HTMLElement) {
       title.toggleAttribute("autofocus", !canHover.matches);
       form.inert = false;
       // In place before it takes the focus, or the browser scrolls to find it.
-      if (!wasVisible) y.jump(0);
+      if (!wasVisible) {
+        held = 0;
+        y.jump(0);
+      }
       // Safari doesn't focus a button that is clicked, and the focus goes back on
       // close to wherever it was.
       opener.focus({ preventScroll: true });
