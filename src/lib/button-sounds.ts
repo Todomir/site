@@ -304,6 +304,18 @@ function isCheckedRadio(element: HTMLElement): boolean {
   );
 }
 
+/* Opening the audio device can hold the page for over 100 ms. On the press itself
+   that would swallow the button's way down, so it happens on the approach. */
+function prepareSound(event: Event): void {
+  if (soundsMuted || audioContext) return;
+  const match = resolveSoundTarget(event.target);
+  if (!match) return;
+  setTimeout(() => {
+    const ctx = soundsMuted ? null : getAudioContext();
+    if (ctx) void decodeSound(match.name, ctx);
+  });
+}
+
 function handlePointerDown(event: PointerEvent): void {
   if (event.pointerType === "mouse" && event.button !== 0) return;
   const match = resolveSoundTarget(event.target);
@@ -385,6 +397,8 @@ export function bindButtonSounds(): void {
   bound = true;
 
   document.addEventListener("astro:page-load", preloadPageSounds);
+  document.addEventListener("pointerover", prepareSound);
+  document.addEventListener("focusin", prepareSound);
   document.addEventListener("pointerdown", handlePointerDown);
   document.addEventListener("keydown", handleKeyDown);
 }

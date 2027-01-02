@@ -107,6 +107,23 @@ export const en = {
       "Want to talk about a product, website or interface? Say hi.",
     cta: "Send me a message",
   },
+  letter: {
+    greeting: "Hi, Abner!",
+    message: "Message",
+    missingMessage: "Write a message before sending.",
+    email: "Your email",
+    emailExample: "you@email.com",
+    missingEmail: "Add your email so I can reply.",
+    invalidEmail: "Use an email like you@email.com.",
+    send: "Send message",
+    sending: "Sending",
+    sentLabel: "Sent",
+    close: "Close",
+    sent: "Thanks, I got your message.",
+    failed: "Your message wasn’t sent. Try again.",
+    failedClosed: "Not sent. Reopen your message",
+    failedBack: "Your message wasn’t sent. Go back one page to recover it.",
+  },
   blog: {
     title: "Blog by Abner Rodrigues",
     metaDescription:

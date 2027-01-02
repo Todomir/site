@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import PageLayout from "@/layout/page.astro";
+import Contact from "@/components/contact.astro";
 import PhotoStack from "@/components/photo-stack.astro";
 import {
   Tooltip,
@@ -159,19 +160,9 @@ const t = ui(locale).about;
       {t.closeBody}
     </p>
 
-    <a
-      href="mailto:abnerluis1001@gmail.com"
-      data-button-sound="hi75-space"
-      class:list={[
-        "raised raised-primary-ledge inline-flex min-h-10 w-fit items-center rounded-xl bg-primary px-3.5 font-medium tracking-tight text-primary-label",
-        "ring ring-primary-line/35",
-        "hover:bg-primary-hover",
-        "active:bg-primary-active active:ring-primary-line/80",
-        "dark:ring-primary-line-inverse/40",
-        "dark:active:ring-primary-line-inverse",
-      ]}
-    >
-      {t.cta}
-    </a>
+    <Contact
+      label={t.cta}
+      class="raised-inverse-ledge bg-inverse text-on-inverse ring-inverse-line [--height:2.5rem] [--px:0.875rem] [--raised-highlight:var(--color-inverse-lip)] hover:bg-inverse-hover dark:ring-transparent"
+    />
   </section>
 </PageLayout>

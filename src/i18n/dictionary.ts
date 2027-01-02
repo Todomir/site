@@ -85,6 +85,23 @@ export type UiDictionary = {
     closeBody: string;
     cta: string;
   };
+  letter: {
+    greeting: string;
+    message: string;
+    missingMessage: string;
+    email: string;
+    emailExample: string;
+    missingEmail: string;
+    invalidEmail: string;
+    send: string;
+    sending: string;
+    sentLabel: string;
+    close: string;
+    sent: string;
+    failed: string;
+    failedClosed: string;
+    failedBack: string;
+  };
   blog: {
     title: string;
     metaDescription: string;

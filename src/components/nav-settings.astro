@@ -100,7 +100,7 @@ const t = ui(locale).chrome;
   }
 
   dialog::backdrop { background: rgb(0 0 0 / 0.24); }
-  :global(html):has(dialog[open]) { overflow: hidden; }
+  :global(html):has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
   header {
     position: relative;

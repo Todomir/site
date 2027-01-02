@@ -1,0 +1,544 @@
+---
+import { spring } from "motion";
+import StateIcon from "./state-icon.astro";
+import Stamp from "./stamp.astro";
+import { springs } from "./springs";
+import { currentLocale, ui } from "@/i18n";
+
+type Props = {
+  label: string;
+  class?: astroHTML.JSX.HTMLAttributes["class:list"];
+};
+
+const { label, class: className } = Astro.props;
+const t = ui(currentLocale(Astro.currentLocale)).letter;
+
+const toCss = ({ visualDuration, bounce }: (typeof springs)["enter"]) =>
+  spring(visualDuration, bounce).toString();
+const transitions = {
+  "--enter": toCss(springs.enter),
+  "--exit": toCss(springs.exit),
+  "--page": toCss(springs.page),
+  "--text": toCss(springs.text),
+  "--icon": toCss(springs.icon),
+};
+---
+
+<div data-letter style={transitions}>
+  <button
+    type="button"
+    data-opener
+    data-state="idle"
+    aria-haspopup="dialog"
+    command="show-modal"
+    commandfor="letter"
+    data-button-sound="hi75-space"
+    class:list={className}
+  >
+    <span class="with-icon">
+      <StateIcon id="opener" />
+      <span
+        data-label
+        data-idle={label}
+        data-sent={t.sent}
+        data-failed={t.failedClosed}>{label}</span>
+    </span>
+  </button>
+  <p role="status" data-announcer class="sr-only"></p>
+
+  {/* Where the endpoint sends the browser back to when there is no JavaScript. */}
+  <p id="message-sent" class="aftermath with-icon tracking-tight text-body"><StateIcon id="sent" state="done" />{t.sent}</p>
+  <p id="message-failed" class="aftermath with-icon tracking-tight text-problem"><StateIcon id="failed" state="problem" />{t.failedBack}</p>
+
+  <dialog id="letter" class="letter" aria-labelledby="letter-title">
+    {/* For a pointer only: the keyboard has Esc, and everyone has the button below. */}
+    <form method="dialog" class="scrim" data-scrim aria-hidden="true">
+      <button tabindex="-1"></button>
+    </form>
+
+    <div data-sheet class="sheet bg-surface ring-1 ring-edge shadow-xl shadow-shade">
+      <form data-contact method="post" action="/api/contact">
+        <div class="top" data-grab>
+          <h1 id="letter-title" tabindex="-1" class="text-heading">{t.greeting}</h1>
+          <Stamp />
+        </div>
+
+        <div class="entry">
+          <label for="letter-message" class="text-heading">{t.message}</label>
+          <div class="field message">
+            <div class="rules" aria-hidden="true"><span></span></div>
+            <textarea
+              id="letter-message"
+              name="message"
+              required
+              autofocus
+              maxlength="5000"
+              aria-invalid="false"
+              aria-describedby="letter-message-error"
+              data-missing={t.missingMessage}></textarea>
+          </div>
+          <div class="remark with-icon">
+            <StateIcon id="message" still />
+            <p id="letter-message-error"></p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <label for="letter-email" class="text-heading">{t.email}</label>
+          <input
+            id="letter-email"
+            class="field"
+            name="email"
+            type="email"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            maxlength="254"
+            enterkeyhint="send"
+            placeholder={t.emailExample}
+            aria-invalid="false"
+            aria-describedby="letter-email-error"
+            data-missing={t.missingEmail}
+            data-invalid={t.invalidEmail}
+          />
+          <div class="remark with-icon">
+            <StateIcon id="email" still />
+            <p id="letter-email-error"></p>
+          </div>
+        </div>
+
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="failure remark with-icon" aria-hidden="true">
+          <StateIcon id="failure" still />
+          <p data-failure data-failed={t.failed}></p>
+        </div>
+        <p role="status" data-status class="sr-only"></p>
+        <div class="foot">
+          <button
+            type="submit"
+            data-send
+            data-button-sound="hi75-space"
+            class:list={[
+              "raised raised-inverse-ledge inline-flex h-(--height) w-fit cursor-pointer items-center rounded-xl bg-inverse px-(--px) font-medium [--height:2.5rem] [--px:0.875rem] tracking-tight text-on-inverse",
+              "ring-inverse-line [--raised-highlight:var(--color-inverse-lip)] dark:ring-transparent",
+              "hover:bg-inverse-hover data-pressed:bg-inverse-hover",
+            ]}
+          >
+            <span class="with-icon">
+              <StateIcon id="send" />
+              <span data-label data-idle={t.send} data-sending={t.sending} data-sent={t.sentLabel}>{t.send}</span>
+            </span>
+          </button>
+          <button
+            formmethod="dialog"
+            formnovalidate
+            data-button-sound="hi75-space"
+            class="raised raised-muted-ledge inline-flex h-(--height) w-fit cursor-pointer items-center rounded-xl bg-muted px-(--px) font-medium [--height:2.5rem] [--px:0.875rem] tracking-tight text-muted-label ring-muted-line/20 hover:bg-muted-hover dark:ring-transparent"
+          >{t.close}</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import "./letter.ts";
+</script>
+
+<style>
+  /* Whole lines: the icon is placed by `lh`, so the leading has to be there. */
+  .with-icon {
+    display: flex;
+    align-items: flex-start;
+  }
+  .with-icon > :global(*) {
+    text-box: normal;
+  }
+  /* In a button the icon is as far from the side as from the top, and a little
+     closer to its text than the text is to the other side. Both follow from the
+     button's own `--height` and `--px`, as in Ariakit's slots.
+     https://github.com/ariakit/ariakit/tree/main/packages/ariakit-ui */
+  button > .with-icon > :global([data-icon]:not([data-icon="none"])) {
+    margin-inline: calc((var(--height) - var(--size)) / 2 - var(--px)) calc(0.8 * var(--px) - 0.15em);
+  }
+  /* A longer text arrives before the button has grown to hold it. */
+  button > .with-icon {
+    clip-path: inset(-0.5rem calc(1px - var(--px)));
+  }
+
+  /* No state is told by colour alone: each has its words and its own shape. */
+  .remark {
+    font: 400 0.875rem / var(--small) var(--font-sans);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-problem);
+  }
+  .remark:has(p:empty) > :global(*) {
+    display: none;
+  }
+  .entry > .remark {
+    min-height: var(--note);
+  }
+  .entry > .remark > :global(*) {
+    margin-top: var(--within);
+  }
+
+  .aftermath {
+    display: none;
+    margin-top: 1.25rem;
+    scroll-margin-top: 50svh;
+  }
+  .aftermath:target {
+    display: flex;
+  }
+
+  /* The dialog is the whole screen, or what a touch keyboard leaves of it; the
+     sheet moves inside it. */
+  .letter {
+    position: fixed;
+    inset: var(--screen-top, 0) 0 auto;
+    z-index: 50;
+    width: 100%;
+    max-width: none;
+    height: var(--screen, 100dvh);
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    color: inherit;
+    background: none;
+    outline: none;
+  }
+  .letter::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: none;
+    backdrop-filter: none;
+  }
+  /* On its way, the sheet reaches past the screen, and that is not to be scrolled. */
+  .letter[data-moving] {
+    overflow-y: hidden;
+  }
+  /* `data-visible` outlives `open`, so the sheet can be seen leaving. */
+  .letter:is([open], [data-visible]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+  }
+  .letter:not([open]) {
+    pointer-events: none;
+  }
+  .letter:not([open]) .sheet {
+    pointer-events: auto;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    opacity: 0.36;
+    background: var(--color-stone-950);
+  }
+  .scrim button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+  }
+  .letter[data-js]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: blur(var(--blur, 0px));
+  }
+
+  .sheet {
+    position: relative;
+    width: min(27rem, 100%);
+    border-radius: 4px;
+  }
+  .letter[data-visible] .sheet {
+    will-change: transform;
+  }
+
+  .sheet > form {
+    --pad: clamp(16px, 5vw, 24px);
+    --line: 2rem;
+    --control: 2.75rem;
+    --inset: 12px;
+    --edge: 1px;
+    /* What belongs to a field is `--within` of it; the next one is `--between` away. */
+    --within: 8px;
+    --between: clamp(16px, var(--screen, 100dvh) / 24, 24px);
+    --small: 1.3125rem;
+    /* What is left once every part has its least. A low screen first has less paper
+       above the greeting and fewer lines to write on, and then no line kept for
+       the problems, which push the rest down if they come. */
+    --room: calc(
+      var(--screen, 100dvh) - 32px - 2 * var(--pad) - var(--line) - 2 *
+        (var(--small) + var(--within)) - 2.5 * var(--between) - 2 * var(--control) - 10px
+    );
+    --note: clamp(0px, (var(--room) - 4 * var(--line)) / 2, var(--small) + var(--within));
+    --air: clamp(var(--line), var(--room) - 3 * var(--line) - 2 * var(--note), 2 * var(--line));
+    padding: var(--pad);
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: var(--line);
+  }
+
+  .sheet ::placeholder {
+    color: var(--color-meta);
+    opacity: 1;
+  }
+
+  .top {
+    position: relative;
+    /* To the edges of the paper, where the postmark ends. */
+    margin-inline: calc(-1 * var(--pad));
+    padding: var(--air) var(--pad) 0;
+    overflow-x: clip;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .top h1 {
+    line-height: inherit;
+    text-box: normal;
+    outline: none;
+    box-shadow: none;
+  }
+  .sheet[data-dragging],
+  .sheet[data-dragging] .top {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .entry {
+    margin-top: var(--between);
+  }
+  .top + .entry {
+    margin-top: calc(var(--between) / 2);
+  }
+  .entry > label {
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--within);
+    font: 500 0.875rem / var(--small) var(--font-sans);
+    letter-spacing: var(--tracking-tight);
+    text-box: normal;
+  }
+
+  /* A field is a box cut into the paper. Its edge tells whether there is a problem,
+     and the site's focus ring goes around it, so the two are never the same line. */
+  .field {
+    display: block;
+    width: 100%;
+    border: var(--edge) solid var(--color-field-line);
+    border-radius: 12px;
+    color: var(--color-heading);
+    background: var(--color-canvas);
+  }
+  .field:hover {
+    border-color: var(--color-meta);
+  }
+  .field:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+    --edge: 2px;
+    border-color: var(--color-problem);
+  }
+  .message:has(:focus-visible) {
+    outline: 3px solid var(--focus-inner-color);
+    box-shadow: 0 0 0 10px var(--focus-outer-color);
+  }
+  input.field {
+    height: var(--control);
+    /* Scrolled into sight, it brings the line for its problem along. */
+    scroll-margin-bottom: calc(2 * var(--within) + var(--small));
+    padding: 0 calc(var(--inset) - var(--edge));
+    font: 400 1rem/1.5 var(--font-sans);
+    text-box: normal;
+  }
+
+  /* The writing area is a grid of lines: one `lh`, in the letter's own hand. The
+     text and its rules scroll as one. */
+  .message {
+    --rule: var(--color-line);
+    /* How far below the baseline the rule runs. */
+    --drop: 2px;
+    --ruling: linear-gradient(var(--rule) 1px, transparent 0);
+    display: grid;
+    grid-template-rows: minmax(max-content, 1fr);
+    box-sizing: content-box;
+    width: auto;
+    height: round(
+      down,
+      clamp(3 * var(--line), var(--room) - var(--air) - 2 * var(--note), 8 * var(--line)),
+      var(--line)
+    );
+    padding: calc(5px - var(--edge)) calc(var(--inset) - var(--edge));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .message > :is(textarea, .rules) {
+    grid-area: 1 / 1;
+  }
+  /* A strut in the letter's hand finds the baseline the rules run under. No font
+     metric is written down, so a font can change without leaving its line. */
+  .rules {
+    display: flex;
+    align-items: baseline;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .rules::before {
+    content: "\200b";
+    width: 0;
+    text-box: normal;
+  }
+  .rules > span {
+    flex: 0 0 100%;
+    position: relative;
+    top: calc(1px + var(--drop));
+    height: 1px;
+  }
+  .rules > span::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    /* 5,000 characters are 5,001 lines at most; `.rules` cuts the rest. */
+    height: 5001lh;
+    background-image: var(--ruling);
+    background-size: 100% 1lh;
+  }
+  .message > textarea {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    resize: none;
+    field-sizing: content;
+    /* `.message` is the one that scrolls, even if a tall font spills over. */
+    overflow: clip;
+    background: none;
+    text-box: normal;
+    /* The ring is around the whole box. */
+    outline: none;
+    box-shadow: none;
+  }
+  /* A textarea that can't grow scrolls by itself, so it carries its own rules.
+     They can't see its baseline: half the line plus half a capital is close. */
+  @supports not (field-sizing: content) {
+    .rules {
+      display: none;
+    }
+    .message > textarea {
+      height: 100%;
+      overflow: hidden auto;
+      background-image: var(--ruling);
+      background-position: 0 calc((1lh + 1cap) / 2 + var(--drop));
+      background-size: 100% 1lh;
+      background-attachment: local;
+    }
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-height: var(--control);
+    margin-top: var(--between);
+    font-style: normal;
+  }
+  .failure {
+    margin-top: var(--between);
+  }
+  .failure:has(p:empty) {
+    display: none;
+  }
+  /* Sent again, it is out of sight but keeps its place, so the button pressed stays put. */
+  form:not([data-state="failed"]) > .failure {
+    visibility: hidden;
+  }
+  .failure:not(:has(p:empty)) ~ .foot {
+    margin-top: 12px;
+  }
+  /* While one is held down the other goes with it, so their words keep one line. */
+  .foot:has(> [data-pressed]) > :global(*) {
+    --raised-travel: var(--raised-stop);
+  }
+  .foot > :global(*) {
+    line-height: 1.5;
+    text-box: normal;
+  }
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+  }
+
+  /* High contrast drops shadows and repaints backgrounds: the paper needs an edge
+     and the rules a colour that survives. */
+  @media (forced-colors: active) {
+    .sheet {
+      outline: 1px solid;
+    }
+    .scrim,
+    .rules {
+      forced-color-adjust: none;
+    }
+    .message {
+      --rule: CanvasText;
+    }
+  }
+
+  /* Without JavaScript the same springs are plain transitions. */
+  .letter:not([data-js]) {
+    transition: display var(--page), overlay var(--page);
+    transition-behavior: allow-discrete;
+  }
+  .letter:not([data-js]) .sheet {
+    translate: 0 100dvh;
+    transition: translate var(--exit);
+  }
+  .letter:not([data-js]) .scrim {
+    opacity: 0;
+    transition: opacity var(--page);
+  }
+  .letter:not([data-js])[open] .sheet {
+    translate: 0;
+    transition: translate var(--enter);
+  }
+  .letter:not([data-js])[open] .scrim {
+    opacity: 0.36;
+  }
+  .letter:not([data-js])[open] {
+    animation: no-scroll 600ms;
+  }
+  @keyframes no-scroll {
+    from,
+    to {
+      /* Not `hidden`, which the browser still scrolls to reach what it focuses. */
+      overflow: clip;
+    }
+  }
+  @starting-style {
+    .letter:not([data-js])[open] .sheet {
+      translate: 0 100dvh;
+    }
+    .letter:not([data-js])[open] .scrim {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .letter:not([data-js]),
+    .letter:not([data-js]) :is(.sheet, .scrim) {
+      transition: none;
+    }
+  }
+</style>

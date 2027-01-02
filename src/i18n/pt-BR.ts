@@ -106,6 +106,23 @@ export const ptBR = {
       "Se quiser trocar ideia sobre um produto, site ou interface, me manda um oi.",
     cta: "Me manda uma mensagem",
   },
+  letter: {
+    greeting: "Oi, Abner!",
+    message: "Mensagem",
+    missingMessage: "Escreva uma mensagem antes de enviar.",
+    email: "Seu e-mail",
+    emailExample: "voce@email.com",
+    missingEmail: "Deixe seu e-mail para eu responder.",
+    invalidEmail: "Use um e-mail como voce@email.com.",
+    send: "Enviar mensagem",
+    sending: "Enviando",
+    sentLabel: "Enviada",
+    close: "Fechar",
+    sent: "Valeu, recebi sua mensagem.",
+    failed: "Não deu para enviar. Tente de novo.",
+    failedClosed: "Não enviada. Reabrir a mensagem",
+    failedBack: "Sua mensagem não foi enviada. Volte uma página para recuperar o texto.",
+  },
   blog: {
     title: "Blog de Abner Rodrigues",
     metaDescription:
