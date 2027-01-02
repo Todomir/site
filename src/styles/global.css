@@ -156,8 +156,8 @@
   --color-edge: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
   /* The same edge drawn on an image by `image-edge`: the tint is blended into
      the picture, the floor holds where there is nothing to tint. */
-  --color-edge-tint: light-dark(oklch(0 0 0 / 0.6), oklch(1 0 0 / 0.9));
-  --color-edge-floor: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.1));
+  --color-edge-tint: light-dark(oklch(0 0 0 / 0.25), oklch(1 0 0 / 0.55));
+  --color-edge-floor: light-dark(oklch(0 0 0 / 0.03), oklch(1 0 0 / 0.07));
   /* How much of the tint is left between the two lit corners. Only its alpha
      counts: on paper the line is even, at night it is a glint. */
   --color-edge-between: light-dark(oklch(0 0 0), oklch(0 0 0 / 0.4));

@@ -1,8 +1,8 @@
 # A lock-screen edge for the thumbnails
 
-**What shipped: `soft-light` in both schemes**, after rendering the candidates on the real thumbnails. Light mode has an even black line at 0.6. Dark mode has a white rim at 0.9 in the two lit corners and 0.36 between them. The floor is black 0.06 or white 0.1. It differs from the recommendation below in two ways:
+**What shipped: `soft-light` in both schemes**, after rendering the candidates on the real thumbnails. Light mode has an even black line at 0.25. Dark mode has a white rim at 0.55 in the two lit corners and 0.22 between them. The floor is black 0.03 or white 0.07. The first version was about twice as strong and was toned down to be more subtle. It differs from the recommendation below in two ways:
 
-- **Dark:** `plus-lighter` turned the rim on the pastel covers nearly white. `soft-light` stayed calm there and looked about as bright on the near-black screenshots.
+- **Dark:** `plus-lighter` turned the rim on the pastel covers nearly white. `soft-light` stayed calm there. At its first strength it looked about as bright on the near-black screenshots.
 - **Light:** there are no lit corners. A white rim, tried with `plus-lighter`, disappeared into the pale page. White corners with `overlay` were not rendered.
 
 The rest of this file is the research as written before those renders.
