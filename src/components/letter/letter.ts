@@ -210,7 +210,7 @@ function bind(root: HTMLElement) {
     // No longer modal but still in sight, where nobody should tab into it.
     form.inert = true;
     // A letter on its way still has an answer to give, and the button waits for it.
-    if (letter.state === "idle" || letter.state === "failed") button.send("close");
+    if (letter.state !== "sending" && letter.state !== "sent") button.send("close");
     const hide = () => {
       if (isGone() && shade.get() === 0) delete dialog.dataset.visible;
     };
@@ -221,12 +221,20 @@ function bind(root: HTMLElement) {
     recede(0, hide);
   }
 
+  /* Not sent: the text is still there to send again. */
+  const unsent = {
+    on: { send: "sending" },
+    enter() {
+      if (!dialog.open) button.send("warn");
+    },
+  } as const;
+
   /* What has become of the letter. */
   const letter = createMachine(
     "idle",
     {
       idle: { on: { send: "sending" } },
-      sending: { on: { delivered: "sent", rejected: "failed" }, enter: post },
+      sending: { on: { delivered: "sent", rejected: "failed", refused: "full" }, enter: post },
       sent: {
         on: { gone: "idle", reopen: "idle" },
         enter() {
@@ -240,22 +248,18 @@ function bind(root: HTMLElement) {
           };
         },
       },
-      failed: {
-        on: { send: "sending" },
-        enter() {
-          if (!dialog.open) button.send("warn");
-        },
-      },
+      failed: unsent,
+      full: unsent,
     },
     (state) => {
-      const shapes = { idle: "none", sending: "busy", sent: "done", failed: "none" } as const;
+      const shapes = { idle: "none", sending: "busy", sent: "done", failed: "none", full: "none" } as const;
       const isBusy = state === "sending" || state === "sent";
       form.dataset.state = state;
       for (const field of fields) field.readOnly = isBusy;
       sendButton.setAttribute("aria-disabled", String(isBusy));
       sendButton.toggleAttribute("data-pressed", isBusy);
       saySend(sendLabel.dataset[state] ?? sendLabel.dataset.idle, shapes[state]);
-      if (state === "idle" || state === "failed") sayFailure(failure.dataset[state]);
+      if (!isBusy) sayFailure(failure.dataset[state]);
       status.textContent = failure.dataset[state] ?? (state === "sending" ? (sendLabel.dataset.sending ?? "") : "");
     },
   );
@@ -306,9 +310,10 @@ function bind(root: HTMLElement) {
       signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     };
     void fetch(form.action, request)
-      .then((response) => response.ok, () => false)
-      .then((ok) => {
-        if (root.isConnected) letter.send(ok ? "delivered" : "rejected");
+      .then(({ ok, status }) => (ok ? "delivered" : status === 429 ? "refused" : "rejected"))
+      .catch(() => "rejected" as const)
+      .then((answer) => {
+        if (root.isConnected) letter.send(answer);
       });
   }
 

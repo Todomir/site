@@ -35,20 +35,27 @@ async function deliver({ message, email }: { message: string; email: string }) {
 }
 
 /** Handles one submission and gives back the status it deserves. */
-async function receive(data: FormData, visitor: string) {
+async function receive(request: Request, visitor: string) {
+  const data = await request.formData().catch(() => null);
+  if (!data) return 400;
+
   // A filled honeypot gets the same answer as a real message.
   if (data.get("website")) return 200;
 
   const letter = readLetter(data);
   if (!letter) return 422;
 
-  if (!(await exports.Postbox.getByName("letters").admit(visitor))) return 429;
+  const postbox = exports.Postbox.getByName("letters");
+  const id = await postbox.admit(visitor);
+  if (id === null) return 429;
 
-  return (await deliver(letter)) ? 200 : 502;
+  if (await deliver(letter)) return 200;
+  await postbox.release(id);
+  return 502;
 }
 
 export const POST: APIRoute = async ({ request, url, clientAddress }) => {
-  const status = await receive(await request.formData(), clientAddress);
+  const status = await receive(request, clientAddress);
   const ok = status === 200;
 
   if (request.headers.get("accept") === "application/json") {
@@ -58,8 +65,9 @@ export const POST: APIRoute = async ({ request, url, clientAddress }) => {
   // Without JavaScript the browser goes back to the page it came from.
   const back = new URL(request.headers.get("referer") ?? "/", url);
   const page = back.origin === url.origin ? back.pathname : "/";
+  const outcome = ok ? "sent" : status === 429 ? "full" : "failed";
   return new Response(null, {
     status: 303,
-    headers: { location: `${page}#message-${ok ? "sent" : "failed"}` },
+    headers: { location: `${page}#message-${outcome}` },
   });
 };

@@ -1,8 +1,18 @@
 import { DurableObject } from "cloudflare:workers";
 
-const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
-const LIMITS = { visitorPerMinute: 5, everyonePerDay: 50 };
+const DAY = 24 * 60 * 60_000;
+/* One visitor alone can't use up the room that everyone shares. */
+const LIMITS = { visitorPerDay: 5, everyonePerDay: 50 };
+
+/** An IPv6 connection owns a whole /64, so its first half is what tells visitors apart. */
+function household(address: string) {
+  if (!address.includes(":")) return address;
+  const [head = "", tail = ""] = address.split("::");
+  const groups = head.split(":").filter(Boolean);
+  const rest = tail.split(":").filter(Boolean);
+  while (groups.length + rest.length < 8) groups.push("0");
+  return [...groups, ...rest].slice(0, 4).join(":");
+}
 
 /**
  * Counts the letters of the last 24 hours. There is one for the whole site, so
@@ -16,24 +26,29 @@ export class Postbox extends DurableObject {
     this.#sql.exec("CREATE TABLE IF NOT EXISTS letters (visitor TEXT, at INTEGER)");
   }
 
-  /** Takes note of one more letter, or returns false when there is no room. */
-  async admit(visitor: string) {
+  /** Takes note of one more letter and returns its number, or null when there is no room. */
+  async admit(address: string) {
+    const visitor = household(address);
     const now = Date.now();
     this.#sql.exec("DELETE FROM letters WHERE at <= ?", now - DAY);
-    const { today, lately } = this.#sql
-      .exec<{ today: number; lately: number }>(
-        `SELECT count(*) AS today,
-                count(*) FILTER (WHERE visitor = ? AND at > ?) AS lately
-         FROM letters`,
+    const { everyone, own } = this.#sql
+      .exec<{ everyone: number; own: number }>(
+        "SELECT count(*) AS everyone, count(*) FILTER (WHERE visitor = ?) AS own FROM letters",
         visitor,
-        now - MINUTE,
       )
       .one();
-    if (today >= LIMITS.everyonePerDay || lately >= LIMITS.visitorPerMinute) return false;
+    if (everyone >= LIMITS.everyonePerDay || own >= LIMITS.visitorPerDay) return null;
 
-    this.#sql.exec("INSERT INTO letters VALUES (?, ?)", visitor, now);
+    const { id } = this.#sql
+      .exec<{ id: number }>("INSERT INTO letters VALUES (?, ?) RETURNING rowid AS id", visitor, now)
+      .one();
     await this.ctx.storage.setAlarm(now + DAY);
-    return true;
+    return id;
+  }
+
+  /** Gives back the room of a letter that was never sent. */
+  async release(id: number) {
+    this.#sql.exec("DELETE FROM letters WHERE rowid = ?", id);
   }
 
   /** A day after the last letter, no visitor's address is kept. */

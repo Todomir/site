@@ -49,6 +49,7 @@ const transitions = {
   {/* Where the endpoint sends the browser back to when there is no JavaScript. */}
   <p id="message-sent" class="aftermath with-icon tracking-tight text-body"><StateIcon id="sent" state="done" />{t.sent}</p>
   <p id="message-failed" class="aftermath with-icon tracking-tight text-problem"><StateIcon id="failed" state="problem" />{t.failedBack}</p>
+  <p id="message-full" class="aftermath with-icon tracking-tight text-problem"><StateIcon id="full" state="problem" />{t.fullBack}</p>
 
   <dialog id="letter" class="letter" aria-labelledby="letter-title">
     {/* For a pointer only: the keyboard has Esc, and everyone has the button below. */}
@@ -112,7 +113,7 @@ const transitions = {
 
         <div class="failure remark with-icon" aria-hidden="true">
           <StateIcon id="failure" still />
-          <p data-failure data-failed={t.failed}></p>
+          <p data-failure data-failed={t.failed} data-full={t.full}></p>
         </div>
         <p role="status" data-status class="sr-only"></p>
         <div class="foot">
@@ -462,7 +463,7 @@ const transitions = {
     display: none;
   }
   /* Sent again, it is out of sight but keeps its place, so the button pressed stays put. */
-  form:not([data-state="failed"]) > .failure {
+  form:not([data-state="failed"], [data-state="full"]) > .failure {
     visibility: hidden;
   }
   .failure:not(:has(p:empty)) ~ .foot {
