@@ -34,14 +34,26 @@ async function deliver({ message, email }: { message: string; email: string }) {
   }
 }
 
-export const POST: APIRoute = async ({ request, url }) => {
-  const data = await request.formData();
-  const letter = readLetter(data);
+/** Handles one submission and gives back the status it deserves. */
+async function receive(data: FormData, visitor: string) {
   // A filled honeypot gets the same answer as a real message.
-  const ok = Boolean(data.get("website")) || (letter !== null && (await deliver(letter)));
+  if (data.get("website")) return 200;
+
+  const letter = readLetter(data);
+  if (!letter) return 422;
+
+  const { success } = await env.CONTACT_LIMIT.limit({ key: visitor });
+  if (!success) return 429;
+
+  return (await deliver(letter)) ? 200 : 502;
+}
+
+export const POST: APIRoute = async ({ request, url, clientAddress }) => {
+  const status = await receive(await request.formData(), clientAddress);
+  const ok = status === 200;
 
   if (request.headers.get("accept") === "application/json") {
-    return Response.json({ ok }, { status: ok ? 200 : 422 });
+    return Response.json({ ok }, { status });
   }
 
   // Without JavaScript the browser goes back to the page it came from.

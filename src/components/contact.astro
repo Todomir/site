@@ -8,25 +8,12 @@ type Props = {
 };
 
 const { label, class: look } = Astro.props;
-const buttonClass = [
-  "raised inline-flex h-(--height) w-fit cursor-pointer items-center rounded-xl px-(--px) font-medium tracking-tight",
-  look,
-];
 ---
 
-{
-  /* Nothing delivers a letter in production yet, so the published site keeps the
-    e-mail link until `api/contact` can. */
-  import.meta.env.DEV ? (
-    <Letter label={label} class={buttonClass} />
-  ) : (
-    <Fragment>
-      {/* Cloudflare hides emails behind a decoder script, and ClientRouter never reruns a script it has seen. */}
-      <!--email_off-->
-      <a href="mailto:abnerluis1001@gmail.com" data-button-sound="hi75-space" class:list={buttonClass}>
-        {label}
-      </a>
-      <!--/email_off-->
-    </Fragment>
-  )
-}
+<Letter
+  label={label}
+  class:list={[
+    "raised inline-flex h-(--height) w-fit cursor-pointer items-center rounded-xl px-(--px) font-medium tracking-tight",
+    look,
+  ]}
+/>

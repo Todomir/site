@@ -6,7 +6,12 @@ export default defineConfig({
   worker: {
     name: "abn-ooo",
     compatibilityDate: "2026-12-17",
-    assets: { notFoundHandling: "404-page" },
+    assets: {
+      notFoundHandling: "404-page",
+      // Without JavaScript the letter is posted as a page visit, and those are
+      // answered with files, never reaching the Worker, unless told otherwise.
+      runWorkerFirst: ["/api/*"],
+    },
     observability: { enabled: true },
     env: {
       EMAIL: bindings.sendEmail({
@@ -17,6 +22,8 @@ export default defineConfig({
       CONTACT_FROM: bindings.text(sender),
       // Where letters arrive. A secret, because this repository is public.
       CONTACT_TO: bindings.secret(),
+      // Letters one visitor may send a minute. Room to retry, not to flood.
+      CONTACT_LIMIT: bindings.rateLimit({ namespace: "1", simple: { limit: 5, period: 60 } }),
     },
   },
 });
